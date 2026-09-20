@@ -44,8 +44,6 @@ public class BuildVars {
     // works only on official app ids, disable on your forks
     public static boolean SUPPORTS_PASSKEYS = false;
 
-    public static boolean USE_LEGACY_SYSTEM_INSETS = false;
-
     // Master kill-switch for Stories product feature. Keep false for SimpleTG fork.
     public static final boolean STORIES = false;
 

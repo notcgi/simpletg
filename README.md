@@ -4,6 +4,13 @@ Fork of the official [Telegram for Android](https://github.com/DrKLO/Telegram) s
 
 ### Build setup
 
+Requires Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android SDK 36.
+Initialize the upstream native and Java library submodules before building:
+
+```bash
+git submodule update --init --recursive --depth=1
+```
+
 1. Copy `local.properties.example` → `local.properties` and `keystore.properties.example` → `keystore.properties`.
 2. Generate a release keystore (skip if you already have `TMessagesProj/config/release.keystore`):
 

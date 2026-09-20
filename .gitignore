@@ -16,3 +16,4 @@ TMessagesProj_AppHuawei/afat/
 keystore.properties
 TMessagesProj/config/release.keystore
 TMessagesProj/config/release.keystore.official-dummy
+TMessagesProj/jni/ffmpeg/build_android
