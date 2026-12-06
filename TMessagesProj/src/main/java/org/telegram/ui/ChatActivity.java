@@ -43505,7 +43505,7 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public Drawable getWallpaperDrawable() {
-            return Theme.createSolidWhiteChatBackground();
+            return Theme.createSolidChatBackground();
         }
 
         @Override
@@ -44147,7 +44147,7 @@ public class ChatActivity extends BaseFragment implements
         if (contentView == null || parentThemeDelegate != null) {
             return;
         }
-        contentView.setBackgroundImage(Theme.createSolidWhiteChatBackground(), false);
+        contentView.setBackgroundImage(Theme.createSolidChatBackground(), false);
     }
 
     private void updateBotHelpCellClick(BotHelpCell cell) {

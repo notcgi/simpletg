@@ -15336,8 +15336,17 @@ public class ChatActivityEnterView extends FrameLayout implements
             if (getAlpha() <= 0f) { // for accessibility
                 return false;
             }
-            if (event.getAction() == MotionEvent.ACTION_DOWN && (event.getX() < getWidth() - width() || event.getY() < getHeight() - height())) {
-                return false;
+            if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                float touchLeft = getWidth() - width();
+                float touchTop = getHeight() - height();
+                if (Theme.EINK_MODE && isNewDesignSendButton) {
+                    checkBackgroundRect();
+                    touchLeft = Math.min(touchLeft, backgroundRect.left);
+                    touchTop = Math.min(touchTop, backgroundRect.top);
+                }
+                if (event.getX() < touchLeft || event.getY() < touchTop) {
+                    return false;
+                }
             }
             return super.onTouchEvent(event);
         }
@@ -15419,26 +15428,19 @@ public class ChatActivityEnterView extends FrameLayout implements
         private static final int RADIUS = Theme.EINK_MODE ? 8 : 19;
 
         private void checkBackgroundRect() {
-            final float margin = dpf2(Theme.EINK_MODE ? 0 : 3);
             final float height = dpf2(Theme.EINK_MODE ? 32 : 38);
+            final float margin = Theme.EINK_MODE ? (getMeasuredHeight() - height) / 2f : dpf2(3);
             final float width = lerp(
                 Math.max(height, dpf2(Theme.EINK_MODE ? (8 + 8) : (10 + 10)) + priceText.getCurrentWidth()),
                 height, sameWidthFactor);
-            if (Theme.EINK_MODE) {
-                backgroundRect.set(
-                        (getMeasuredWidth() - width) / 2f,
-                        (getMeasuredHeight() - height) / 2f,
-                        (getMeasuredWidth() + width) / 2f,
-                        (getMeasuredHeight() + height) / 2f
-                );
-            } else {
-                backgroundRect.set(
-                        getMeasuredWidth() - width - margin,
-                        getMeasuredHeight() - height - margin,
-                        getMeasuredWidth() - margin,
-                        getMeasuredHeight() - margin
-                );
-            }
+            // The view is wider than the button to accommodate price labels.
+            // Anchor to the right-hand microphone slot, not the view's center.
+            backgroundRect.set(
+                    getMeasuredWidth() - width - margin,
+                    getMeasuredHeight() - height - margin,
+                    getMeasuredWidth() - margin,
+                    getMeasuredHeight() - margin
+            );
         }
     }
 

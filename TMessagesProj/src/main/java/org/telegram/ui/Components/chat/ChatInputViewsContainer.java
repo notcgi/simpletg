@@ -42,11 +42,8 @@ public class ChatInputViewsContainer extends FrameLayout {
     private final Paint einkKeyboardPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     {
-        einkBubblePaint.setColor(0xFFFFFFFF);
         einkBubbleBorderPaint.setStyle(Paint.Style.STROKE);
         einkBubbleBorderPaint.setStrokeWidth(dp(1));
-        einkBubbleBorderPaint.setColor(0xFFDDDDDD);
-        einkKeyboardPaint.setColor(0xFFFFFFFF);
     }
 
     public ChatInputViewsContainer(@NonNull Context context) {
@@ -285,6 +282,10 @@ public class ChatInputViewsContainer extends FrameLayout {
         tmpRect.offset(0, blurTop + (int) bubbleInputTranlationY);
 
         if (Theme.EINK_MODE) {
+            // Resolve on draw so existing panels also follow day/night transitions.
+            einkBubblePaint.setColor(Theme.getColor(Theme.key_chat_messagePanelBackground));
+            einkBubbleBorderPaint.setColor(Theme.getColor(Theme.key_divider));
+            einkKeyboardPaint.setColor(Theme.getColor(Theme.key_chat_emojiPanelBackground));
             tmpRectF.set(tmpRect);
             final float r = dp(INPUT_BUBBLE_RADIUS);
             canvas.drawRoundRect(tmpRectF, r, r, einkBubblePaint);

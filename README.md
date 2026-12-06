@@ -4,7 +4,8 @@ Fork of the official [Telegram for Android](https://github.com/DrKLO/Telegram) s
 
 ### Build setup
 
-Requires Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android SDK 36.
+Requires JDK 17, Android NDK 27.2.12479018, Android SDK 36,
+Build Tools 36.0.0 and CMake 3.22.1. Android Studio 2025.1.4 is optional.
 Initialize the upstream native and Java library submodules before building:
 
 ```bash
@@ -31,6 +32,14 @@ keytool -genkeypair -v \
 ```bash
 ./gradlew :TMessagesProj_App:assembleAfatRelease
 ```
+
+On this Mac, `./Tools/build-local.sh` selects the locally installed JDK 17
+and runs the same release build. You can also set `JAVA_HOME` explicitly.
+Fill `APP_ID` and `APP_HASH` in `local.properties` before building.
+
+Keep a private backup of `TMessagesProj/config/release.keystore` and
+`keystore.properties`. Future updates must use the same signing key.
+These files and `local.properties` are ignored by Git.
 
 Do **not** publish using Telegram’s sample `APP_ID` — it will hit `API_ID_PUBLISHED_FLOOD`.
 

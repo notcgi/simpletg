@@ -4263,10 +4263,11 @@ public class Theme {
             throw new RuntimeException(e);
         }
         selectedAutoNightType = AUTO_NIGHT_TYPE_NONE;
-        applyingTheme = defaultTheme;
         currentDayTheme = defaultTheme;
+        currentNightTheme = getTheme("Night");
+        applyingTheme = getSimpleTheme(preferences.getBoolean("simpletgNightMode", false));
 
-        // Chat backgrounds are forced to solid white; drop legacy wallpaper overrides.
+        // Keep a solid background in both modes; drop legacy wallpaper overrides.
         if (preferences.contains("overrideThemeWallpaper") || preferences.contains("selectedBackground2")) {
             preferences.edit().remove("overrideThemeWallpaper").remove("selectedBackground2").commit();
         }
@@ -5551,11 +5552,15 @@ public class Theme {
         return currentTheme != null && !currentTheme.isDark() ? currentTheme : blue;
     }
 
-    private static ThemeInfo normalizeLightTheme(ThemeInfo themeInfo) {
-        if (themeInfo == null || themeInfo.isDark() || themeInfo.pathToFile != null) {
-            return getForcedLightTheme();
+    public static ThemeInfo getSimpleTheme(boolean dark) {
+        return dark ? themesDict.get("Night") : getForcedLightTheme();
+    }
+
+    private static void saveSimpleTheme(ThemeInfo themeInfo, boolean save) {
+        if (save && previousTheme == null) {
+            MessagesController.getGlobalMainSettings().edit()
+                    .putBoolean("simpletgNightMode", themeInfo.isDark()).apply();
         }
-        return themeInfo;
     }
 
     public static ThemeInfo getTheme(String key) {
@@ -5579,13 +5584,7 @@ public class Theme {
     }
 
     private static void applyTheme(ThemeInfo themeInfo, boolean save, boolean removeWallpaperOverride, final boolean nightTheme) {
-        if (nightTheme || themeInfo == null || themeInfo.isDark() || themeInfo.pathToFile != null) {
-            ThemeInfo lightTheme = getForcedLightTheme();
-            if (lightTheme != themeInfo) {
-                applyTheme(lightTheme, save, removeWallpaperOverride, false);
-                return;
-            }
-        }
+        themeInfo = getSimpleTheme(nightTheme || (themeInfo != null && themeInfo.isDark()));
         if (themeInfo == null) {
             return;
         }
@@ -5700,6 +5699,7 @@ public class Theme {
                 }
             }
             currentTheme = themeInfo;
+            saveSimpleTheme(themeInfo, save);
             refreshThemeColors();
         } catch (Exception e) {
             FileLog.e(e);
@@ -5711,12 +5711,10 @@ public class Theme {
     }
 
     private static void applyThemeInBackground(ThemeInfo themeInfo, boolean save, boolean removeWallpaperOverride, final boolean nightTheme, Runnable onDone) {
-        if (nightTheme || themeInfo == null || themeInfo.isDark() || themeInfo.pathToFile != null) {
-            ThemeInfo lightTheme = getForcedLightTheme();
-            if (lightTheme != themeInfo) {
-                applyThemeInBackground(lightTheme, save, removeWallpaperOverride, false, onDone);
-                return;
-            }
+        final ThemeInfo simpleTheme = getSimpleTheme(nightTheme || (themeInfo != null && themeInfo.isDark()));
+        if (themeInfo != simpleTheme) {
+            applyThemeInBackground(simpleTheme, save, removeWallpaperOverride, nightTheme, onDone);
+            return;
         }
         if (themeInfo == null) {
             if (onDone != null) {
@@ -5819,6 +5817,7 @@ public class Theme {
                             }
                         }
                         currentTheme = themeInfo;
+                        saveSimpleTheme(themeInfo, save);
                         refreshThemeColors();
                     } catch (Exception e) {
                         FileLog.e(e);
@@ -5864,6 +5863,7 @@ public class Theme {
                 }
             }
             currentTheme = themeInfo;
+            saveSimpleTheme(themeInfo, save);
             refreshThemeColors();
         } catch (Exception e) {
             FileLog.e(e);
@@ -6041,6 +6041,14 @@ public class Theme {
         }
         applyCalculatedTableColors(currentColorsNoAccent, currentColors, currentTheme.isDark());
         applyCalculatedArticleCodeColors(currentColorsNoAccent, currentColors, currentTheme.isDark());
+        if (EINK_MODE) {
+            // Build both modes from the same palette, rather than inverting rendered
+            // content (which would also invert photos, videos and emoji).
+            for (int key = 0; key < defaultColors.length; key++) {
+                currentColors.put(key, getEinkThemeColor(key, isCurrentThemeDark()));
+            }
+            shouldDrawGradientIcons = false;
+        }
         if (!messages) {
             boolean async = !(LaunchActivity.getLastFragment() instanceof ChatActivity);
             reloadWallpaper(async);
@@ -6386,11 +6394,11 @@ public class Theme {
     }
 
     public static boolean isCurrentThemeNight() {
-        return false;
+        return isCurrentThemeDark();
     }
 
     public static boolean isCurrentThemeDark() {
-        return false;
+        return currentTheme != null && currentTheme.isDark();
     }
 
     public static ThemeInfo getActiveTheme() {
@@ -6452,7 +6460,7 @@ public class Theme {
     };
 
     public static void setCurrentNightTheme(ThemeInfo theme) {
-        currentNightTheme = getForcedLightTheme();
+        currentNightTheme = getSimpleTheme(true);
     }
 
     public static void checkAutoNightThemeConditions() {
@@ -6497,22 +6505,19 @@ public class Theme {
         }
         cancelAutoNightThemeCallbacks();
         selectedAutoNightType = AUTO_NIGHT_TYPE_NONE;
-        applyDayNightThemeMaybe(false);
+        // Manual mode is persistent; sensor/system checks must not reset it.
     }
 
     public static void applyDayNightThemeMaybe(boolean night) {
-        if (previousTheme != null || night) {
+        if (previousTheme != null || isCurrentThemeDark() == night) {
             return;
         }
-
-        ThemeInfo dayTheme = getForcedLightTheme();
-        if (currentTheme != dayTheme && (currentTheme == null || currentTheme.isDark())) {
-            isInNigthMode = false;
-            lastThemeSwitchTime = SystemClock.elapsedRealtime();
-            switchingNightTheme = true;
-            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needSetDayNightTheme, dayTheme, true, null, -1);
-            switchingNightTheme = false;
-        }
+        isInNigthMode = night;
+        lastThemeSwitchTime = SystemClock.elapsedRealtime();
+        switchingNightTheme = true;
+        NotificationCenter.getGlobalInstance().postNotificationName(
+                NotificationCenter.needSetDayNightTheme, getSimpleTheme(night), false, null, -1);
+        switchingNightTheme = false;
     }
 
     public static boolean deleteTheme(ThemeInfo themeInfo) {
@@ -8668,7 +8673,13 @@ public class Theme {
             return;
         }
 
-        int selectedBackgroundColor = currentColors.get(key_chat_selectedBackground);
+        int selectedBackgroundColor = getColor(key_chat_selectedBackground);
+        if (EINK_MODE) {
+            chat_messageBackgroundSelectedPaint.setShader(null);
+            chat_messageBackgroundSelectedPaint.setColorFilter(null);
+            chat_messageBackgroundSelectedPaint.setColor(selectedBackgroundColor);
+            return;
+        }
 
         Drawable drawable = wallpaperOverride != null ? wallpaperOverride : currentWallpaper;
         boolean drawSelectedGradient = drawable instanceof MotionBackgroundDrawable && SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW && selectedBackgroundColor == 0;
@@ -8776,8 +8787,23 @@ public class Theme {
         return value;
     }
 
+    private static int getEinkThemeColor(int key, boolean dark) {
+        int color = defaultColors[key];
+        int fallbackKey = fallbackKeys.get(key, -1);
+        if (color == 0 && fallbackKey >= 0) {
+            return getEinkThemeColor(fallbackKey, dark);
+        }
+        // Zero-alpha entries include disabled gradients and numeric settings.
+        // Preserve these sentinels and the alpha of translucent overlays.
+        if ((color >>> 24) == 0) {
+            return color;
+        }
+        color = toEinkGray(color);
+        return dark ? color ^ 0x00ffffff : color;
+    }
+
     public static int getDefaultColor(int key) {
-        return toEinkGray(resolveDefaultColor(key));
+        return EINK_MODE ? getEinkThemeColor(key, isCurrentThemeDark()) : toEinkGray(resolveDefaultColor(key));
     }
 
     public static boolean hasThemeKey(int key) {
@@ -8845,6 +8871,9 @@ public class Theme {
             if (index >= 0) {
                 return animatingColors.valueAt(index);
             }
+        }
+        if (EINK_MODE) {
+            return currentColors.get(key, getEinkThemeColor(key, isCurrentThemeDark()));
         }
         if (serviceBitmapShader != null && (key_chat_serviceText == key || key_chat_serviceLink == key || key_chat_serviceIcon == key
                 || key_chat_stickerReplyLine == key || key_chat_stickerReplyNameText == key || key_chat_stickerReplyMessageText == key)) {
@@ -9243,9 +9272,9 @@ public class Theme {
             TLRPC.Document wallpaperDocument,
             boolean local
     ) {
-        // Always use solid white for chat backgrounds (ignore theme wallpapers / overrides).
+        // Use the current solid background (ignore theme wallpapers / overrides).
         BackgroundDrawableSettings forced = new BackgroundDrawableSettings();
-        forced.wallpaper = createSolidWhiteChatBackground();
+        forced.wallpaper = createSolidChatBackground();
         forced.isWallpaperMotion = false;
         forced.isPatternWallpaper = false;
         forced.isCustomTheme = false;
@@ -9257,17 +9286,24 @@ public class Theme {
     }
 
     public static Drawable createDefaultWallpaper(int w, int h) {
-        return createSolidWhiteChatBackground();
+        return createSolidChatBackground();
     }
 
-    /** Forced solid white chat list background (no wallpaper / pattern / gradient). */
-    private static Drawable solidWhiteChatBackground;
+    /** Solid AMOLED black at night, white by day; no wallpaper or gradients. */
+    private static Drawable solidLightChatBackground;
+    private static Drawable solidDarkChatBackground;
 
-    public static Drawable createSolidWhiteChatBackground() {
-        if (solidWhiteChatBackground == null) {
-            solidWhiteChatBackground = new ColorDrawable(0xffffffff);
+    public static Drawable createSolidChatBackground() {
+        if (isCurrentThemeDark()) {
+            if (solidDarkChatBackground == null) {
+                solidDarkChatBackground = new ColorDrawable(Color.BLACK);
+            }
+            return solidDarkChatBackground;
         }
-        return solidWhiteChatBackground;
+        if (solidLightChatBackground == null) {
+            solidLightChatBackground = new ColorDrawable(Color.WHITE);
+        }
+        return solidLightChatBackground;
     }
 
     private static Bitmap loadScreenSizedBitmap(FileInputStream stream, int offset) {
@@ -9478,7 +9514,7 @@ public class Theme {
     }
 
     public static Drawable getCachedWallpaperNonBlocking() {
-        return createSolidWhiteChatBackground();
+        return createSolidChatBackground();
     }
 
     public static boolean isWallpaperMotion() {

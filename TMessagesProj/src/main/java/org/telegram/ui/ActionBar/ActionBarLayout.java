@@ -3010,7 +3010,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         fragment.setParentLayout(this);
                     }
                 }
-                if (settings.instant) {
+                if (settings.instant || Theme.EINK_MODE) {
                     setThemeAnimationValue(1.0f);
                     themeAnimatorDescriptions.clear();
                     animateStartColors.clear();

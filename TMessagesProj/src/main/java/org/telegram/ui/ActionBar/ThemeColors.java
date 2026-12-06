@@ -883,6 +883,9 @@ public class ThemeColors {
         defaultColors[key_telegram_color_text] = TELEGRAM_COLOR_TEXT;
 
         if (EINK_MODE) {
+            defaultColors[key_windowBackgroundGray] = 0xffffffff;
+            // Opaque, subtle row selection: #eeeeee by day, #111111 at night.
+            defaultColors[key_chat_selectedBackground] = 0xffeeeeee;
             defaultColors[key_chat_wallpaper] = 0xffffffff;
             defaultColors[key_chat_wallpaper_gradient_to1] = 0;
             defaultColors[key_chat_wallpaper_gradient_to2] = 0;
