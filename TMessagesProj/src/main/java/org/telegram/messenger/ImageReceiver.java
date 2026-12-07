@@ -40,6 +40,7 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AnimatedEmojiSpan;
 import org.telegram.ui.Components.AnimatedFileDrawable;
+import org.telegram.ui.Components.SystemAnimatedImageDrawable;
 import org.telegram.ui.Components.AttachableDrawable;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.ClipRoundedDrawable;
@@ -1738,6 +1739,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                         } else {
                             drawable.draw(canvas);
                         }
+                    } else if (drawable instanceof SystemAnimatedImageDrawable) {
+                        ((SystemAnimatedImageDrawable) drawable).drawForReceiver(canvas, this);
                     } else {
                         drawable.draw(canvas);
                     }
@@ -2235,6 +2238,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
 
     public int getBitmapWidth() {
         Drawable drawable = getDrawable();
+        if (drawable instanceof SystemAnimatedImageDrawable) return drawable.getIntrinsicWidth();
         AnimatedFileDrawable animation = getAnimation();
         if (animation != null) {
             return imageOrientation % 360 == 0 || imageOrientation % 360 == 180 ? animation.getIntrinsicWidth() : animation.getIntrinsicHeight();
@@ -2255,6 +2259,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
 
     public int getBitmapHeight() {
         Drawable drawable = getDrawable();
+        if (drawable instanceof SystemAnimatedImageDrawable) return drawable.getIntrinsicHeight();
         AnimatedFileDrawable animation = getAnimation();
         if (animation != null) {
             return imageOrientation % 360 == 0 || imageOrientation % 360 == 180 ? animation.getIntrinsicHeight() : animation.getIntrinsicWidth();
@@ -2713,6 +2718,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         startAnimation(false);
     }
     public void startAnimation(boolean force) {
+        setSystemAnimationAllowed(true);
         AnimatedFileDrawable animation = getAnimation();
         if (animation != null) {
             animation.setUseSharedQueue(useSharedAnimationQueue);
@@ -2725,7 +2731,16 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         }
     }
 
+    private void setSystemAnimationAllowed(boolean allow) {
+        for (Drawable drawable : new Drawable[] {currentMediaDrawable, currentImageDrawable, currentThumbDrawable}) {
+            if (drawable instanceof SystemAnimatedImageDrawable) {
+                ((SystemAnimatedImageDrawable) drawable).allowAnimation(this, allow);
+            }
+        }
+    }
+
     public void stopAnimation() {
+        setSystemAnimationAllowed(false);
         AnimatedFileDrawable animation = getAnimation();
         if (animation != null) {
             animation.stop();
@@ -2753,6 +2768,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     }
 
     public boolean isAnimationRunning() {
+        Drawable drawable = getDrawable();
+        if (drawable instanceof SystemAnimatedImageDrawable) return ((SystemAnimatedImageDrawable) drawable).isRunning();
         AnimatedFileDrawable animation = getAnimation();
         return animation != null && animation.isRunning();
     }
@@ -3046,6 +3063,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                 key = replacedKey;
             }
         }
+        if (image instanceof SystemAnimatedImageDrawable) {
+            ((SystemAnimatedImageDrawable) image).removeParent(this);
+        }
         if (image instanceof RLottieDrawable) {
             RLottieDrawable lottieDrawable = (RLottieDrawable) image;
             lottieDrawable.removeParentView(this);
@@ -3083,6 +3103,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                         fileDrawable.recycle();
                     }
                 }
+            } else if (image instanceof SystemAnimatedImageDrawable) {
+                ImageLoader.getInstance().decrementUseCount(key);
             } else if (image instanceof BitmapDrawable) {
                 Bitmap bitmap = ((BitmapDrawable) image).getBitmap();
                 boolean canDelete = ImageLoader.getInstance().decrementUseCount(key);

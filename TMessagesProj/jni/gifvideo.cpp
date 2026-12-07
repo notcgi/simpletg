@@ -43,9 +43,7 @@ jmethodID jclass_AnimatedFileDrawableStream_isCanceled;
 jmethodID jclass_AnimatedFileDrawableStream_isFinishedLoadingFile;
 jmethodID jclass_AnimatedFileDrawableStream_getFinishedFilePath;
 
-struct OffsetIOContext;
 struct VideoInfo;
-static void freeOffsetIO(VideoInfo *info);
 
 typedef struct VideoInfo {
 
@@ -92,7 +90,6 @@ typedef struct VideoInfo {
             avio_context_free(&ioContext);
             ioContext = nullptr;
         }
-        freeOffsetIO(this);
         if (fd >= 0) {
             close(fd);
             fd = -1;
@@ -120,10 +117,6 @@ typedef struct VideoInfo {
 
     AVIOContext *ioContext = nullptr;
     unsigned char *ioBuffer = nullptr;
-    // Custom AVIO for the fileOffset path in nGetVideoInfo. Owned here because
-    // fmt_ctx->pb is not freed by avformat_close_input for a caller-supplied pb.
-    AVIOContext *offsetIoContext = nullptr;
-    struct OffsetIOContext *offsetIoOpaque = nullptr;
     jobject stream = nullptr;
     int32_t account = 0;
     int fd = -1;
@@ -295,54 +288,6 @@ int64_t seekCallback(void *opaque, int64_t offset, int whence) {
     return 0;
 }
 
-enum PARAM_NUM {
-    PARAM_NUM_SUPPORTED_VIDEO_CODEC = 0,
-    PARAM_NUM_WIDTH = 1,
-    PARAM_NUM_HEIGHT = 2,
-    PARAM_NUM_BITRATE = 3,
-    PARAM_NUM_DURATION = 4,
-    PARAM_NUM_AUDIO_FRAME_SIZE = 5,
-    PARAM_NUM_VIDEO_FRAME_SIZE = 6,
-    PARAM_NUM_FRAMERATE = 7,
-    PARAM_NUM_ROTATION = 8,
-    PARAM_NUM_SUPPORTED_AUDIO_CODEC = 9,
-    PARAM_NUM_HAS_AUDIO = 10,
-    PARAM_NUM_COUNT = 11,
-};
-
-struct OffsetIOContext {
-    int fd;
-    int64_t offset;
-};
-
-static int offsetRead(void *opaque, uint8_t *buf, int size) {
-    OffsetIOContext *ctx = (OffsetIOContext *)opaque;
-    return read(ctx->fd, buf, size);
-}
-
-static int64_t offsetSeek(void *opaque, int64_t pos, int whence) {
-    OffsetIOContext *ctx = (OffsetIOContext *)opaque;
-    if (whence == AVSEEK_SIZE) return -1;  // unknown size, FFmpeg handles this
-    return lseek(ctx->fd, ctx->offset + pos, whence);
-}
-
-// Frees the custom AVIO built for the fileOffset path (see nGetVideoInfo).
-// Safe to call when nothing was allocated: all fields default to null/-1.
-static void freeOffsetIO(VideoInfo *info) {
-    if (info->offsetIoContext != nullptr) {
-        av_freep(&info->offsetIoContext->buffer);
-        avio_context_free(&info->offsetIoContext);
-        info->offsetIoContext = nullptr;
-    }
-    if (info->offsetIoOpaque != nullptr) {
-        if (info->offsetIoOpaque->fd >= 0) {
-            close(info->offsetIoOpaque->fd);
-        }
-        delete info->offsetIoOpaque;
-        info->offsetIoOpaque = nullptr;
-    }
-}
-
 int getVideoRotation(const AVStream *stream) {
     const AVPacketSideData *displayMatrix = av_packet_side_data_get(
             stream->codecpar->coded_side_data,
@@ -372,135 +317,6 @@ int getVideoRotation(const AVStream *stream) {
     return 0;
 }
 
-
-extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileNative_nGetVideoInfo(JNIEnv *env, jclass clazz, jstring src, jintArray data, jlong fileOffset) {
-    VideoInfo *info = new VideoInfo();
-
-    char const *srcString = env->GetStringUTFChars(src, 0);
-    size_t len = strlen(srcString);
-    info->src = new char[len + 1];
-    memcpy(info->src, srcString, len);
-    info->src[len] = '\0';
-    if (srcString != nullptr) {
-        env->ReleaseStringUTFChars(src, srcString);
-    }
-
-    int ret;
-    if (fileOffset > 0) {
-        int fd = open(info->src, O_RDONLY);
-        if (fd < 0) {
-            LOGE("can't open source file %s", info->src);
-            delete info;
-            return;
-        }
-        if (lseek(fd, fileOffset, SEEK_SET) < 0) {
-            LOGE("can't seek to offset %lld in file %s", (long long)fileOffset, info->src);
-            close(fd);
-            delete info;
-            return;
-        }
-
-        OffsetIOContext *ioCtx = new OffsetIOContext{fd, fileOffset};
-        uint8_t *ioBuf = (uint8_t *)av_malloc(32 * 1024);
-        AVIOContext *avio = avio_alloc_context(ioBuf, 32 * 1024, 0, ioCtx, offsetRead, nullptr, offsetSeek);
-
-        // Owned by info from here on: ~VideoInfo -> freeOffsetIO frees avio, its
-        // buffer, ioCtx and its fd. avformat_close_input won't free a custom pb.
-        info->offsetIoContext = avio;
-        info->offsetIoOpaque = ioCtx;
-
-        info->fmt_ctx = avformat_alloc_context();
-        info->fmt_ctx->pb = avio;
-
-        if ((ret = avformat_open_input(&info->fmt_ctx, nullptr, nullptr, nullptr)) < 0) {
-            LOGE("can't open source file at offset %s (offset=%lld), %s", info->src, fileOffset, av_err2str(ret));
-            info->fmt_ctx = nullptr;
-            delete info;
-            return;
-        }
-    } else {
-        if ((ret = avformat_open_input(&info->fmt_ctx, info->src, nullptr, nullptr)) < 0) {
-            LOGE("can't open source file %s, %s", info->src, av_err2str(ret));
-            delete info;
-            return;
-        }
-    }
-
-    if ((ret = avformat_find_stream_info(info->fmt_ctx, NULL)) < 0) {
-        LOGE("can't find stream information %s, %s", info->src, av_err2str(ret));
-        delete info;
-        return;
-    }
-
-    if ((ret = av_find_best_stream(info->fmt_ctx, AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0)) >= 0) {
-        info->video_stream = info->fmt_ctx->streams[ret];
-    }
-
-    if ((ret = av_find_best_stream(info->fmt_ctx, AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0)) >= 0) {
-        info->audio_stream = info->fmt_ctx->streams[ret];
-    }
-
-    if (info->video_stream == nullptr) {
-        LOGE("can't find video stream in the input, aborting %s", info->src);
-        delete info;
-        return;
-    }
-
-    jint *dataArr = env->GetIntArrayElements(data, 0);
-    if (dataArr != nullptr) {
-        //https://developer.android.com/guide/topics/media/media-formats
-        dataArr[PARAM_NUM_SUPPORTED_VIDEO_CODEC] =
-                info->video_stream->codecpar->codec_id == AV_CODEC_ID_H264 ||
-                info->video_stream->codecpar->codec_id == AV_CODEC_ID_H263 ||
-                info->video_stream->codecpar->codec_id == AV_CODEC_ID_MPEG4 ||
-                info->video_stream->codecpar->codec_id == AV_CODEC_ID_VP8 ||
-                info->video_stream->codecpar->codec_id == AV_CODEC_ID_VP9 ||
-                info->video_stream->codecpar->codec_id == AV_CODEC_ID_HEVC;
-
-        /*
-        if (strstr(info->fmt_ctx->iformat->name, "mov") != 0 && dataArr[PARAM_NUM_SUPPORTED_VIDEO_CODEC]) {
-            MOVStreamContext *mov = (MOVStreamContext *) info->video_stream->priv_data;
-            dataArr[PARAM_NUM_VIDEO_FRAME_SIZE] = (jint) mov->data_size;
-
-            if (info->audio_stream != nullptr) {
-                mov = (MOVStreamContext *) info->audio_stream->priv_data;
-                dataArr[PARAM_NUM_AUDIO_FRAME_SIZE] = (jint) mov->data_size;
-            }
-        }
-         */
-
-        if (info->audio_stream != nullptr) {
-            //https://developer.android.com/guide/topics/media/media-formats
-            dataArr[PARAM_NUM_SUPPORTED_AUDIO_CODEC] =
-                    info->audio_stream->codecpar->codec_id == AV_CODEC_ID_AAC ||
-                    info->audio_stream->codecpar->codec_id == AV_CODEC_ID_AAC_LATM ||
-                    info->audio_stream->codecpar->codec_id == AV_CODEC_ID_VORBIS ||
-                    info->audio_stream->codecpar->codec_id == AV_CODEC_ID_AMR_NB ||
-                    info->audio_stream->codecpar->codec_id == AV_CODEC_ID_AMR_WB ||
-                    info->audio_stream->codecpar->codec_id == AV_CODEC_ID_FLAC ||
-                    info->audio_stream->codecpar->codec_id == AV_CODEC_ID_MP3 ||
-                    // not supported codec, skip audio in this case
-                    info->audio_stream->codecpar->codec_id == AV_CODEC_ID_ADPCM_IMA_WAV ||
-                    info->audio_stream->codecpar->codec_id == AV_CODEC_ID_OPUS;
-            dataArr[PARAM_NUM_HAS_AUDIO] = 1;
-        } else {
-            dataArr[PARAM_NUM_HAS_AUDIO] = 0;
-        }
-
-        dataArr[PARAM_NUM_BITRATE] = (jint) info->video_stream->codecpar->bit_rate;
-        dataArr[PARAM_NUM_WIDTH] = info->video_stream->codecpar->width;
-        dataArr[PARAM_NUM_HEIGHT] = info->video_stream->codecpar->height;
-        dataArr[PARAM_NUM_ROTATION] = (jint) getVideoRotation(info->video_stream);
-        if (info->video_stream->codecpar->codec_id == AV_CODEC_ID_H264 || info->video_stream->codecpar->codec_id == AV_CODEC_ID_HEVC) {
-            dataArr[PARAM_NUM_FRAMERATE] = (jint) av_q2d(info->video_stream->avg_frame_rate);
-        } else {
-            dataArr[PARAM_NUM_FRAMERATE] = (jint) av_q2d(info->video_stream->r_frame_rate);
-        }
-        dataArr[PARAM_NUM_DURATION] = (int32_t) (info->fmt_ctx->duration * 1000 / AV_TIME_BASE);
-        env->ReleaseIntArrayElements(data, dataArr, 0);
-        delete info;
-    }
-}
 
 static bool isStreamCanceled(VideoInfo *info) {
     if (info->stream == nullptr) {

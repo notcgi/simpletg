@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# Build static FFmpeg libraries for Android using prebuilt libvpx, dav1d and Opus.
-# Configuration is kept equivalent to build_ffmpeg_libvpx_dav1d_android_ndk27_merged.sh.
+# Build the remaining animation/sticker and WebRTC H.264 support using libvpx and dav1d.
+# General media playback and audio decoding use Android MediaCodec.
 #
 # Inputs:
 #   jni/prebuild/lib/<ABI>/libvpx.a
 #   jni/prebuild/lib/<ABI>/libdav1d.a
-#   jni/prebuild/lib/<ABI>/libopus.a
 #   jni/prebuild/pkgconfig/<ABI>/{vpx,dav1d}.pc
-#   source headers from jni/third_party/{libvpx,dav1d,xiph/opus,ffmpeg}
+#   source headers from jni/third_party/{libvpx,dav1d,ffmpeg}
 #   generated/ABI headers overlay from jni/prebuild/include/<ABI>
 #
 # Output:
@@ -15,7 +14,6 @@
 #   jni/prebuild/lib/<ABI>/libavformat.a
 #   jni/prebuild/lib/<ABI>/libavutil.a
 #   jni/prebuild/lib/<ABI>/libswscale.a
-#   jni/prebuild/lib/<ABI>/libswresample.a
 #   generated/ABI-dependent FFmpeg public headers under jni/prebuild/include/<ABI>/
 
 set -Eeuo pipefail
@@ -42,7 +40,6 @@ PROJECT_ROOT="$JNI_DIR"
 FFMPEG_SOURCE_DIR="${FFMPEG_SOURCE_DIR:-$JNI_DIR/third_party/ffmpeg}"
 LIBVPX_SOURCE_DIR="${LIBVPX_SOURCE_DIR:-$JNI_DIR/third_party/libvpx}"
 DAV1D_SOURCE_DIR="${DAV1D_SOURCE_DIR:-$JNI_DIR/third_party/dav1d}"
-OPUS_SOURCE_DIR="${OPUS_SOURCE_DIR:-$JNI_DIR/third_party/xiph/opus}"
 BUILD_ROOT="${FFMPEG_BUILD_ROOT:-$SCRIPT_DIR/build/ffmpeg}"
 WORK_DIR="$BUILD_ROOT/work"
 INSTALL_DIR="$BUILD_ROOT/install"
@@ -126,12 +123,10 @@ done
 
 [[ -x "$FFMPEG_SOURCE_DIR/configure" ]] || { error "FFmpeg sources were not found in: $FFMPEG_SOURCE_DIR"; exit 1; }
 [[ -d "$LIBVPX_SOURCE_DIR/vpx" ]] || { error "libvpx headers were not found in: $LIBVPX_SOURCE_DIR/vpx"; exit 1; }
-[[ -f "$DAV1D_SOURCE_DIR/include/dav1d/dav1d.h" ]] || { error "dav1d headers were not found in: $DAV1D_SOURCE_DIR/include"; exit 1; }
-[[ -f "$OPUS_SOURCE_DIR/include/opus_multistream.h" ]] || { error "Opus headers were not found in: $OPUS_SOURCE_DIR/include"; exit 1; }
+[[ -f "$DAV1D_SOURCE_DIR/include/dav1d/dav1d.h" ]] || { error "Missing dav1d headers: $DAV1D_SOURCE_DIR"; exit 1; }
+DAV1D_SOURCE_DIR="$(cd "$DAV1D_SOURCE_DIR" && pwd)"
 FFMPEG_SOURCE_DIR="$(cd "$FFMPEG_SOURCE_DIR" && pwd)"
 LIBVPX_SOURCE_DIR="$(cd "$LIBVPX_SOURCE_DIR" && pwd)"
-DAV1D_SOURCE_DIR="$(cd "$DAV1D_SOURCE_DIR" && pwd)"
-OPUS_SOURCE_DIR="$(cd "$OPUS_SOURCE_DIR" && pwd)"
 
 check_x86_assembler() {
     local abi="$1"
@@ -164,24 +159,6 @@ COMMON_CFLAGS_BASE="${COMMON_CFLAGS_BASE# }"
 COMMON_CFLAGS="$COMMON_CFLAGS_BASE"
 [[ "$ADDRSIG" == "1" ]] && COMMON_CFLAGS+=" -faddrsig"
 
-write_opus_pkgconfig() {
-    local abi="$1" destination_dir="$2"
-    local opus_prefix opus_headers
-    opus_prefix="$(abi_output_dir "$abi")"
-    opus_headers="$OPUS_SOURCE_DIR/include"
-    mkdir -p "$destination_dir"
-    cat > "$destination_dir/opus.pc" <<PC
-libdir=$opus_prefix
-includedir=$opus_headers
-Name: Opus
-Description: Opus IETF audio codec (prebuilt static)
-Version: 1.6.1
-Libs: -L\${libdir} -lopus
-Libs.private: -lm
-Cflags: -I\${includedir}
-PC
-}
-
 copy_generated_header_overlay() {
     local abi="$1" prefix="$2"
     local installed_root="$prefix/include"
@@ -211,7 +188,7 @@ copy_generated_header_overlay() {
 build_ffmpeg_for_abi() {
     local abi="$1"
     local arch target cpu extra_cflags prefix build_dir cc cxx
-    local vpx_archive dav1d_archive opus_archive dependency_pc_dir opus_pc_dir overlay
+    local vpx_archive dependency_pc_dir overlay
     local components_header enabled_av1_decoders component library destination
     local -a configure_env=()
     local -a configure_args=()
@@ -238,19 +215,15 @@ build_ffmpeg_for_abi() {
     check_x86_assembler "$abi"
 
     vpx_archive="$(abi_output_dir "$abi")/libvpx.a"
-    dav1d_archive="$(abi_output_dir "$abi")/libdav1d.a"
-    opus_archive="$(abi_output_dir "$abi")/libopus.a"
     dependency_pc_dir="$(abi_pkgconfig_dir "$abi")"
     overlay="$(abi_include_dir "$abi")"
-    opus_pc_dir="$WORK_DIR/opus-pkgconfig/$abi"
 
     [[ -f "$vpx_archive" ]] || { error "Missing libvpx for $abi: $vpx_archive (run build_libvpx.sh first)"; return 1; }
-    [[ -f "$dav1d_archive" ]] || { error "Missing dav1d for $abi: $dav1d_archive (run build_dav1d.sh first)"; return 1; }
-    [[ -f "$opus_archive" ]] || { error "Missing Opus for $abi: $opus_archive (run build_opus.sh first)"; return 1; }
     [[ -f "$dependency_pc_dir/vpx.pc" ]] || { error "Missing vpx.pc for $abi: $dependency_pc_dir/vpx.pc"; return 1; }
-    [[ -f "$dependency_pc_dir/dav1d.pc" ]] || { error "Missing dav1d.pc for $abi: $dependency_pc_dir/dav1d.pc"; return 1; }
 
-    write_opus_pkgconfig "$abi" "$opus_pc_dir"
+
+    [[ -f "$(abi_output_dir "$abi")/libdav1d.a" ]] || { error "Missing dav1d archive for $abi"; return 1; }
+    [[ -f "$dependency_pc_dir/dav1d.pc" ]] || { error "Missing dav1d.pc for $abi (run build_dav1d.sh first)"; return 1; }
 
     prefix="$INSTALL_DIR/$abi"
     build_dir="$WORK_DIR/$abi"
@@ -260,8 +233,8 @@ build_ffmpeg_for_abi() {
     mkdir -p "$build_dir" "$prefix"
 
     configure_env=(
-        "PKG_CONFIG_PATH=$dependency_pc_dir:$opus_pc_dir${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-        "PKG_CONFIG_LIBDIR=$dependency_pc_dir:$opus_pc_dir"
+        "PKG_CONFIG_PATH=$dependency_pc_dir${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+        "PKG_CONFIG_LIBDIR=$dependency_pc_dir"
         "ARFLAGS=rcD"
     )
 
@@ -295,38 +268,29 @@ build_ffmpeg_for_abi() {
         --enable-avformat
         --enable-avutil
         --enable-swscale
-        --enable-swresample
+        --disable-swresample
         --enable-protocol=file
         --enable-decoder=h264
         --enable-decoder=hevc
         --enable-decoder=mpeg4
         --enable-decoder=mjpeg
         --enable-decoder=gif
-        --enable-decoder=alac
-        --enable-decoder=libopus
-        --enable-decoder=mp3
-        --enable-decoder=aac
-        --enable-decoder=flac
         --enable-demuxer=mov
         --enable-demuxer=gif
-        --enable-demuxer=ogg
         --enable-demuxer=matroska
-        --enable-demuxer=mp3
-        --enable-demuxer=aac
         --enable-muxer=matroska
         --enable-bsf=vp9_superframe
         --enable-bsf=vp9_raw_reorder
         --enable-libvpx
         --enable-libdav1d
-        --enable-libopus
         --enable-decoder=libdav1d
         --enable-decoder=libvpx_vp9
         --enable-encoder=libvpx_vp9
         --pkg-config-flags=--static
         --disable-zlib
-        "--extra-cflags=-fPIC -DANDROID $extra_cflags${COMMON_CFLAGS:+ $COMMON_CFLAGS} -I$overlay -I$LIBVPX_SOURCE_DIR -I$DAV1D_SOURCE_DIR/include -I$OPUS_SOURCE_DIR/include"
+        "--extra-cflags=-fPIC -DANDROID $extra_cflags${COMMON_CFLAGS:+ $COMMON_CFLAGS} -I$overlay -I$LIBVPX_SOURCE_DIR -I$DAV1D_SOURCE_DIR/include"
         "--extra-ldflags=-Wl,-Bsymbolic -L$(abi_output_dir "$abi")"
-        "--extra-libs=-ldav1d -lvpx -lopus -lm -ldl"
+        "--extra-libs=-ldav1d -lvpx -lm -ldl"
     )
 
     [[ -n "$FFMPEG_OPTFLAGS" ]] && configure_args+=("--optflags=$FFMPEG_OPTFLAGS")
@@ -334,8 +298,7 @@ build_ffmpeg_for_abi() {
     if [[ "$FFMPEG_PARSERS" == "1" ]]; then
         configure_args+=(
             --enable-parser=h264 --enable-parser=hevc --enable-parser=mpeg4video
-            --enable-parser=mpegaudio --enable-parser=aac --enable-parser=opus
-            --enable-parser=av1 --enable-parser=gif
+            --enable-parser=gif
         )
     fi
     if [[ "$FFMPEG_LIBVPX_VP8" == "1" ]]; then
@@ -396,7 +359,7 @@ build_ffmpeg_for_abi() {
 
     components_header="$build_dir/config_components.h"
     [[ -f "$components_header" ]] || components_header="$build_dir/config.h"
-    required_components=(CONFIG_LIBDAV1D_DECODER CONFIG_LIBVPX_VP9_DECODER CONFIG_LIBVPX_VP9_ENCODER CONFIG_LIBOPUS_DECODER)
+    required_components=(CONFIG_LIBDAV1D_DECODER CONFIG_LIBVPX_VP9_DECODER CONFIG_LIBVPX_VP9_ENCODER)
     if [[ "$FFMPEG_LIBVPX_VP8" == "1" ]]; then
         required_components+=(CONFIG_LIBVPX_VP8_DECODER CONFIG_LIBVPX_VP8_ENCODER)
     fi
@@ -435,7 +398,7 @@ build_ffmpeg_for_abi() {
 
     copy_generated_header_overlay "$abi" "$prefix"
 
-    for library in libavcodec.a libavformat.a libavutil.a libswscale.a libswresample.a; do
+    for library in libavcodec.a libavformat.a libavutil.a libswscale.a; do
         [[ -f "$prefix/lib/$library" ]] || { error "Missing FFmpeg library for $abi: $prefix/lib/$library"; return 1; }
         destination="$(abi_output_dir "$abi")/$library"
         copy_archive "$prefix/lib/$library" "$destination"

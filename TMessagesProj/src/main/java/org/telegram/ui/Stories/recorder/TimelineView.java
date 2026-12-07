@@ -2990,7 +2990,7 @@ public class TimelineView extends View {
         private final Object lock = new Object();
         private boolean stop = false;
 
-        private FfmpegAudioWaveformLoader waveformLoader;
+        private SystemAudioWaveformLoader waveformLoader;
 
         public AudioWaveformLoader(String path, int uiWidth) {
 
@@ -3024,138 +3024,9 @@ public class TimelineView extends View {
             data = new short[count];
 
             if (duration > 0 && inputFormat != null) {
-                if ("audio/mpeg".equals(mime) || "audio/mp3".equals(mime) || "audio/mp4a".equals(mime) || "audio/mp4a-latm".equals(mime)) {
-                    waveformLoader = new FfmpegAudioWaveformLoader(path, count, this::receiveData);
-                } else {
-                    Utilities.phoneBookQueue.postRunnable(this::run);
-                }
+                waveformLoader = new SystemAudioWaveformLoader(path, count, this::receiveData);
             }
-        }
-
-        private void run() {
-            try {
-                final int sampleRate = inputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE);
-                final int skip = 4;
-                final int barWidth = (int) Math.round(duration * sampleRate / (float) count / (1 + skip));
-                final long chunkTime = 2500;
-                String mime = inputFormat.getString(MediaFormat.KEY_MIME);
-                final MediaCodec decoder = MediaCodec.createDecoderByType(mime);
-                if (decoder == null) {
-                    return;
-                }
-                decoder.configure(inputFormat, null, null, 0);
-                decoder.start();
-
-                ByteBuffer[] inputBuffers = decoder.getInputBuffers();
-                ByteBuffer[] outputBuffers = decoder.getOutputBuffers();
-                int outputBufferIndex = -1;
-
-                int chunkindex = 0;
-                short[] chunk = new short[32];
-
-                int index = 0, count = 0;
-                short peak = 0;
-                boolean end = false;
-
-                do {
-                    MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
-                    int inputBufferIndex = decoder.dequeueInputBuffer(chunkTime);
-                    if (inputBufferIndex >= 0) {
-                        ByteBuffer inputBuffer;
-                        if (Build.VERSION.SDK_INT < 21) {
-                            inputBuffer = inputBuffers[inputBufferIndex];
-                        } else {
-                            inputBuffer = decoder.getInputBuffer(inputBufferIndex);
-                        }
-                        int size = extractor.readSampleData(inputBuffer, 0);
-                        if (size < 0) {
-                            decoder.queueInputBuffer(inputBufferIndex, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM);
-                            end = true;
-                        } else {
-                            decoder.queueInputBuffer(inputBufferIndex, 0, size, extractor.getSampleTime(), 0);
-                            extractor.advance();
-                        }
-                    }
-
-                    if (outputBufferIndex >= 0) {
-                        ByteBuffer outputBuffer;
-                        if (Build.VERSION.SDK_INT < 21) {
-                            outputBuffer = outputBuffers[outputBufferIndex];
-                        } else {
-                            outputBuffer = decoder.getOutputBuffer(outputBufferIndex);
-                        }
-                        // Ensure that the data is placed at the start of the buffer
-                        outputBuffer.position(0);
-                    }
-
-                    outputBufferIndex = decoder.dequeueOutputBuffer(info, chunkTime);
-                    while (outputBufferIndex != MediaCodec.INFO_TRY_AGAIN_LATER && !end) {
-                        if (outputBufferIndex >= 0) {
-                            ByteBuffer outputBuffer;
-                            if (Build.VERSION.SDK_INT < 21) {
-                                outputBuffer = outputBuffers[outputBufferIndex];
-                            } else {
-                                outputBuffer = decoder.getOutputBuffer(outputBufferIndex);
-                            }
-                            if (outputBuffer != null && info.size > 0) {
-                                while (outputBuffer.remaining() > 0) {
-                                    byte a = outputBuffer.get();
-                                    byte b = outputBuffer.get();
-
-                                    short value = (short) (((b & 0xFF) << 8) | (a & 0xFF));
-
-                                    if (count >= barWidth) {
-                                        chunk[index - chunkindex] = peak;
-                                        index++;
-                                        if (index - chunkindex >= chunk.length || index >= this.count) {
-                                            short[] dataToSend = chunk;
-                                            int length = index - chunkindex;
-                                            chunk = new short[chunk.length];
-                                            chunkindex = index;
-                                            AndroidUtilities.runOnUIThread(() -> receiveData(dataToSend, length));
-                                        }
-                                        peak = 0;
-                                        count = 0;
-                                        if (index >= data.length) {
-                                            break;
-                                        }
-                                    }
-
-                                    if (peak < value) {
-                                        peak = value;
-                                    }
-                                    count++;
-
-                                    if (outputBuffer.remaining() < skip * 2)
-                                        break;
-                                    outputBuffer.position(outputBuffer.position() + skip * 2);
-                                }
-                            }
-                            decoder.releaseOutputBuffer(outputBufferIndex, false);
-
-                            if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
-                                end = true;
-                                break;
-                            }
-
-                        } else if (outputBufferIndex == MediaCodec.INFO_OUTPUT_BUFFERS_CHANGED) {
-                            outputBuffers = decoder.getOutputBuffers();
-                        }
-                        outputBufferIndex = decoder.dequeueOutputBuffer(info, chunkTime);
-                    }
-                    synchronized (lock) {
-                        if (stop) {
-                            break;
-                        }
-                    }
-                } while (!end && index < this.count);
-
-                decoder.stop();
-                decoder.release();
-                extractor.release();
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
+            extractor.release();
         }
 
         private void receiveData(short[] data, int len) {
@@ -3176,7 +3047,6 @@ public class TimelineView extends View {
             if (waveformLoader != null) {
                 waveformLoader.destroy();
             }
-            Utilities.phoneBookQueue.cancelRunnable(this::run);
             synchronized (lock) {
                 stop = true;
             }

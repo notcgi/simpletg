@@ -15,7 +15,6 @@
 int registerNativeTgNetFunctions(JavaVM *vm, JNIEnv *env);
 int videoOnJNILoad(JavaVM *vm, JNIEnv *env);
 int tgvoipOnJNILoad(JavaVM *vm, JNIEnv *env);
-int ffmpegOnJNILoad(JavaVM *vm, JNIEnv *env);
 
 jint JNI_OnLoad(JavaVM *vm, void *reserved) {
 	JNIEnv *env = 0;
@@ -30,10 +29,6 @@ jint JNI_OnLoad(JavaVM *vm, void *reserved) {
     }
 
     if (registerNativeTgNetFunctions(vm, env) != JNI_TRUE) {
-        return -1;
-    }
-
-    if (ffmpegOnJNILoad(vm, env) != JNI_TRUE) {
         return -1;
     }
 

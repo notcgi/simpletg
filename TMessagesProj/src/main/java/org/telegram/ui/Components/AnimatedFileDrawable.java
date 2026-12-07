@@ -820,7 +820,8 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
             || destroyWhenDone
             || !isRunning && (!decodeSingleFrame || singleFrameDecoded)
             || parents.isEmpty()
-            || generatingCache;
+            || generatingCache
+            || isPaused && !decodeSingleFrame && pendingSeekToUI < 0;
 
         if (ignoreScheduleNext) {
             return;
@@ -1349,6 +1350,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
     // ── Choreographer integration ─────────────────────────────────────────────
 
     private static final int PAUSE_AFTER_TICKS = 10;
+    private static final int MAX_ACTIVE_ANIMATIONS = 8;
     private int ticksWithoutDraw;
     private volatile boolean isPaused;
 
@@ -1364,7 +1366,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
     @UiThread
     private void checkChoreographerAfterDrawCall() {
         ticksWithoutDraw = 0;
-        if (isPaused) {
+        if (isPaused || !isChoreographerRegistered) {
             isPaused = false;
             checkChoreographer();
         }
@@ -1394,6 +1396,10 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
     private void checkChoreographerInternal() {
         if (isRunning && !isPaused && !isStaticVideoDetected) {
             if (!isChoreographerRegistered) {
+                if (activeChoreographersCount >= MAX_ACTIVE_ANIMATIONS) {
+                    isPaused = true;
+                    return;
+                }
                 final int fps = metaData[5];
                 if (fps <= 0) {
                     return;

@@ -372,6 +372,11 @@ public class MediaCodecVideoConvertor {
                     needConvertVideo = true;
                 }
 
+                // Non-AAC audio must be encoded too, even when the video track can
+                // otherwise be copied into MP4 (for example H.264 + Opus in MKV).
+                if (audioIndex >= 0 && !MediaController.AUDIO_MIME_TYPE.equals(extractor.getTrackFormat(audioIndex).getString(MediaFormat.KEY_MIME))) {
+                    needConvertVideo = true;
+                }
                 if (needCompress || needConvertVideo) {
                     ByteBuffer audioBuffer = null;
                     boolean copyAudioBuffer = true;
@@ -550,7 +555,7 @@ public class MediaCodecVideoConvertor {
 
                             if (audioIndex >= 0) {
                                 MediaFormat audioFormat = extractor.getTrackFormat(audioIndex);
-                                copyAudioBuffer = Math.abs(volume - 1f) < 0.001f && (convertVideoParams.soundInfos.isEmpty() && audioFormat.getString(MediaFormat.KEY_MIME).equals(MediaController.AUDIO_MIME_TYPE) || audioFormat.getString(MediaFormat.KEY_MIME).equals("audio/mpeg"));
+                                copyAudioBuffer = Math.abs(volume - 1f) < 0.001f && convertVideoParams.soundInfos.isEmpty() && MediaController.AUDIO_MIME_TYPE.equals(audioFormat.getString(MediaFormat.KEY_MIME));
 
                                 if (audioFormat.getString(MediaFormat.KEY_MIME).equals("audio/unknown")) {
                                     audioIndex = -1;
@@ -1528,7 +1533,7 @@ public class MediaCodecVideoConvertor {
             try {
                 String mime = types.remove(0);
                 format.setString(MediaFormat.KEY_MIME, mime);
-                return MediaCodec.createDecoderByType(mime);
+                return PlatformMediaCodecs.createDecoder(format);
             } catch (Exception e) {
                 if (exception == null) {
                     exception = e;

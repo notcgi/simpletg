@@ -37,6 +37,9 @@ On this Mac, `./Tools/build-local.sh` selects the locally installed JDK 17
 and runs the same release build. You can also set `JAVA_HOME` explicitly.
 Fill `APP_ID` and `APP_HASH` in `local.properties` before building.
 
+Builds target ARM64 only. See [native media notes](docs/native-media.md) for
+system codec usage, retained native dependencies and the post-build ELF audit.
+
 Keep a private backup of `TMessagesProj/config/release.keystore` and
 `keystore.properties`. Future updates must use the same signing key.
 These files and `local.properties` are ignored by Git.

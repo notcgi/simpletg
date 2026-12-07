@@ -254,7 +254,17 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
             } else {
                 factory = new DefaultRenderersFactory(ApplicationLoader.applicationContext);
             }
-            factory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER);
+            // Keep streaming, format/profile checks and Surface rendering in Media3.
+            // Its codec metadata uses MediaCodecInfo.isHardwareAccelerated on API 29+.
+            factory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF);
+            factory.setMediaCodecSelector((mimeType, secure, tunneling) -> {
+                java.util.ArrayList<androidx.media3.exoplayer.mediacodec.MediaCodecInfo> codecs =
+                    new java.util.ArrayList<>(androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT
+                        .getDecoderInfos(mimeType, secure, tunneling));
+                codecs.sort((a, b) -> Boolean.compare(b.hardwareAccelerated, a.hardwareAccelerated));
+                return codecs;
+            });
+            factory.setEnableDecoderFallback(true);
             ExoPlayer.Builder builder = new ExoPlayer.Builder(ApplicationLoader.applicationContext).setRenderersFactory(factory)
                     .setTrackSelector(trackSelector)
                     .setLoadControl(loadControl);

@@ -51,6 +51,7 @@ import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.Components.AnimatedFileDrawable;
+import org.telegram.ui.Components.SystemAnimatedImageDrawable;
 import org.telegram.ui.Components.BackgroundGradientDrawable;
 import org.telegram.ui.Components.MotionBackgroundDrawable;
 import org.telegram.ui.Components.RLottieDiceDrawable;
@@ -1081,6 +1082,17 @@ public class ImageLoader {
                         notCreateStream = true;
                     }
                 }
+                if (Build.VERSION.SDK_INT >= 28 && !fistFrame && !pframe) {
+                    try {
+                        SystemAnimatedImageDrawable gif = SystemAnimatedImageDrawable.decodeGif(cacheImage.finalFilePath);
+                        if (gif != null) {
+                            onPostExecute(gif);
+                            return;
+                        }
+                    } catch (Exception e) {
+                        FileLog.e(e); // Keep the existing specialized path for unsupported files.
+                    }
+                }
                 if (pframe) {
                     Bitmap bitmap = null;
                     try {
@@ -1688,7 +1700,9 @@ public class ImageLoader {
             AndroidUtilities.runOnUIThread(() -> {
                 Drawable toSet = null;
                 String decrementKey = null;
-                if (drawable instanceof RLottieDrawable) {
+                if (drawable instanceof SystemAnimatedImageDrawable) {
+                    toSet = drawable;
+                } else if (drawable instanceof RLottieDrawable) {
                     RLottieDrawable lottieDrawable = (RLottieDrawable) drawable;
                     toSet = lottieMemCache.get(cacheImage.key);
                     if (toSet == null) {

@@ -11028,10 +11028,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         if (forceDocument) {
                             videoEditedInfo = null;
                         } else {
-                            videoEditedInfo = info.videoEditedInfo != null ? info.videoEditedInfo : createCompressionSettings(info.path, info.livePhotoVideoOffset);
+                            videoEditedInfo = info.videoEditedInfo != null && (info.videoEditedInfo.roundVideo || info.videoEditedInfo.isSticker || info.videoEditedInfo.isPhoto)
+                                    ? info.videoEditedInfo : createSystemVideoConversionSettings(info.path, info.livePhotoVideoOffset, info.isLivePhoto);
                         }
 
-                        if (!forceDocument && (videoEditedInfo != null || info.path.endsWith("mp4")) || info.isLivePhoto) {
+                        if (!forceDocument && (videoEditedInfo != null || org.telegram.messenger.video.SystemVideoMetadata.canSendOriginal(info.path)) || info.isLivePhoto) {
                             if (info.path == null && info.searchImage != null) {
                                 if (info.searchImage.photo instanceof TLRPC.TL_photo) {
                                     info.path = FileLoader.getInstance(accountInstance.getCurrentAccount()).getPathToAttach(info.searchImage.photo, true).getAbsolutePath();
@@ -11761,104 +11762,33 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         return bitmap;
     }
 
-    private static VideoEditedInfo createCompressionSettings(String videoPath, long videoOffset) {
+    // Only convert when the source cannot be sent unchanged. Keep user editing
+    // separate from compatibility conversion and preserve camera/round-message jobs.
+    private static VideoEditedInfo createSystemVideoConversionSettings(String path, long offset, boolean embeddedVideo) {
         int[] params = new int[AnimatedFileInfo.PARAM_NUM_COUNT];
-        AnimatedFileNative.getVideoInfo(videoPath, params, videoOffset);
-
-        if (params[AnimatedFileInfo.PARAM_NUM_SUPPORTED_VIDEO_CODEC] == 0) {
-            if (BuildVars.LOGS_ENABLED) {
-                FileLog.d("video hasn't avc1 atom");
-            }
-            return null;
-        }
-
-        long originalSize = new File(videoPath).length();
-        int originalBitrate = MediaController.getVideoBitrate(videoPath);
-        if (originalBitrate == -1) {
-            originalBitrate = params[AnimatedFileInfo.PARAM_NUM_BITRATE];
-        }
-        int bitrate = originalBitrate;
-        float videoDuration = params[AnimatedFileInfo.PARAM_NUM_DURATION];
-        long videoFramesSize = params[AnimatedFileInfo.PARAM_NUM_VIDEO_FRAME_SIZE];
-        long audioFramesSize = params[AnimatedFileInfo.PARAM_NUM_AUDIO_FRAME_SIZE];
-        int videoFramerate = params[AnimatedFileInfo.PARAM_NUM_FRAMERATE];
-
-        VideoEditedInfo videoEditedInfo = new VideoEditedInfo();
-        videoEditedInfo.startTime = -1;
-        videoEditedInfo.endTime = -1;
-        videoEditedInfo.bitrate = bitrate;
-        videoEditedInfo.originalPath = videoPath;
-        videoEditedInfo.videoOffset = videoOffset;
-        videoEditedInfo.framerate = videoFramerate;
-        videoEditedInfo.estimatedDuration = (long) Math.ceil(videoDuration);
-        videoEditedInfo.resultWidth = videoEditedInfo.originalWidth = params[AnimatedFileInfo.PARAM_NUM_WIDTH];
-        videoEditedInfo.resultHeight = videoEditedInfo.originalHeight = params[AnimatedFileInfo.PARAM_NUM_HEIGHT];
-        videoEditedInfo.rotationValue = params[AnimatedFileInfo.PARAM_NUM_ROTATION];
-        videoEditedInfo.originalDuration = (long) (videoDuration * 1000);
-
-        int compressionsCount;
-
-        float maxSize = Math.max(videoEditedInfo.originalWidth, videoEditedInfo.originalHeight);
-        if (maxSize > 1280) {
-            compressionsCount = 4;
-        } else if (maxSize > 854) {
-            compressionsCount = 3;
-        } else if (maxSize > 640) {
-            compressionsCount = 2;
-        } else {
-            compressionsCount = 1;
-        }
-
-        int selectedCompression = Math.round(DownloadController.getInstance(UserConfig.selectedAccount).getMaxVideoBitrate() / (100f / compressionsCount));
-
-        if (selectedCompression > compressionsCount) {
-            selectedCompression = compressionsCount;
-        }
-        boolean needCompress = false;
-        if (new File(videoPath).length() < 1024L * 1024L * 1000L) {
-            if (selectedCompression != compressionsCount || Math.max(videoEditedInfo.originalWidth, videoEditedInfo.originalHeight) > 1280) {
-                needCompress = true;
-                switch (selectedCompression) {
-                    case 1:
-                        maxSize = 432.0f;
-                        break;
-                    case 2:
-                        maxSize = 640.0f;
-                        break;
-                    case 3:
-                        maxSize = 848.0f;
-                        break;
-                    default:
-                        maxSize = 1280.0f;
-                        break;
-                }
-                float scale = videoEditedInfo.originalWidth > videoEditedInfo.originalHeight ? maxSize / videoEditedInfo.originalWidth : maxSize / videoEditedInfo.originalHeight;
-                videoEditedInfo.resultWidth = Math.round(videoEditedInfo.originalWidth * scale / 2) * 2;
-                videoEditedInfo.resultHeight = Math.round(videoEditedInfo.originalHeight * scale / 2) * 2;
-            }
-            bitrate = MediaController.makeVideoBitrate(
-                    videoEditedInfo.originalHeight, videoEditedInfo.originalWidth,
-                    originalBitrate,
-                    videoEditedInfo.resultHeight, videoEditedInfo.resultWidth
-            );
-        }
-
-        if (!needCompress) {
-            videoEditedInfo.resultWidth = videoEditedInfo.originalWidth;
-            videoEditedInfo.resultHeight = videoEditedInfo.originalHeight;
-            videoEditedInfo.bitrate = bitrate;
-            videoEditedInfo.estimatedSize = originalSize;
-        } else {
-            videoEditedInfo.bitrate = bitrate;
-            int encoderBitrate = MediaController.extractRealEncoderBitrate(videoEditedInfo.resultWidth, videoEditedInfo.resultHeight, bitrate, false);
-            videoEditedInfo.estimatedSize = (long) (audioFramesSize + videoDuration / 1000.0f * encoderBitrate / 8);
-        }
-
-        if (videoEditedInfo.estimatedSize == 0) {
-            videoEditedInfo.estimatedSize = 1;
-        }
-
-        return videoEditedInfo;
+        boolean compatible = org.telegram.messenger.video.SystemVideoMetadata.read(path, offset, params);
+        if (compatible && !embeddedVideo) return null;
+        if (params[AnimatedFileInfo.PARAM_NUM_WIDTH] <= 0 || params[AnimatedFileInfo.PARAM_NUM_SUPPORTED_VIDEO_CODEC] == 0
+                || params[AnimatedFileInfo.PARAM_NUM_HAS_AUDIO] != 0 && params[AnimatedFileInfo.PARAM_NUM_SUPPORTED_AUDIO_CODEC] == 0) return null;
+        VideoEditedInfo info = new VideoEditedInfo();
+        info.originalPath = path;
+        info.videoOffset = offset;
+        info.startTime = info.endTime = -1;
+        info.resultWidth = info.originalWidth = params[AnimatedFileInfo.PARAM_NUM_WIDTH];
+        info.resultHeight = info.originalHeight = params[AnimatedFileInfo.PARAM_NUM_HEIGHT];
+        info.rotationValue = params[AnimatedFileInfo.PARAM_NUM_ROTATION];
+        info.estimatedDuration = params[AnimatedFileInfo.PARAM_NUM_DURATION];
+        info.originalDuration = info.estimatedDuration * 1000;
+        info.estimatedSize = Math.max(1, new File(path).length() - offset);
+        info.bitrate = info.originalBitrate = params[AnimatedFileInfo.PARAM_NUM_BITRATE];
+        info.framerate = Math.max(1, Math.min(60, params[AnimatedFileInfo.PARAM_NUM_FRAMERATE] > 0 ? params[AnimatedFileInfo.PARAM_NUM_FRAMERATE] : 30));
+        // Bound automatic conversion to a widely supported encoder size. Original
+        // compatible videos, including 4K, do not pass through this path.
+        float scale = Math.min(1f, 1920f / Math.max(info.originalWidth, info.originalHeight));
+        info.resultWidth = Math.max(2, Math.round(info.originalWidth * scale / 2) * 2);
+        info.resultHeight = Math.max(2, Math.round(info.originalHeight * scale / 2) * 2);
+        info.bitrate = Math.max(500_000, Math.min(8_000_000, info.originalBitrate > 0 ? info.originalBitrate : 4_000_000));
+        return info;
     }
 
     @UiThread
@@ -11875,7 +11805,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             return;
         }
         new Thread(() -> {
-            final VideoEditedInfo videoEditedInfo = info != null ? info : createCompressionSettings(videoPath, 0);
+            final VideoEditedInfo videoEditedInfo = info != null && (info.roundVideo || info.isSticker || info.isPhoto) ? info : createSystemVideoConversionSettings(videoPath, 0, false);
 
             boolean isEncrypted = DialogObject.isEncryptedDialog(dialogId);
 
@@ -11883,7 +11813,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             Bitmap thumb = null;
             String thumbKey = null;
 
-            if (videoEditedInfo != null || videoPath.endsWith("mp4") || isRound) {
+            if (!forceDocument && (videoEditedInfo != null || org.telegram.messenger.video.SystemVideoMetadata.canSendOriginal(videoPath) || isRound)) {
                 String path = videoPath;
                 String originalPath = videoPath;
                 File temp = new File(originalPath);

@@ -185,7 +185,7 @@ public class AnimatedFileNative {
     public static void getVideoInfo(String src, int[] params, long fileOffset) {
         Trace.beginSection("AnimatedFileNative#getVideoInfo");
         try {
-            nGetVideoInfo(src, params, fileOffset);
+            org.telegram.messenger.video.SystemVideoMetadata.read(src, fileOffset, params);
         } finally {
             Trace.endSection();
         }
@@ -207,5 +207,4 @@ public class AnimatedFileNative {
 
     private static native void nPrepareToSeek(long ptr);
 
-    private static native void nGetVideoInfo(String src, int[] params, long fileOffset);
 }

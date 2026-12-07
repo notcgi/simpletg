@@ -14,7 +14,7 @@ PKGCONFIG_DIR="${PKGCONFIG_DIR:-$SCRIPT_DIR/pkgconfig}"
 
 NDK_VERSION="${NDK_VERSION:-27.2.12479018}"
 API="${API:-21}"
-ABIS="${ABIS:-arm64-v8a armeabi-v7a x86_64 x86}"
+ABIS="${ABIS:-arm64-v8a}"
 
 host_os="$(uname -s)"
 case "$host_os" in
