@@ -11,24 +11,15 @@ if (localPropertiesFile.exists()) {
 
 ext.simpletgStorePassword = {
     def v = keystoreProperties['RELEASE_STORE_PASSWORD'] ?: localProperties['RELEASE_STORE_PASSWORD'] ?: (project.hasProperty('RELEASE_STORE_PASSWORD') ? RELEASE_STORE_PASSWORD : '')
-    if (!v) {
-        throw new GradleException("Missing RELEASE_STORE_PASSWORD. Put it in keystore.properties (see keystore.properties.example).")
-    }
-    return v
+    return v ?: null
 }()
 ext.simpletgKeyPassword = {
     def v = keystoreProperties['RELEASE_KEY_PASSWORD'] ?: localProperties['RELEASE_KEY_PASSWORD'] ?: (project.hasProperty('RELEASE_KEY_PASSWORD') ? RELEASE_KEY_PASSWORD : '')
-    if (!v) {
-        throw new GradleException("Missing RELEASE_KEY_PASSWORD. Put it in keystore.properties (see keystore.properties.example).")
-    }
-    return v
+    return v ?: null
 }()
 ext.simpletgKeyAlias = {
     def v = keystoreProperties['RELEASE_KEY_ALIAS'] ?: localProperties['RELEASE_KEY_ALIAS'] ?: (project.hasProperty('RELEASE_KEY_ALIAS') ? RELEASE_KEY_ALIAS : '')
-    if (!v) {
-        throw new GradleException("Missing RELEASE_KEY_ALIAS. Put it in keystore.properties (see keystore.properties.example).")
-    }
-    return v
+    return v ?: null
 }()
 
 ext.simpletgAppId = {
@@ -39,3 +30,24 @@ ext.simpletgAppHash = {
     def v = localProperties['APP_HASH'] ?: (project.hasProperty('TELEGRAM_APP_HASH') ? TELEGRAM_APP_HASH : '')
     return (v ?: '').toString().trim()
 }()
+
+// Validate credentials only for variants using release signing.
+plugins.withId('com.android.application') {
+    afterEvaluate {
+        android.applicationVariants.all { variant ->
+            if (variant.signingConfig?.name == 'release') {
+                variant.preBuildProvider.configure {
+                    doFirst {
+                        [RELEASE_STORE_PASSWORD: simpletgStorePassword,
+                         RELEASE_KEY_PASSWORD: simpletgKeyPassword,
+                         RELEASE_KEY_ALIAS: simpletgKeyAlias].each { name, value ->
+                            if (!value) {
+                                throw new GradleException("Missing ${name}. Put it in keystore.properties (see keystore.properties.example).")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

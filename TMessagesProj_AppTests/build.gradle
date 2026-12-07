@@ -61,12 +61,7 @@ android {
     }
 
     signingConfigs {
-        debug {
-            storeFile file("../TMessagesProj/config/release.keystore")
-            storePassword simpletgStorePassword
-            keyAlias simpletgKeyAlias
-            keyPassword simpletgKeyPassword
-        }
+        // Keep AGP's default debug keystore, generated automatically.
 
         release {
             storeFile file("../TMessagesProj/config/release.keystore")

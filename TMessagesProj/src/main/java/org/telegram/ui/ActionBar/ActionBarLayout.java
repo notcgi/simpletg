@@ -1673,6 +1673,10 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         if (transitionAnimationPreviewMode || startedTracking || checkTransitionAnimation() || fragmentsStack.isEmpty()) {
             return;
         }
+        if (inPreviewMode) {
+            finishPreviewFragment();
+            return;
+        }
         if (GroupCallPip.onBackPressed()) {
             return;
         }
@@ -2685,6 +2689,16 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 }
                 onFragmentStackChanged("closeLastFragment");
             } else {
+                if (inPreviewMode || transitionAnimationPreviewMode) {
+                    if (previewMenu != null) {
+                        AndroidUtilities.removeFromParent(previewMenu);
+                    }
+                    containerViewBack.setScaleX(1.0f);
+                    containerViewBack.setScaleY(1.0f);
+                    inPreviewMode = false;
+                    transitionAnimationPreviewMode = false;
+                    previewMenu = null;
+                }
                 closeLastFragmentInternalRemoveOld(currentFragment);
                 currentFragment.onTransitionAnimationEnd(false, true);
                 previousFragment.onTransitionAnimationEnd(true, true);
@@ -3420,9 +3434,30 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         return Math.max(0, usableViewHeight - (rect.bottom - rect.top));
     }
 
+    private boolean previewOutsideTouch;
+    private boolean isInsidePreviewView(View view, MotionEvent event) {
+        Rect bounds = new Rect();
+        return view != null && view.getGlobalVisibleRect(bounds)
+                && bounds.contains((int) event.getRawX(), (int) event.getRawY());
+    }
+
     private boolean tabsEvents;
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            previewOutsideTouch = inPreviewMode && !transitionAnimationPreviewMode
+                    && !isInsidePreviewView(getLastFragment() == null ? null : getLastFragment().getFragmentView(), ev)
+                    && !isInsidePreviewView(previewMenu, ev);
+        }
+        if (previewOutsideTouch) {
+            if (ev.getActionMasked() == MotionEvent.ACTION_UP) {
+                previewOutsideTouch = false;
+                finishPreviewFragment();
+            } else if (ev.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+                previewOutsideTouch = false;
+            }
+            return true;
+        }
         final boolean tabs = ev.getY() > getHeight() - getBottomTabsHeight(true) - systemAndDisplayInsets.bottom;
 
         BaseFragment.AttachedSheet lastSheet = null;

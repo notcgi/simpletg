@@ -3238,7 +3238,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         if (visible) {
             if (connectionSpinner == null) {
-                connectionSpinner = new CircularProgressDrawable(dp(16), dp(2), getThemedColor(Theme.key_actionBarDefaultTitle));
+                connectionSpinner = new CircularProgressDrawable(dp(16), dp(2), getThemedColor(Theme.key_actionBarDefaultTitle)) {
+                    @Override
+                    public void invalidateSelf() {
+                        // SimpleTextView owns the wrapper, not this nested drawable.
+                        if (statusDrawable != null) {
+                            statusDrawable.invalidate();
+                        }
+                    }
+                };
             } else {
                 connectionSpinner.setColor(getThemedColor(Theme.key_actionBarDefaultTitle));
                 connectionSpinner.reset();
@@ -3248,7 +3256,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             actionBar.setRightDrawableOnClick(null);
             SimpleTextView titleView = actionBar.getTitleTextView();
             if (titleView != null) {
-                connectionSpinner.setCallback(titleView);
                 titleView.invalidate();
             }
         } else {
