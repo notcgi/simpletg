@@ -43401,6 +43401,9 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public int getColor(int key) {
+            if (Theme.isEinkServiceColor(key)) {
+                return Theme.getColor(key);
+            }
             if (animatingColors != null) {
                 int index = animatingColors.indexOfKey(key);
                 if (index >= 0) {
@@ -43431,6 +43434,9 @@ public class ChatActivity extends BaseFragment implements
         }
 
         public int getCurrentColor(int key, boolean ignoreAnimation) {
+            if (Theme.isEinkServiceColor(key)) {
+                return Theme.getColor(key);
+            }
             if (chatTheme == null && backgroundDrawable == null) {
                 return Theme.getColor(key);
             }
@@ -43536,7 +43542,7 @@ public class ChatActivity extends BaseFragment implements
 
             if (this.chatTheme == null && wallpaper == null) {
                 Drawable background = Theme.getCachedWallpaperNonBlocking();
-                drawServiceGradient = background instanceof MotionBackgroundDrawable;
+                drawServiceGradient = !Theme.EINK_MODE && background instanceof MotionBackgroundDrawable;
                 initServiceMessageColors(background);
                 startServiceTextColor = drawServiceGradient ? 0xffffffff : Theme.getColor(Theme.key_chat_serviceText);
                 startServiceLinkColor = drawServiceGradient ? 0xffffffff : Theme.getColor(Theme.key_chat_serviceLink);
@@ -43843,7 +43849,7 @@ public class ChatActivity extends BaseFragment implements
             int serviceColor = getCurrentColor(Theme.key_chat_serviceBackground);
             int selectedBackgroundColor = getCurrentColor(Theme.key_chat_selectedBackground);
             int serviceColor2 = serviceColor;
-            if (serviceColor == 0 || wallpaper != null) {
+            if (!Theme.EINK_MODE && (serviceColor == 0 || wallpaper != null)) {
                 serviceColor = currentServiceMessageColor;
             }
             currentServiceColor = serviceColor;
@@ -43853,7 +43859,7 @@ public class ChatActivity extends BaseFragment implements
                 dimAmount = ((ChatBackgroundDrawable) backgroundDrawable).getDimAmount();
                 backgroundDrawable = ((ChatBackgroundDrawable) backgroundDrawable).getDrawable(false);
             }
-            drawServiceGradient = (backgroundDrawable instanceof MotionBackgroundDrawable || backgroundDrawable instanceof BitmapDrawable) && SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW;
+            drawServiceGradient = !Theme.EINK_MODE && (backgroundDrawable instanceof MotionBackgroundDrawable || backgroundDrawable instanceof BitmapDrawable) && SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW;
             final boolean forceRecolorServiceMessages = isGiftTheme() && isDark;
 
             drawSelectedGradient = drawServiceGradient;

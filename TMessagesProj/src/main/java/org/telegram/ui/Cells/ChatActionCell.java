@@ -3315,12 +3315,12 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
             int color = getThemedColor(overrideBackground);
             if (overrideBackgroundPaint == null) {
                 overrideBackgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                overrideBackgroundPaint.setColor(color);
                 overrideTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
                 overrideTextPaint.setTypeface(AndroidUtilities.bold());
                 overrideTextPaint.setTextSize(dp(Math.max(16, SharedConfig.fontSize) - 2));
-                overrideTextPaint.setColor(getThemedColor(overrideText));
             }
+            overrideBackgroundPaint.setColor(color);
+            overrideTextPaint.setColor(getThemedColor(overrideText));
             backgroundPaint = overrideBackgroundPaint;
             textPaint = overrideTextPaint;
         }

@@ -1670,11 +1670,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
 
     @Override
     public void onBackPressed() {
-        if (transitionAnimationPreviewMode || startedTracking || checkTransitionAnimation() || fragmentsStack.isEmpty()) {
+        // Preview dismissal must also work while its opening animation is pending.
+        if (isInPreviewMode()) {
+            finishPreviewFragment();
             return;
         }
-        if (inPreviewMode) {
-            finishPreviewFragment();
+        if (startedTracking || checkTransitionAnimation() || fragmentsStack.isEmpty()) {
             return;
         }
         if (GroupCallPip.onBackPressed()) {
@@ -1746,6 +1747,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     @Override
     public boolean checkTransitionAnimation() {
         if (transitionAnimationPreviewMode) {
+            // Do not let an interrupted preview opening permanently bypass recovery.
+            if (transitionAnimationInProgress && transitionAnimationStartTime < System.currentTimeMillis() - 1500) {
+                if (delayedOpenAnimationRunnable != null) {
+                    AndroidUtilities.cancelRunOnUIThread(delayedOpenAnimationRunnable);
+                    delayedOpenAnimationRunnable = null;
+                }
+                onAnimationEndCheck(true);
+            }
             return false;
         }
         if (transitionAnimationInProgress && (transitionAnimationStartTime < System.currentTimeMillis() - 1500 || inPreviewMode)) {
@@ -2544,6 +2553,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             AndroidUtilities.cancelRunOnUIThread(delayedOpenAnimationRunnable);
             delayedOpenAnimationRunnable = null;
         }
+        if (transitionAnimationPreviewMode) {
+            // Finish opening first so closeLastFragment sees a stable stack and
+            // pending keyboard/animation callbacks cannot reopen the preview.
+            onAnimationEndCheck(true);
+        }
+        previewOutsideTouch = false;
         closeLastFragment(true);
     }
 
@@ -3445,7 +3460,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
-            previewOutsideTouch = inPreviewMode && !transitionAnimationPreviewMode
+            previewOutsideTouch = isInPreviewMode()
                     && !isInsidePreviewView(getLastFragment() == null ? null : getLastFragment().getFragmentView(), ev)
                     && !isInsidePreviewView(previewMenu, ev);
         }

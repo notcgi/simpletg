@@ -8519,6 +8519,10 @@ public class Theme {
                 servicePressedColor = serviceSelectedMessageColor;
             }
         }
+        if (EINK_MODE) {
+            serviceColor = getColor(key_chat_serviceBackground);
+            servicePressedColor = getColor(key_chat_serviceBackgroundSelected);
+        }
         Drawable drawable = wallpaperOverride != null ? wallpaperOverride : currentWallpaper;
         boolean drawServiceGradient = !EINK_MODE && (drawable instanceof MotionBackgroundDrawable || drawable instanceof BitmapDrawable) && SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND);
         if (drawServiceGradient) {
@@ -8785,6 +8789,14 @@ public class Theme {
             return 0xffff0000;
         }
         return value;
+    }
+
+    public static boolean isEinkServiceColor(int key) {
+        return EINK_MODE && (key == key_chat_serviceBackground
+                || key == key_chat_serviceBackgroundSelected
+                || key == key_chat_serviceBackgroundSelector
+                || key == key_chat_serviceText || key == key_chat_serviceLink
+                || key == key_chat_serviceIcon || key == key_chat_botButtonText);
     }
 
     private static int getEinkThemeColor(int key, boolean dark) {

@@ -883,6 +883,18 @@ public class ThemeColors {
         defaultColors[key_telegram_color_text] = TELEGRAM_COLOR_TEXT;
 
         if (EINK_MODE) {
+            // Service labels and bot buttons share an opaque surface. Invert
+            // both halves of the pair together, never just their white text.
+            defaultColors[key_chat_serviceBackground] = 0xffeeeeee;
+            defaultColors[key_chat_serviceBackgroundSelected] = 0xffdddddd;
+            defaultColors[key_chat_serviceBackgroundSelector] = 0x22000000;
+            defaultColors[key_chat_serviceText] = 0xff222222;
+            defaultColors[key_chat_serviceLink] = 0xff222222;
+            defaultColors[key_chat_serviceIcon] = 0xff222222;
+            defaultColors[key_chat_botButtonText] = 0xff222222;
+            defaultColors[key_chat_botKeyboardButtonBackground] = 0xffeeeeee;
+            defaultColors[key_chat_botKeyboardButtonBackgroundPressed] = 0xffdddddd;
+            defaultColors[key_chat_botKeyboardButtonText] = 0xff222222;
             defaultColors[key_windowBackgroundGray] = 0xffffffff;
             // Opaque, subtle row selection: #eeeeee by day, #111111 at night.
             defaultColors[key_chat_selectedBackground] = 0xffeeeeee;
