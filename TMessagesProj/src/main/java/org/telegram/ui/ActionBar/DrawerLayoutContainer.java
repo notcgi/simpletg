@@ -57,7 +57,10 @@ public class DrawerLayoutContainer extends FrameLayout {
 
     @Override
     public boolean onInterceptTouchEvent(MotionEvent ev) {
-        return parentActionBarLayout.checkTransitionAnimation();
+        // Never swallow touches while a preview is shown: ActionBarLayout
+        // needs them to dismiss the preview on an outside tap.
+        return parentActionBarLayout != null && !parentActionBarLayout.isInPreviewMode()
+                && parentActionBarLayout.checkTransitionAnimation();
     }
 
     @Override

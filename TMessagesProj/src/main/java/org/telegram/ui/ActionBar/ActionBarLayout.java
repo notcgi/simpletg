@@ -2549,6 +2549,10 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         if (!inPreviewMode && !transitionAnimationPreviewMode) {
             return;
         }
+        if (transitionAnimationInProgress && onCloseAnimationEndRunnable != null) {
+            // Already closing: closing again would end that animation and then close the fragment below the preview.
+            return;
+        }
         if (delayedOpenAnimationRunnable != null) {
             AndroidUtilities.cancelRunOnUIThread(delayedOpenAnimationRunnable);
             delayedOpenAnimationRunnable = null;
@@ -3450,24 +3454,40 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     }
 
     private boolean previewOutsideTouch;
+    private float previewOutsideDownX;
+    private float previewOutsideDownY;
     private boolean isInsidePreviewView(View view, MotionEvent event) {
+        return isInsidePreviewView(view, event.getRawX(), event.getRawY());
+    }
+
+    private boolean isInsidePreviewView(View view, float rawX, float rawY) {
         Rect bounds = new Rect();
         return view != null && view.getGlobalVisibleRect(bounds)
-                && bounds.contains((int) event.getRawX(), (int) event.getRawY());
+                && bounds.contains((int) rawX, (int) rawY);
+    }
+
+    private boolean isOutsidePreview(float rawX, float rawY) {
+        return isInPreviewMode()
+                && !isInsidePreviewView(getLastFragment() == null ? null : getLastFragment().getFragmentView(), rawX, rawY)
+                && !isInsidePreviewView(previewMenu, rawX, rawY);
     }
 
     private boolean tabsEvents;
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
-            previewOutsideTouch = isInPreviewMode()
-                    && !isInsidePreviewView(getLastFragment() == null ? null : getLastFragment().getFragmentView(), ev)
-                    && !isInsidePreviewView(previewMenu, ev);
+            previewOutsideDownX = ev.getRawX();
+            previewOutsideDownY = ev.getRawY();
+            previewOutsideTouch = isOutsidePreview(ev.getRawX(), ev.getRawY());
         }
         if (previewOutsideTouch) {
             if (ev.getActionMasked() == MotionEvent.ACTION_UP) {
                 previewOutsideTouch = false;
-                finishPreviewFragment();
+                // Re-check with the DOWN coordinates: the preview bounds may
+                // still have been animating (scale) at ACTION_DOWN time.
+                if (isOutsidePreview(previewOutsideDownX, previewOutsideDownY)) {
+                    finishPreviewFragment();
+                }
             } else if (ev.getActionMasked() == MotionEvent.ACTION_CANCEL) {
                 previewOutsideTouch = false;
             }

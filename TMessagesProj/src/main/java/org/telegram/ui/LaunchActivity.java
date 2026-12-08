@@ -818,8 +818,13 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     }
                 };
             }
+            // PRIORITY_OVERLAY so this callback is invoked before the AndroidX
+            // OnBackPressedDispatcher bridge regardless of registration order
+            // (the bridge is (re)registered from lifecycle callbacks, which on
+            // newer Android versions can otherwise end up first and swallow
+            // the back event without ever reaching ActionBarLayout).
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                OnBackInvokedDispatcher.PRIORITY_OVERLAY,
                 (OnBackAnimationCallback) onBackAnimationCallback
             );
         } else if (Build.VERSION.SDK_INT >= 33) {
@@ -842,7 +847,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 };
             }
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                OnBackInvokedDispatcher.PRIORITY_OVERLAY,
                 (OnBackInvokedCallback) onBackInvokedCallback
             );
         }
@@ -8313,6 +8318,14 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     public boolean onBackPressed(boolean invoked) {
+        // A shown chat preview is the topmost UI: back must dismiss it before
+        // any of the checks below can abort the back dispatch. Only do this
+        // for an invoked (committed) back, not when a predictive gesture
+        // merely started, so cancelling the gesture keeps the preview.
+        if (invoked && actionBarLayout != null && actionBarLayout.isInPreviewMode()) {
+            actionBarLayout.finishPreviewFragment();
+            return false;
+        }
         if (FloatingDebugController.onBackPressed(invoked)) {
             return false;
         }
