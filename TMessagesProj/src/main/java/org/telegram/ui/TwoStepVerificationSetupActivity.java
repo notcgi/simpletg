@@ -647,26 +647,13 @@ public class TwoStepVerificationSetupActivity extends BaseFragment {
 
                     @Override
                     public void requestChildFocus(View child, View focused) {
-                        if (Build.VERSION.SDK_INT < 29) {
-                            if (focused != null && !isLayoutDirty) {
-                                scrollToDescendant(focused);
-                            }
-                        }
+                        
                         super.requestChildFocus(child, focused);
                     }
 
                     @Override
                     public boolean requestChildRectangleOnScreen(View child, Rect rectangle, boolean immediate) {
-                        if (Build.VERSION.SDK_INT < 23) {
-
-                            rectangle.bottom += AndroidUtilities.dp(120);
-
-                            if (scrollingUp != 0) {
-                                rectangle.top -= scrollingUp;
-                                rectangle.bottom -= scrollingUp;
-                                scrollingUp = 0;
-                            }
-                        }
+                        
                         return super.requestChildRectangleOnScreen(child, rectangle, immediate);
                     }
 

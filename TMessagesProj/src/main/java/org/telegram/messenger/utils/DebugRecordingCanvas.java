@@ -60,7 +60,7 @@ public class DebugRecordingCanvas extends Canvas {
     private static String paintInfo(@Nullable Paint p) {
         if (p == null) return "paint=null";
         StringBuilder sb = new StringBuilder("paint(alpha=").append(p.getAlpha());
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             float shadowRadius = p.getShadowLayerRadius();
             if (shadowRadius > 0f) {
                 sb.append(" shadow(r=").append(shadowRadius)
@@ -69,7 +69,7 @@ public class DebugRecordingCanvas extends Canvas {
                         .append(" color=0x").append(Integer.toHexString(p.getShadowLayerColor()))
                         .append(")");
             }
-        }
+        
         sb.append(")");
         return sb.toString();
     }
@@ -119,11 +119,11 @@ public class DebugRecordingCanvas extends Canvas {
         if (p.getAlpha() <= 0) {
             warn.append("⚠ PAINT_ALPHA_ZERO ");
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             if (p.getShadowLayerRadius() > 0f) {
                 warn.append("⚠ PAINT_HAS_SHADOW_LAYER ");
             }
-        }
+        
         return warn.toString();
     }
 
@@ -407,7 +407,7 @@ public class DebugRecordingCanvas extends Canvas {
             // quickReject is a query — result is intentionally discarded during replay.
             switch (kind) {
                 case RECT_F:
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    {
                         c.quickReject(rectF);
                     }
                     break;
@@ -415,7 +415,7 @@ public class DebugRecordingCanvas extends Canvas {
                     c.quickReject(rectF, Canvas.EdgeType.valueOf(edgeType));
                     break;
                 case COORDS:
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    {
                         c.quickReject(left, top, right, bottom);
                     }
                     break;
@@ -423,7 +423,7 @@ public class DebugRecordingCanvas extends Canvas {
                     c.quickReject(left, top, right, bottom, Canvas.EdgeType.valueOf(edgeType));
                     break;
                 case PATH:
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    {
                         c.quickReject(path);
                     }
                     break;
@@ -935,9 +935,9 @@ public class DebugRecordingCanvas extends Canvas {
         }
 
         @Override public void replay(@NonNull Canvas c) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            
                 c.drawTextRun(text, start, end, contextStart, contextEnd, x, y, isRtl, paint);
-            }
+            
         }
 
         @Override public String toString() {

@@ -479,7 +479,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
         if (getParent() instanceof View) {
             ((View) getParent()).invalidate();
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             exclusionRects.clear();
             if (outlineVisible) {
                 exclusionRects.add(exclusionRect);
@@ -487,7 +487,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
                 exclusionRect.set(0, (getMeasuredHeight() - h) / 2, dp(20), (getMeasuredHeight() + h) / 2);
             }
             setSystemGestureExclusionRects(exclusionRects);
-        }
+        
     }
 
     public void drawOutline(Canvas canvas, boolean after, ViewGroup parent, boolean hide) {
@@ -650,7 +650,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         actionTextView.setTranslationY(-(getMeasuredWidth() / 2f + dp(10)));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             exclusionRects.clear();
             if (outlineVisible) {
                 exclusionRects.add(exclusionRect);
@@ -658,7 +658,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
                 exclusionRect.set(0, (getMeasuredHeight() - h) / 2, dp(20), (getMeasuredHeight() + h) / 2);
             }
             setSystemGestureExclusionRects(exclusionRects);
-        }
+        
     }
 
     public boolean isSegmentedState() {
@@ -823,7 +823,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
             return;
         }
         if (segmentingLoading || source == null) return;
-        if (Build.VERSION.SDK_INT < 24) return;
+        
         sourceBitmap = source;
         this.orientation = orientation;
         detectedEmoji = null;

@@ -3191,10 +3191,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     @Override
     public void captureCalculateHash(IBlur3Hash builder, RectF position) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            builder.unsupported();
-            return;
-        }
+        
 
         if (hasActiveEdgeEffects() && getOverScrollMode() != OVER_SCROLL_NEVER) {
             builder.unsupported();

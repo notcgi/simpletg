@@ -339,12 +339,12 @@ public class VideoPlayerHolderBase {
                 playerStubBitmap = Bitmap.createBitmap(720, 1280, Bitmap.Config.ARGB_8888);
                 playerStubPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            
                 AndroidUtilities.getBitmapFromSurface(surfaceView, playerStubBitmap);
                 if (playerStubBitmap.getPixel(0, 0) == Color.TRANSPARENT) {
                     stubAvailable = false;
                 }
-            }
+            
         }
     }
 

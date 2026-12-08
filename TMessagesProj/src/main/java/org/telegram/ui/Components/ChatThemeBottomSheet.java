@@ -140,14 +140,12 @@ public class ChatThemeBottomSheet extends BottomSheet implements NotificationCen
         setDimBehind(false);
         setCanDismissWithSwipe(false);
         setApplyBottomPadding(false);
-        if (Build.VERSION.SDK_INT >= 30) {
+        
             navBarColorKey = -1;
             navBarColor = getThemedColor(Theme.key_dialogBackgroundGray);
             AndroidUtilities.setNavigationBarColor(this, getThemedColor(Theme.key_dialogBackgroundGray), false);
             AndroidUtilities.setLightNavigationBar(this, AndroidUtilities.computePerceivedBrightness(navBarColor) > 0.721);
-        } else {
-            fixNavigationBar(getThemedColor(Theme.key_dialogBackgroundGray));
-        }
+        
 
         rootLayout = new FrameLayout(getContext());
         setCustomView(rootLayout);

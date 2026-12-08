@@ -289,12 +289,9 @@ public final class RefreshRateController {
 
     @Nullable
     private static Display getDisplayCompat(@NonNull Activity activity) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        
             return activity.getDisplay();
-        } else {
-            // Deprecated but still required for older APIs
-            return activity.getWindowManager().getDefaultDisplay();
-        }
+        
     }
 
     private static String modeToString(@Nullable Display.Mode m) {

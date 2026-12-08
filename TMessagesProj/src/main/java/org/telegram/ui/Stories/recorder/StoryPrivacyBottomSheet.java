@@ -3512,9 +3512,9 @@ public class StoryPrivacyBottomSheet extends BottomSheet implements Notification
                     return super.onTouchEvent(event);
                 }
             };
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+            
                 editText.setRevealOnFocusHint(false);
-            }
+            
             editText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
             editText.setHintColor(Theme.getColor(Theme.key_groupcreate_hintText, resourcesProvider));
             editText.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));

@@ -492,17 +492,13 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
                 }
             }
         };
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        
             scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor(true, true);
             iBlur3SourceGlassFrosted = new BlurredBackgroundSourceRenderNode(null);
             iBlur3SourceGlassFrosted.setScrollableNoiseSuppressor(scrollableViewNoiseSuppressor, DownscaleScrollableNoiseSuppressor.DRAW_FROSTED_GLASS);
             iBlur3SourceGlassFrosted.setUnderSource(iBlur3Source);
             iBlur3Factory = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlassFrosted);
-        } else {
-            scrollableViewNoiseSuppressor = null;
-            iBlur3SourceGlassFrosted = null;
-            iBlur3Factory = new BlurredBackgroundDrawableViewFactory(iBlur3Source);
-        }
+        
         iBlur3FactoryBg = new BlurredBackgroundDrawableViewFactory(iBlur3Source);
     }
 
@@ -654,7 +650,7 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
 
             @Override
             protected void dispatchDraw(@NonNull Canvas canvas) {
-                if (Build.VERSION.SDK_INT >= 31 && scrollableViewNoiseSuppressor != null) {
+                if (scrollableViewNoiseSuppressor != null) {
                     blur3_InvalidateBlur();
                 }
 
@@ -802,7 +798,7 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
                 super.onScrolled(recyclerView, dx, dy);
                 contentView.invalidate();
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableViewNoiseSuppressor != null) {
+                if (scrollableViewNoiseSuppressor != null) {
                     scrollableViewNoiseSuppressor.onScrolled(dx, dy);
                     blur3_InvalidateBlur();
                 }
@@ -2608,7 +2604,7 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
     }
 
     private void blur3_InvalidateBlur() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
+        if (scrollableViewNoiseSuppressor == null) {
             return;
         }
 

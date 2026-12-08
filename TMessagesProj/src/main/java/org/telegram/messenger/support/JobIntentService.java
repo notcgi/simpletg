@@ -378,25 +378,19 @@ public abstract class JobIntentService extends Service {
      * Default empty constructor.
      */
     public JobIntentService() {
-        if (Build.VERSION.SDK_INT >= 26) {
+        
             mCompatQueue = null;
-        } else {
-            mCompatQueue = new ArrayList<>();
-        }
+        
     }
 
     @Override
     public void onCreate() {
         super.onCreate();
         if (DEBUG) Log.d(TAG, "CREATING: " + this);
-        if (Build.VERSION.SDK_INT >= 26) {
+        
             mJobImpl = new JobServiceEngineImpl(this);
             mCompatWorkEnqueuer = null;
-        } else {
-            mJobImpl = null;
-            ComponentName cn = new ComponentName(this, this.getClass());
-            mCompatWorkEnqueuer = getWorkEnqueuer(this, cn, false, 0);
-        }
+        
     }
 
     /**
@@ -492,14 +486,12 @@ public abstract class JobIntentService extends Service {
                                                                                 int jobId) {
         WorkEnqueuer we = sClassWorkEnqueuer.get(cn);
         if (we == null) {
-            if (Build.VERSION.SDK_INT >= 26) {
+            
                 if (!hasJobId) {
                     throw new IllegalArgumentException("Can't be here without a job id");
                 }
                 we = new JobWorkEnqueuer(context, cn, jobId);
-            } else {
-                we = new CompatWorkEnqueuer(context, cn);
-            }
+            
             sClassWorkEnqueuer.put(cn, we);
         }
         return we;

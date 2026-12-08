@@ -147,7 +147,7 @@ public class LegendSignatureView extends FrameLayout {
     ) {
         int n = holders.length;
         if (animateChanges) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            
                 TransitionSet transition = new TransitionSet();
                 transition.
                         addTransition(new Fade(Fade.OUT).setDuration(150)).
@@ -155,7 +155,7 @@ public class LegendSignatureView extends FrameLayout {
                         addTransition(new Fade(Fade.IN).setDuration(150));
                 transition.setOrdering(TransitionSet.ORDERING_TOGETHER);
                 TransitionManager.beginDelayedTransition(this, transition);
-            }
+            
         }
 
         if (isTopHourChart) {

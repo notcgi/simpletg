@@ -824,7 +824,7 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
     }
 
     private void setupBackDispatcher() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
+        
         final OnBackInvokedDispatcher dispatcher = windowView.findOnBackInvokedDispatcher();
         if (dispatcher == null) return;
         dispatcher.registerOnBackInvokedCallback(
@@ -2071,13 +2071,13 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
             @Override
             protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
                 super.onLayout(changed, left, top, right, bottom);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                
                     final int w = right - left;
                     final int h = bottom - top;
                     leftExclRect.set(0, h - dp(120), dp(40), h);
                     rightExclRect.set(w - dp(40), h - dp(120), w, h);
                     setSystemGestureExclusionRects(Arrays.asList(leftExclRect, rightExclRect));
-                }
+                
             }
 
             @Override
@@ -2093,7 +2093,7 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
             protected void dispatchDraw(@NonNull Canvas c) {
                 boolean endRecording = false;
                 Canvas canvas = c;
-                if (Build.VERSION.SDK_INT >= 31 && c.isHardwareAccelerated() && !AndroidUtilities.makingGlobalBlurBitmap) {
+                if (c.isHardwareAccelerated() && !AndroidUtilities.makingGlobalBlurBitmap) {
                     if (renderNode == null) {
                         renderNode = new RenderNode("StoryRecorder.PreviewView");
                     }
@@ -2102,7 +2102,7 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
                     endRecording = true;
                 }
                 super.dispatchDraw(canvas);
-                if (endRecording && Build.VERSION.SDK_INT >= 31) {
+                if (endRecording) {
                     renderNode.endRecording();
                     if (blurManager != null) {
                         blurManager.setRenderNode(this, renderNode, 0xFF1F1F1F);
@@ -3639,9 +3639,7 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
                     fromRounding = fromSourceView.rounding;
                     fromSourceView.hide();
 
-                    if (waveEffect == null && SharedConfig.getDevicePerformanceClass() > SharedConfig.PERFORMANCE_CLASS_AVERAGE && LiteMode.isEnabled(LiteMode.FLAGS_CHAT) && false) {
-                        waveEffect = new StoryWaveEffectView(getContext(), fromSourceView.screenRect.centerX(), fromSourceView.screenRect.centerY(), fromSourceView.screenRect.width() / 2f);
-                    }
+                    
                 }
                 closingSourceProvider = null;
 
@@ -5783,17 +5781,13 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
                 if (activity == null) {
                     return true;
                 }
-                if (Build.VERSION.SDK_INT >= 33) {
+                
                     if (activity.checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                         activity.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_AUDIO}, 115);
                         audioGrantedCallback = granted;
                         return false;
                     }
-                } else if (Build.VERSION.SDK_INT >= 23 && activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                    activity.requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 115);
-                    audioGrantedCallback = granted;
-                    return false;
-                }
+                
                 return true;
             }
 
@@ -7183,7 +7177,7 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
         }
         noCameraPermission = false;
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && activity != null) {
+        if (activity != null) {
             noCameraPermission = activity.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED;
             if (noCameraPermission) {
                 Drawable iconDrawable = getContext().getResources().getDrawable(R.drawable.story_camera).mutate();
@@ -7226,7 +7220,7 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
     private boolean requestGalleryPermission() {
         if (activity != null) {
             boolean noGalleryPermission = false;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            
                 noGalleryPermission = (
                     activity.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED ||
                     activity.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED
@@ -7234,19 +7228,14 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
                 if (noGalleryPermission) {
                     activity.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO}, 114);
                 }
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                noGalleryPermission = activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED;
-                if (noGalleryPermission) {
-                    activity.requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 114);
-                }
-            }
+            
             return !noGalleryPermission;
         }
         return true;
     }
 
     private boolean requestAudioPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && activity != null) {
+        if (activity != null) {
             boolean granted = activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
             if (!granted) {
                 activity.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 112);

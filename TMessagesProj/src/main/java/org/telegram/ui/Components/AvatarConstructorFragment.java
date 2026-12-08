@@ -669,9 +669,9 @@ public class AvatarConstructorFragment extends BaseFragment {
         expandAnimator = ValueAnimator.ofFloat(progressToExpand, expanded ? 1f : 0f);
         if (fromClick) {
             previewView.overrideExpandProgress = progressToExpand;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needCheckSystemBarColors);
-            }
+            
         }
         expandAnimator.addUpdateListener(animation -> {
             float progress = (float) animation.getAnimatedValue();
@@ -849,9 +849,9 @@ public class AvatarConstructorFragment extends BaseFragment {
                 }
                 backupImageView.imageReceiver.startAnimation();
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needCheckSystemBarColors);
-            }
+            
             invalidate();
         }
 
@@ -939,9 +939,9 @@ public class AvatarConstructorFragment extends BaseFragment {
             }
             this.backgroundGradient = backgroundGradient;
             this.isCustomGradient = isCustom;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needCheckSystemBarColors);
-            }
+            
             invalidate();
         }
 
@@ -1222,9 +1222,9 @@ public class AvatarConstructorFragment extends BaseFragment {
                     colorPickerGradient.color4 = color;
                     break;
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needCheckSystemBarColors);
-            }
+            
             previewView.invalidate();
         }) {
             @Override

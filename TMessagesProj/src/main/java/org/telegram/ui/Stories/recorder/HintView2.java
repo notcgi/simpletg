@@ -531,9 +531,7 @@ public class HintView2 extends View {
     }
 
     public HintView2 setSelectorColor(int selectorColor) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-            return this;
-        }
+        
         cutSelectorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         cutSelectorPaint.setPathEffect(new CornerPathEffect(rounding));
         ColorStateList colorStateList = new ColorStateList(
@@ -1095,7 +1093,7 @@ public class HintView2 extends View {
             bounceX = x;
             bounceY = y;
             bounce.setPressed(true);
-            if (selectorDrawable != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (selectorDrawable != null) {
                 selectorDrawable.setHotspot(x, y);
                 selectorDrawable.setState(new int[]{android.R.attr.state_pressed, android.R.attr.state_enabled});
             }

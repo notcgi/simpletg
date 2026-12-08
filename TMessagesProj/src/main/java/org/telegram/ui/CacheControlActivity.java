@@ -2908,7 +2908,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
                     break;
                 }
             }
-            if (allGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && FilesMigrationService.filesMigrationBottomSheet != null) {
+            if (allGranted && FilesMigrationService.filesMigrationBottomSheet != null) {
                 FilesMigrationService.filesMigrationBottomSheet.migrateOldFolder();
             }
 

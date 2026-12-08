@@ -660,7 +660,7 @@ public class PhotoPickerSearchActivity extends BaseFragment {
         swipeBackEnabled = scrollSlidingTextTabStrip.getCurrentTabId() == scrollSlidingTextTabStrip.getFirstTabId();
 
         int statusBarBackground = Theme.getColor(Theme.key_dialogBackground);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && AndroidUtilities.computePerceivedBrightness(statusBarBackground) >= 0.721f) {
+        if (AndroidUtilities.computePerceivedBrightness(statusBarBackground) >= 0.721f) {
             fragmentView.setSystemUiVisibility(
                 fragmentView.getSystemUiVisibility() | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
             );

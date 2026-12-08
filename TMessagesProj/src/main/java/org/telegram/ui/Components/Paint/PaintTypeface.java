@@ -111,15 +111,12 @@ public class PaintTypeface {
             // TODO
             return true;
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             if (paint == null) {
                 paint = new Paint();
                 paint.setTypeface(this.typeface);
             }
             return paint.hasGlyph(text);
-        }
-        // TODO
-        return true;
     }
 
     public String getKey() {
@@ -150,7 +147,7 @@ public class PaintTypeface {
         loadingTypefaces = true;
         Utilities.themeQueue.postRunnable(() -> {
             ArrayList<PaintTypeface> typefaces = new ArrayList<PaintTypeface>(BUILT_IN_FONTS);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && SYSTEM_FONTS_ENABLED) {
+            if (SYSTEM_FONTS_ENABLED) {
                 Set<Font> fonts = SystemFonts.getAvailableFonts();
                 Iterator<Font> i = fonts.iterator();
                 HashMap<String, Family> families = new HashMap<>();

@@ -694,9 +694,9 @@ public class StoryMediaAreasView extends FrameLayout implements View.OnClickList
                     bounce.setAdditionalInvalidate(((View) getParent())::invalidate);
                 }
                 bounce.setPressed(true);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                
                     rippleDrawable.setHotspot(event.getX(), event.getY());
-                }
+                
                 rippleDrawable.setState(new int[]{android.R.attr.state_pressed, android.R.attr.state_enabled});
             } else if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
                 bounce.setPressed(false);

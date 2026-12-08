@@ -356,7 +356,7 @@ public class StoriesViewPager extends ViewPager {
     }
 
     public boolean useSurfaceInViewPagerWorkAround() {
-        return storyViewer.USE_SURFACE_VIEW && Build.VERSION.SDK_INT < 33;
+        return storyViewer.USE_SURFACE_VIEW && false;
     }
 
     public boolean switchToNext(boolean forward) {

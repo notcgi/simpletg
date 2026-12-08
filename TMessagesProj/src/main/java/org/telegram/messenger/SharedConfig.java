@@ -106,9 +106,7 @@ public class SharedConfig {
     static Boolean allowPreparingHevcPlayers;
 
     public static boolean allowPreparingHevcPlayers() {
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) {
-            return false;
-        }
+        
         if (allowPreparingHevcPlayers == null) {
             int codecCount = MediaCodecList.getCodecCount();
             int maxInstances = 0;
@@ -284,7 +282,7 @@ public class SharedConfig {
     public static int mapPreviewType = 2;
     public static int searchEngineType = 0;
     public static String searchEngineCustomURLQuery, searchEngineCustomURLAutocomplete;
-    public static boolean chatBubbles = Build.VERSION.SDK_INT >= 30;
+    public static boolean chatBubbles = true;
     public static boolean raiseToSpeak = false;
     public static boolean raiseToListen = true;
     public static boolean nextMediaTap = true;
@@ -672,7 +670,7 @@ public class SharedConfig {
             bigCameraForRound = preferences.getBoolean("bigCameraForRound", false);
             useNewBlur = preferences.getBoolean("useNewBlur", true);
             useCamera2Force = !preferences.contains("useCamera2Force_2") ? null : preferences.getBoolean("useCamera2Force_2", false);
-            useSurfaceInStories = preferences.getBoolean("useSurfaceInStories", Build.VERSION.SDK_INT >= 30);
+            useSurfaceInStories = preferences.getBoolean("useSurfaceInStories", true);
             payByInvoice = preferences.getBoolean("payByInvoice", false);
             photoViewerBlur = preferences.getBoolean("photoViewerBlur", true);
             multipleReactionsPromoShowed = preferences.getBoolean("multipleReactionsPromoShowed", false);
@@ -1086,9 +1084,9 @@ public class SharedConfig {
 
     public static void toggleDebugWebView() {
         debugWebView = !debugWebView;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+        
             WebView.setWebContentsDebuggingEnabled(debugWebView);
-        }
+        
         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
         SharedPreferences.Editor editor = preferences.edit();
         editor.putBoolean("debugWebView", debugWebView);
@@ -1542,21 +1540,14 @@ public class SharedConfig {
                 File videoPath = new File(telegramPath, "Telegram Video");
                 videoPath.mkdir();
 
-                if (!BuildVars.NO_SCOPED_STORAGE) {
+                
                     if (imagePath.isDirectory()) {
                         new File(imagePath, ".nomedia").delete();
                     }
                     if (videoPath.isDirectory()) {
                         new File(videoPath, ".nomedia").delete();
                     }
-                } else {
-                    if (imagePath.isDirectory()) {
-                        AndroidUtilities.createEmptyFile(new File(imagePath, ".nomedia"));
-                    }
-                    if (videoPath.isDirectory()) {
-                        AndroidUtilities.createEmptyFile(new File(videoPath, ".nomedia"));
-                    }
-                }
+                
             } catch (Throwable e) {
                 FileLog.e(e);
             }
@@ -1634,7 +1625,7 @@ public class SharedConfig {
         int cpuCount = ConnectionsManager.CPU_COUNT;
         int memoryClass = ((ActivityManager) ApplicationLoader.applicationContext.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryClass();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Build.SOC_MODEL != null) {
+        if (Build.SOC_MODEL != null) {
             int hash = Build.SOC_MODEL.toUpperCase().hashCode();
             for (int i = 0; i < LOW_SOC.length; ++i) {
                 if (LOW_SOC[i] == hash) {
@@ -1729,7 +1720,7 @@ public class SharedConfig {
     }
 
     public static boolean canBlurChat() {
-        return getDevicePerformanceClass() >= (Build.VERSION.SDK_INT >= 31 ? PERFORMANCE_CLASS_AVERAGE : PERFORMANCE_CLASS_HIGH) || BuildVars.DEBUG_PRIVATE_VERSION;
+        return getDevicePerformanceClass() >= (true ? PERFORMANCE_CLASS_AVERAGE : PERFORMANCE_CLASS_HIGH) || BuildVars.DEBUG_PRIVATE_VERSION;
     }
 
     public static boolean chatBlurEnabled() {

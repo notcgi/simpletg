@@ -341,7 +341,7 @@ public class GroupCallMessageCell extends ViewGroup
         }
 
         canvas.drawPath(layout.bubblePath, bgPaint);
-        if (Build.VERSION.SDK_INT >= 29 && renderNode != null && canvas.isHardwareAccelerated()) {
+        if (renderNode != null && canvas.isHardwareAccelerated()) {
             float y = 0;
             View view = this;
             while (view != blurRoot) {

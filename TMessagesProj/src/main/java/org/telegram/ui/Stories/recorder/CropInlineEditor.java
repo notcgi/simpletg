@@ -366,7 +366,7 @@ public class CropInlineEditor extends FrameLayout {
             }
 
             final boolean inBubbleMode = getContext() instanceof BubbleActivity;
-            final float paddingTop = cropView.topPadding + (Build.VERSION.SDK_INT >= 21 && !inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
+            final float paddingTop = cropView.topPadding + (!inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
 
             canvas.translate((dp(16) + getContainerWidth() / 2.0f) * ca, (paddingTop + (getContainerHeight() + dp(32)) / 2.0f) * ca);
 
@@ -398,7 +398,7 @@ public class CropInlineEditor extends FrameLayout {
 
         private float getContainerHeight() {
             final boolean inBubbleMode = getContext() instanceof BubbleActivity;
-            final float paddingTop = cropView.topPadding + (Build.VERSION.SDK_INT >= 21 && !inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
+            final float paddingTop = cropView.topPadding + (!inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
             final float paddingBottom = cropView.bottomPadding;
             return getHeight() - paddingTop - paddingBottom - dp(32);
         }

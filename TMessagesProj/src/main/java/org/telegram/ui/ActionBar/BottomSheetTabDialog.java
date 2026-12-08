@@ -74,11 +74,9 @@ public class BottomSheetTabDialog extends Dialog {
         super.onCreate(savedInstanceState);
 
         Window window = getWindow();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        
             window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        }
+        
         window.setWindowAnimations(R.style.DialogNoAnimation);
 
         WindowManager.LayoutParams params = window.getAttributes();
@@ -88,28 +86,26 @@ public class BottomSheetTabDialog extends Dialog {
         params.flags &= ~WindowManager.LayoutParams.FLAG_DIM_BEHIND;
         params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
         params.height = ViewGroup.LayoutParams.MATCH_PARENT;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        
             params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-        }
+        
         window.setAttributes(params);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             window.setStatusBarColor(Color.TRANSPARENT);
-        }
+        
 
         windowView.setFitsSystemWindows(true);
         windowView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         windowView.setPadding(0, 0, 0, 0);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
             windowView.setOnApplyWindowInsetsListener((v, insets) -> {
                 v.setPadding(0, 0, 0, insets.getSystemWindowInsetBottom());
-                if (Build.VERSION.SDK_INT >= 30) {
+                
                     return WindowInsets.CONSUMED;
-                } else {
-                    return insets.consumeSystemWindowInsets();
-                }
+                
             });
-        }
+        
     }
 
     public void updateNavigationBarColor() {

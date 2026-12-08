@@ -331,7 +331,7 @@ public class CollageLayoutView2 extends FrameLayout implements ItemOptions.Scrim
     private Object blurRenderNode;
 
     public Object getBlurRenderNode() {
-        if (renderNode == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (renderNode == null) {
             renderNode = new RenderNode("CameraViewRenderNode");
             blurRenderNode = new RenderNode("CameraViewRenderNodeBlur");
             ((RenderNode) blurRenderNode).setRenderEffect(RenderEffect.createBlurEffect(dp(32), dp(32), Shader.TileMode.DECAL));
@@ -340,7 +340,7 @@ public class CollageLayoutView2 extends FrameLayout implements ItemOptions.Scrim
     }
 
     private void finishNode(Canvas canvas) {
-        if (renderNode != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && canvas.isHardwareAccelerated()) {
+        if (renderNode != null && canvas.isHardwareAccelerated()) {
             RenderNode node = (RenderNode) renderNode;
             node.endRecording();
             canvas.drawRenderNode(node);
@@ -357,7 +357,7 @@ public class CollageLayoutView2 extends FrameLayout implements ItemOptions.Scrim
     @Override
     protected void dispatchDraw(@NonNull Canvas c) {
         Canvas canvas = c;
-        if (renderNode != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && canvas.isHardwareAccelerated()) {
+        if (renderNode != null && canvas.isHardwareAccelerated()) {
             RenderNode node = (RenderNode) renderNode;
             node.setPosition(0, 0, getWidth(), getHeight());
             canvas = node.beginRecording();
@@ -560,7 +560,7 @@ public class CollageLayoutView2 extends FrameLayout implements ItemOptions.Scrim
             }
         } else {
             setCameraNeedsBlur(!preview);
-            if (cameraViewBlurRenderNode != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q && canvas.isHardwareAccelerated()) {
+            if (cameraViewBlurRenderNode != null && canvas.isHardwareAccelerated()) {
                 final RenderNode node = (RenderNode) cameraViewBlurRenderNode;
                 final float scale = Math.max(rect.width() / node.getWidth(), rect.height() / node.getHeight());
                 canvas.save();

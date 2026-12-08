@@ -749,7 +749,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
                     if (dy != 0) {
                         invalidateMergedVisibleBlurredPositionsAndSources(BLUR_INVALIDATE_FLAG_SCROLL);
                     }
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableViewNoiseSuppressor != null) {
+                    if (scrollableViewNoiseSuppressor != null) {
                         scrollableViewNoiseSuppressor.onScrolled(dx, dy);
                     }
 
@@ -1516,7 +1516,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
         iBlur3SourceBackgroundColor = new BlurredBackgroundSourceColor();
         iBlur3BackgroundFactory = new BlurredBackgroundDrawableViewFactory(iBlur3SourceBackgroundColor);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SharedConfig.chatBlurEnabled()) {
+        if (SharedConfig.chatBlurEnabled()) {
             scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
 
             glassBackgroundSourceRenderNode = new BlurredBackgroundSourceRenderNode(iBlur3SourceButtonColor);
@@ -4163,7 +4163,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
     }
 
     private void invalidateMergedVisibleBlurredPositionsAndSources(int flags) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
+        if (scrollableViewNoiseSuppressor == null) {
             return;
         }
 
@@ -4182,7 +4182,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
     private int glassDrawablesPositionsCount;
 
     private void invalidateMergedVisibleBlurredPositionsAndSourcesImpl(int flags) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
+        if (scrollableViewNoiseSuppressor == null) {
             return;
         }
 
@@ -4230,7 +4230,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
     }
 
     private int getVisibleBlurredPositions(List<RectF> positions) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             int count = 0;
 
             if (glassBackgroundSourceRenderNode != null) {
@@ -4238,8 +4238,6 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
             }
 
             return count;
-        } else {
-            return 0;
-        }
+        
     }
 }

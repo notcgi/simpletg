@@ -864,7 +864,7 @@ public class BotWebViewAttachedSheet implements NotificationCenter.NotificationC
         wasLightStatusBar = lightStatusBar;
 
         View view = dialog != null ? dialog.windowView : windowView;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             int flags = view.getSystemUiVisibility();
             if (lightStatusBar) {
                 flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
@@ -872,7 +872,7 @@ public class BotWebViewAttachedSheet implements NotificationCenter.NotificationC
                 flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
             }
             view.setSystemUiVisibility(flags);
-        }
+        
     }
 
     public static JSONObject makeThemeParams(Theme.ResourcesProvider resourcesProvider) {

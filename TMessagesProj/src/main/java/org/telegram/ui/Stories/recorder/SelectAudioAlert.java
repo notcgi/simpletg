@@ -136,7 +136,7 @@ public class SelectAudioAlert extends BottomSheetWithRecyclerListView implements
 
         iBlur3SourceColor = new BlurredBackgroundSourceColor();
         iBlur3SourceColor.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        
             scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
             iBlur3SourceGlass = new BlurredBackgroundSourceRenderNode(null);
             iBlur3SourceGlass.setupRenderer(new RenderNodeWithHash.Renderer() {
@@ -176,13 +176,7 @@ public class SelectAudioAlert extends BottomSheetWithRecyclerListView implements
             iBlur3FactoryLiquidGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS));
             iBlur3FactoryFrostedLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlassFrosted);
             iBlur3FactoryFrostedLiquidGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS));
-        } else {
-            scrollableViewNoiseSuppressor = null;
-            iBlur3SourceGlassFrosted = null;
-            iBlur3SourceGlass = null;
-            iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
-            iBlur3FactoryFrostedLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
-        }
+        
         iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
 
         iBlur3Capture = (canvas, position) -> {
@@ -317,7 +311,7 @@ public class SelectAudioAlert extends BottomSheetWithRecyclerListView implements
 
     @Override
     protected void preDrawInternal(Canvas canvas, View parent) {
-        if (Build.VERSION.SDK_INT >= 31 && scrollableViewNoiseSuppressor != null) {
+        if (scrollableViewNoiseSuppressor != null) {
             blur3_InvalidateBlur();
             if (iBlur3SourceGlassFrosted != null) {
                 iBlur3SourceGlassFrosted.setSize(containerView.getMeasuredWidth(), containerView.getMeasuredHeight());
@@ -811,7 +805,7 @@ public class SelectAudioAlert extends BottomSheetWithRecyclerListView implements
     private final ArrayList<RectF> iBlur3PositionsMerged = new ArrayList<>();
 
     public void blur3_InvalidateBlur() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
+        if (scrollableViewNoiseSuppressor == null) {
             return;
         }
 

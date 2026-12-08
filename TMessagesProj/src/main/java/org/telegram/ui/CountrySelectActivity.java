@@ -316,12 +316,10 @@ public class CountrySelectActivity extends BaseFragment {
                 }
             }
             Comparator<String> comparator;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            
                 Collator collator = Collator.getInstance(LocaleController.getInstance().getCurrentLocale() != null ? LocaleController.getInstance().getCurrentLocale() : Locale.getDefault());
                 comparator = collator::compare;
-            } else {
-                comparator = String::compareTo;
-            }
+            
             Collections.sort(sortedCountries, comparator);
 
             for (ArrayList<Country> arr : countries.values()) {

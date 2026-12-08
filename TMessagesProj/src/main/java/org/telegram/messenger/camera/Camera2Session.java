@@ -103,7 +103,7 @@ public class Camera2Session {
                     cameraAspectRatio = 1f / cameraAspectRatio;
                 }
                 if (bestAspectRatio <= 0 || Math.abs((float) viewWidth / viewHeight - bestAspectRatio) > Math.abs((float) viewWidth / viewHeight - cameraAspectRatio)) {
-                    if (confMap != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    if (confMap != null) {
                         Size size = chooseOptimalSize(confMap.getOutputSizes(SurfaceTexture.class), viewWidth, viewHeight, false);
                         if (size != null) {
                             bestAspectRatio = cameraAspectRatio;

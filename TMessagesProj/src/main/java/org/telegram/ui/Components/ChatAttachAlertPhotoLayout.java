@@ -414,9 +414,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             if (cell != null) {
                 final int[] coords = new int[2];
                 cell.getImageView().getLocationInWindow(coords);
-                if (Build.VERSION.SDK_INT < 26) {
-                    coords[0] -= parentAlert.getLeftInset();
-                }
+                
                 final PhotoViewer.PlaceProviderObject object = new PhotoViewer.PlaceProviderObject();
                 object.viewX = coords[0];
                 object.viewY = coords[1];
@@ -917,7 +915,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             if (view instanceof GalleryEmptyView) {
                 return;
             }
-            if (Build.VERSION.SDK_INT >= 23) {
+            
                 if (adapter.needCamera && selectedAlbumEntry == galleryAlbumEntry && position == 0 && noCameraPermissions) {
                     try {
                         fragment.getParentActivity().requestPermissions(new String[]{Manifest.permission.CAMERA}, 18);
@@ -926,18 +924,14 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                     }
                     return;
                 } else if (noGalleryPermissions) {
-                    if (Build.VERSION.SDK_INT >= 33) {
+                    
                         try {
                             fragment.getParentActivity().requestPermissions(new String[]{Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_IMAGES}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
                         } catch (Exception ignore) {}
-                    } else {
-                        try {
-                            fragment.getParentActivity().requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
-                        } catch (Exception ignore) {}
-                    }
+                    
                     return;
                 }
-            }
+            
             if (adapter.hasCameraSpaceRow && position == itemsPerRow) {
                 openCameraByClick();
                 return;
@@ -1271,13 +1265,13 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                     BulletinFactory.of(cameraView, resourcesProvider).createErrorBulletin(LocaleController.getString(R.string.GlobalAttachVideoRestricted)).show();
                     return false;
                 }
-                if (Build.VERSION.SDK_INT >= 23) {
+                
                     if (getContext().checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                         requestingPermissions = true;
                         baseFragment.getParentActivity().requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 21);
                         return false;
                     }
-                }
+                
                 for (int a = 0; a < 2; a++) {
                     flashModeButton[a].animate().alpha(0f).translationX(dp(30)).setDuration(150).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
                 }
@@ -1510,16 +1504,14 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
 
     private void requestGalleryPermission() {
         try {
-            if (Build.VERSION.SDK_INT >= 33) {
+            
                 parentAlert.baseFragment.getParentActivity().requestPermissions(new String[]{Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_IMAGES}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                parentAlert.baseFragment.getParentActivity().requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
-            }
+            
         } catch (Exception ignore) {}
     }
 
     private void openCameraWithPermissionCheck() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             if (ContextCompat.checkSelfPermission(parentAlert.baseFragment.getParentActivity(), Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                 try {
                     parentAlert.baseFragment.getParentActivity().requestPermissions(new String[]{Manifest.permission.CAMERA}, 18);
@@ -1527,7 +1519,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 }
                 return;
             }
-        }
+        
         openCameraByClick();
     }
 
@@ -2412,7 +2404,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         if (!SharedConfig.inappCamera) {
             deviceHasGoodCamera = false;
         } else {
-            if (Build.VERSION.SDK_INT >= 23) {
+            
                 if (noCameraPermissions = (fragment.getParentActivity().checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)) {
                     if (request) {
                         try {
@@ -2428,12 +2420,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                     }
                     deviceHasGoodCamera = CameraController.getInstance().isCameraInitied();
                 }
-            } else {
-                if (request || SharedConfig.hasCameraCache) {
-                    CameraController.getInstance().initCamera(null);
-                }
-                deviceHasGoodCamera = CameraController.getInstance().isCameraInitied();
-            }
+            
         }
         if ((old != deviceHasGoodCamera || old2 != noCameraPermissions) && adapter != null) {
             adapter.notifyDataSetChanged();
@@ -3037,7 +3024,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             cameraView.invalidate();
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && recordTime != null) {
+        if (recordTime != null) {
             MarginLayoutParams params = (MarginLayoutParams) recordTime.getLayoutParams();
             params.topMargin = (getRootWindowInsets() == null ? dp(16)  : getRootWindowInsets().getSystemWindowInsetTop() + dp(2));
         }
@@ -3056,9 +3043,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 float topLocal = child.getY() + gridView.getY() + getY();
                 float top = topLocal + parentAlert.getSheetContainer().getY();
                 float left = child.getX() + gridView.getX() + getX() + parentAlert.getSheetContainer().getX();
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                
                     left -= getRootWindowInsets().getSystemWindowInsetLeft();
-                }
+                
 
                 float maxY = (!parentAlert.inBubbleMode ? AndroidUtilities.statusBarHeight : 0) + ActionBar.getCurrentActionBarHeight() + parentAlert.topCommentContainer.getMeasuredHeight() * parentAlert.topCommentContainer.getAlpha();
                 if (parentAlert.mentionContainer != null && parentAlert.mentionContainer.isReversed()) {
@@ -3195,18 +3182,17 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         if (activity == null) {
             activity = parentAlert.baseFragment.getParentActivity();
         }
-        return Build.VERSION.SDK_INT >= 23 && (
+        return (
             activity == null ||
-                Build.VERSION.SDK_INT >= 33 && (
+                true && (
                     activity.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED ||
                         activity.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED
-                ) ||
-                Build.VERSION.SDK_INT < 33 && activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+                ) && activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
         );
     }
 
     public void checkStorage() {
-        if (noGalleryPermissions && Build.VERSION.SDK_INT >= 23) {
+        if (noGalleryPermissions) {
             noGalleryPermissions = isNoGalleryPermissions();
             if (!noGalleryPermissions) {
                 loadGalleryPhotos();
@@ -3726,9 +3712,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 galleryAlbumEntry = MediaController.allPhotosAlbumEntry;
             }
         }
-        if (Build.VERSION.SDK_INT >= 23) {
+        
             noGalleryPermissions = isNoGalleryPermissions();
-        }
+        
         if (galleryAlbumEntry != null) {
             for (int a = 0; a < Math.min(100, galleryAlbumEntry.photos.size()); a++) {
                 MediaController.PhotoEntry photoEntry = galleryAlbumEntry.photos.get(a);
@@ -4685,9 +4671,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             }
             if (entry != null) {
                 long date = entry.dateTaken;
-                if (Build.VERSION.SDK_INT <= 28) {
-                    date /= 1000;
-                }
+                
                 return LocaleController.formatYearMont(date, true);
             }
             return "";

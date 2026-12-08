@@ -344,7 +344,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
         navbarContentSourceWallpaper = new BlurredBackgroundSourceWrapped();
         navbarContentDrawableFactory = new BlurredBackgroundDrawableViewFactory(navbarContentSourceWallpaper);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SharedConfig.chatBlurEnabled()) {
+        if (SharedConfig.chatBlurEnabled()) {
             scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
 
             glassBackgroundSourceFrostedRenderNode = new BlurredBackgroundSourceRenderNode(navbarContentSourceWallpaper);
@@ -444,7 +444,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
 
     private CharSequence smallerNewNewLine(CharSequence cs) {
         int index = AndroidUtilities.charSequenceIndexOf(cs, "\n\n");
-        if (index >= 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (index >= 0) {
             if (!(cs instanceof Spannable))
                 cs = new SpannableStringBuilder(cs);
             ((SpannableStringBuilder) cs).setSpan(new LineHeightSpan.Standard(dp(8)), index + 1, index + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -2127,12 +2127,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                     path = getFileLoader().getPathToMessage(selectedObject.messageOwner).toString();
                 }
                 if (selectedObject.type == MessageObject.TYPE_VIDEO || selectedObject.type == MessageObject.TYPE_PHOTO) {
-                    if (Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && getParentActivity().checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                        getParentActivity().requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 4);
-                        selectedObject = null;
-                        selectedParticipant = null;
-                        return;
-                    }
+                    
                     MediaController.saveFile(path, getParentActivity(), selectedObject.type == MessageObject.TYPE_VIDEO ? 1 : 0, null, null);
                 }
                 break;
@@ -2215,16 +2210,14 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                 }
                 Intent intent = new Intent(Intent.ACTION_SEND);
                 intent.setType(selectedObject.getDocument().mime_type);
-                if (Build.VERSION.SDK_INT >= 24) {
+                
                     try {
                         intent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", new File(path)));
                         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     } catch (Exception ignore) {
                         intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(new File(path)));
                     }
-                } else {
-                    intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(new File(path)));
-                }
+                
                 try {
                     getParentActivity().startActivityForResult(Intent.createChooser(intent, getString(R.string.ShareFile)), 500);
                 } catch (Exception e) {
@@ -2243,12 +2236,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                 if (path == null || path.length() == 0) {
                     path = getFileLoader().getPathToMessage(selectedObject.messageOwner).toString();
                 }
-                if (Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && getParentActivity().checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                    getParentActivity().requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 4);
-                    selectedObject = null;
-                    selectedParticipant = null;
-                    return;
-                }
+                
                 MediaController.saveFile(path, getParentActivity(), 0, null, null);
                 break;
             }
@@ -2257,12 +2245,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                 break;
             }
             case OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC: {
-                if (Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && getParentActivity().checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                    getParentActivity().requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 4);
-                    selectedObject = null;
-                    selectedParticipant = null;
-                    return;
-                }
+                
                 String fileName = FileLoader.getDocumentFileName(selectedObject.getDocument());
                 if (TextUtils.isEmpty(fileName)) {
                     fileName = selectedObject.getFileName();
@@ -3183,12 +3166,10 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                                     f = getFileLoader().getPathToMessage(message.messageOwner);
                                 }
                                 Intent intent = new Intent(Intent.ACTION_VIEW);
-                                if (Build.VERSION.SDK_INT >= 24) {
+                                
                                     intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                                     intent.setDataAndType(FileProvider.getUriForFile(getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", f), "video/mp4");
-                                } else {
-                                    intent.setDataAndType(Uri.fromFile(f), "video/mp4");
-                                }
+                                
                                 getParentActivity().startActivityForResult(intent, 500);
                             } catch (Exception e) {
                                 alertUserOpenError(message);
@@ -4375,7 +4356,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
     }
 
     private void invalidateMergedVisibleBlurredPositionsAndSources(int flags) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
+        if (scrollableViewNoiseSuppressor == null) {
             return;
         }
 
@@ -4387,7 +4368,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
     private int glassDrawablesPositionsCount;
 
     private void invalidateMergedVisibleBlurredPositionsAndSourcesImpl(int flags) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
+        if (scrollableViewNoiseSuppressor == null) {
             return;
         }
 
@@ -4437,7 +4418,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
     }
 
     private int getVisibleBlurredPositions(List<RectF> positions) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             int count = 0;
 
             if (glassBackgroundSourceFrostedRenderNode != null) {
@@ -4463,9 +4444,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
             }
 
             return count;
-        } else {
-            return 0;
-        }
+        
     }
 
     private void invalidateAllGlassAttachedViews() {

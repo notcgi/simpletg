@@ -323,13 +323,13 @@ public class MaskPaintView extends FrameLayout {
         measureChild(buttonsLayout, widthMeasureSpec, heightMeasureSpec);
 
         ignoreLayout = false;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             exclusionRects.clear();
             exclusionRects.add(exclusionRect);
             int h = (int) (getMeasuredHeight() * .3f);
             exclusionRect.set(0, (getMeasuredHeight() - h) / 2, dp(20), (getMeasuredHeight() + h) / 2);
             setSystemGestureExclusionRects(exclusionRects);
-        }
+        
     }
 
     @Override
@@ -339,7 +339,7 @@ public class MaskPaintView extends FrameLayout {
         int width = right - left;
         int height = bottom - top;
 
-        int status = (Build.VERSION.SDK_INT >= 21 && !inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
+        int status = (!inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
         int actionBarHeight = 0;
         int actionBarHeight2 = status;
 
@@ -365,7 +365,7 @@ public class MaskPaintView extends FrameLayout {
         if ((child == renderView) && currentCropState != null) {
             canvas.save();
 
-            int status = (Build.VERSION.SDK_INT >= 21 && !inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
+            int status = (!inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
             int actionBarHeight = ActionBar.getCurrentActionBarHeight();
             int actionBarHeight2 = actionBarHeight + status;
 

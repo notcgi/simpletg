@@ -297,7 +297,7 @@ public class GestureDetector2 {
                     break;
                 }
 
-                final int motionClassification = Build.VERSION.SDK_INT >= 29 ? ev.getClassification() : 0;
+                final int motionClassification =ev.getClassification();
                 final boolean hasPendingLongPress = mHandler.hasMessages(LONG_PRESS);
 
                 final float scrollX = mLastFocusX - focusX;
@@ -310,7 +310,7 @@ public class GestureDetector2 {
                     int distance = (deltaX * deltaX) + (deltaY * deltaY);
                     int slopSquare = mTouchSlopSquare;
 
-                    final boolean ambiguousGesture = Build.VERSION.SDK_INT >= 29 && motionClassification == MotionEvent.CLASSIFICATION_AMBIGUOUS_GESTURE;
+                    final boolean ambiguousGesture = motionClassification == MotionEvent.CLASSIFICATION_AMBIGUOUS_GESTURE;
                     final boolean shouldInhibitDefaultAction = hasPendingLongPress && ambiguousGesture;
                     if (shouldInhibitDefaultAction) {
                         final float multiplier = 2f;
@@ -340,13 +340,13 @@ public class GestureDetector2 {
                     mLastFocusX = focusX;
                     mLastFocusY = focusY;
                 }
-                if (Build.VERSION.SDK_INT >= 29) {
+                
                     final boolean deepPress = motionClassification == MotionEvent.CLASSIFICATION_DEEP_PRESS;
                     if (deepPress && hasPendingLongPress) {
                         mHandler.removeMessages(LONG_PRESS);
                         mHandler.sendMessage(mHandler.obtainMessage(LONG_PRESS, 0, 0));
                     }
-                }
+                
                 break;
 
             case MotionEvent.ACTION_UP:

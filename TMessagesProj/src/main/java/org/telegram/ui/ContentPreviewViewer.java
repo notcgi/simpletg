@@ -1497,7 +1497,7 @@ public class ContentPreviewViewer {
     VibrationEffect vibrationEffect;
 
     protected void runSmoothHaptic() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+        
             final Vibrator vibrator = (Vibrator) containerView.getContext().getSystemService(Context.VIBRATOR_SERVICE);
             if (vibrationEffect == null) {
                 long[] vibrationWaveFormDurationPattern = {0, 2};
@@ -1505,7 +1505,7 @@ public class ContentPreviewViewer {
             }
             vibrator.cancel();
             vibrator.vibrate(vibrationEffect);
-        }
+        
     }
 
     public boolean onInterceptTouchEvent(MotionEvent event, final RecyclerListView listView, final int height, ContentPreviewViewerDelegate contentPreviewViewerDelegate, Theme.ResourcesProvider resourcesProvider) {
@@ -2214,9 +2214,9 @@ public class ContentPreviewViewer {
             Matrix m = new Matrix();
             m.setScale(15, 15);
             bitmapShader.setLocalMatrix(m);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            
                 bitmapShader.setFilterMode(BitmapShader.FILTER_MODE_LINEAR);
-            }
+            
             paint.setFilterBitmap(true);
             paint.setShader(bitmapShader);
 

@@ -266,11 +266,11 @@ public class BottomPagerTabs extends View {
             }
             touchDown = false;
         } else if (event.getAction() == MotionEvent.ACTION_CANCEL) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            
                 for (int i = 0; i < tabs.length; ++i) {
                     tabs[i].ripple.setState(new int[] {});
                 }
-            }
+            
             touchDown = false;
             return true;
         }

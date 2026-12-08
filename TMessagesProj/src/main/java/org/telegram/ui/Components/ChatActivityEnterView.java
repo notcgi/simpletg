@@ -905,7 +905,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             audioToSendPath = null;
             audioToSend = null;
             if (isInVideoMode()) {
-                if (Build.VERSION.SDK_INT >= 23) {
+                
                     boolean hasAudio = parentActivity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
                     boolean hasVideo = parentActivity.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
                     if (!hasAudio || !hasVideo) {
@@ -921,7 +921,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         parentActivity.requestPermissions(permissions, BasePermissionsActivity.REQUEST_CODE_VIDEO_MESSAGE);
                         return;
                     }
-                }
+                
                 if (!CameraController.getInstance().isCameraInitied()) {
                     CameraController.getInstance().initCamera(onFinishInitCameraRunnable);
                 } else {
@@ -938,7 +938,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
                 }
             } else {
-                if (Build.VERSION.SDK_INT >= 23 && parentActivity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                if (parentActivity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                     parentActivity.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 3);
                     return;
                 }
@@ -4221,16 +4221,16 @@ public class ChatActivityEnterView extends FrameLayout implements
                         int color = Theme.getColor(Theme.key_actionBarDefault, null, true);
                         AndroidUtilities.setLightStatusBar(d, color == Color.WHITE);
 
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        
                             int color2 = Theme.getColor(Theme.key_windowBackgroundGray, null, true);
                             float brightness = AndroidUtilities.computePerceivedBrightness(color2);
                             AndroidUtilities.setLightNavigationBar(d, brightness >= 0.721f);
-                        }
+                        
                         float offX = 0, offY = 0;
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        
                             WindowInsets wi = getRootWindowInsets();
                             popupX += wi.getSystemWindowInsetLeft();
-                        }
+                        
 
                         senderSelectView.getLocationInWindow(location);
                         float endX = location[0], endY = location[1];
@@ -5755,9 +5755,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
             }
         };
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        
             messageEditText.setFallbackLineSpacing(false);
-        }
+        
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             messageEditText.setLocalePreferredLineHeightForMinimumUsed(false);
         }
@@ -11528,7 +11528,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             builder.setTitle(getString("ShareYouLocationTitle", R.string.ShareYouLocationTitle));
             builder.setMessage(getString("ShareYouLocationInfo", R.string.ShareYouLocationInfo));
             builder.setPositiveButton(getString("OK", R.string.OK), (dialogInterface, i) -> {
-                if (Build.VERSION.SDK_INT >= 23 && parentActivity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                if (parentActivity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
                     parentActivity.requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 2);
                     pendingMessageObject = messageObject;
                     pendingLocationButton = button;

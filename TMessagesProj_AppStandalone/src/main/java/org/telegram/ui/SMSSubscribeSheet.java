@@ -318,7 +318,7 @@ public class SMSSubscribeSheet {
         if (_activity == null) _activity = LaunchActivity.instance;
         if (_activity == null || whenDone == null) return;
         final Activity activity = _activity;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             final boolean hasSMSPermission = activity.checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
             final boolean hasPhonePermission = activity.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED && activity.checkSelfPermission(Manifest.permission.READ_PHONE_NUMBERS) == PackageManager.PERMISSION_GRANTED;
             if (hasSMSPermission && hasPhonePermission) {
@@ -370,8 +370,6 @@ public class SMSSubscribeSheet {
                     .show();
             }
             return;
-        }
-        whenDone.run();
     }
 
     public static boolean checkSMSPermissions(int requestCode, String[] permissions, int[] grantResults) {

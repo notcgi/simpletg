@@ -93,7 +93,7 @@ public class RichMediaCell extends RichBlockCell
     private final ArrayList<RectF> collageRects = new ArrayList<>();
     private final ArrayList<RectF> itemRects = new ArrayList<>();
 
-    private final boolean glass = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SharedConfig.chatBlurEnabled();
+    private final boolean glass = SharedConfig.chatBlurEnabled();
     private BlurredBackgroundSourceRenderNode blurSource;
     private BlurredBackgroundColorProvider blurColors;
     private final ArrayList<ImageView> circleButtons = new ArrayList<>();
@@ -148,7 +148,7 @@ public class RichMediaCell extends RichBlockCell
         setClipChildren(false);
         setClipToPadding(false);
 
-        if (glass && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (glass) {
             blurSource = new BlurredBackgroundSourceRenderNode(new BlurredBackgroundSourceColor());
             blurSource.setBlur(dp(24));
             blurColors = new BlurredBackgroundColorProvider() {
@@ -179,7 +179,7 @@ public class RichMediaCell extends RichBlockCell
     private ImageView createCircleButton() {
         final ImageView b = new ImageView(getContext());
         b.setScaleType(ImageView.ScaleType.CENTER);
-        if (glass && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (glass) {
             b.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
             final BlurredBackgroundDrawableRenderNode bg = (BlurredBackgroundDrawableRenderNode) blurSource.createDrawable();
             bg.setColorProvider(blurColors);
@@ -709,7 +709,7 @@ public class RichMediaCell extends RichBlockCell
     }
 
     private void drawGlassButtons(Canvas canvas) {
-        if (!glass || blurSource == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+        if (!glass || blurSource == null) return;
         final int w = getWidth(), h = getHeight();
         if (w <= 0 || h <= 0) return;
 

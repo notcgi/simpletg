@@ -93,9 +93,9 @@ public class ReactedUsersListView extends FrameLayout {
             listView.setPadding(0, 0, 0, AndroidUtilities.dp(8));
             listView.setClipToPadding(false);
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             listView.setVerticalScrollbarThumbDrawable(new ColorDrawable(Theme.getColor(Theme.key_listSelector)));
-        }
+        
         listView.setAdapter(adapter = new RecyclerView.Adapter() {
 
             @NonNull

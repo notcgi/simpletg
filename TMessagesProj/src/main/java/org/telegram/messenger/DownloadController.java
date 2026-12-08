@@ -337,11 +337,9 @@ public class DownloadController extends BaseController implements NotificationCe
             }
         };
         IntentFilter filter = new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION);
-        if (Build.VERSION.SDK_INT >= 33) {
+        
             ApplicationLoader.applicationContext.registerReceiver(networkStateReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            ApplicationLoader.applicationContext.registerReceiver(networkStateReceiver, filter);
-        }
+        
 
         if (getUserConfig().isClientActivated()) {
             checkAutodownloadSettings();

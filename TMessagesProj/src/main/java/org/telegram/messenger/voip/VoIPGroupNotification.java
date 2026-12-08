@@ -136,7 +136,7 @@ public class VoIPGroupNotification {
     private static HashSet<Integer> ignoreCalls;
     private static Runnable missRunnable;
     public static void request(Context context, int account, long dialogId, String names, long call_id, int msg_id, boolean video) {
-        if (Build.VERSION.SDK_INT < 26 || currentCallId == call_id || currentState != null && currentState.call_id == call_id) return;
+        if (currentCallId == call_id || currentState != null && currentState.call_id == call_id) return;
 
         if (VoIPService.getSharedInstance() != null) {
             if (currentState != null) {
@@ -169,7 +169,7 @@ public class VoIPGroupNotification {
     }
 
     private static void showNotification(Context context, int account, long call_id, int msg_id, long dialogId, String names) {
-        if (Build.VERSION.SDK_INT < 26) return;
+        
         final NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
 
         final Intent intent = new Intent(context, LaunchActivity.class)
@@ -240,10 +240,7 @@ public class VoIPGroupNotification {
         endIntent.putExtra("group_call_invite_msg_id", msg_id);
         endIntent.putExtra("currentAccount", account);
         CharSequence endTitle = LocaleController.getString(R.string.VoipDeclineCall);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            endTitle = new SpannableString(endTitle);
-            ((SpannableString) endTitle).setSpan(new ForegroundColorSpan(0xFFF44336), 0, endTitle.length(), 0);
-        }
+        
         final PendingIntent endPendingIntent =
             PendingIntent.getBroadcast(
                 context,
@@ -258,10 +255,7 @@ public class VoIPGroupNotification {
         answerIntent.putExtra("group_call_invite_msg_id", msg_id);
         answerIntent.putExtra("currentAccount", account);
         CharSequence answerTitle = LocaleController.getString(R.string.VoipAnswerCall);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            answerTitle = new SpannableString(answerTitle);
-            ((SpannableString) answerTitle).setSpan(new ForegroundColorSpan(0xFF00AA00), 0, answerTitle.length(), 0);
-        }
+        
         final PendingIntent answerPendingIntent =
             PendingIntent.getActivity(
                 context,
@@ -274,15 +268,15 @@ public class VoIPGroupNotification {
             );
 
         builder.setPriority(Notification.PRIORITY_MAX);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+        
             builder.setShowWhen(false);
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
+        
             builder.setColor(0xff2ca5e0);
             builder.setVibrate(new long[0]);
             builder.setCategory(Notification.CATEGORY_CALL);
             builder.setFullScreenIntent(PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_MUTABLE), true);
-        }
+        
 
         final Intent hideIntent = new Intent(ApplicationLoader.applicationContext, VoIPActionsReceiver.class);
         hideIntent.setAction(context.getPackageName() + ".HIDE_CALL");
@@ -304,13 +298,13 @@ public class VoIPGroupNotification {
             //java.lang.IllegalArgumentException: person must have a non-empty a name
             personName = "___";
         }
-        if (android.os.Build.VERSION.SDK_INT >= 31) {
+        
             Person person = new Person.Builder()
                 .setName(personName)
                 .setIcon(Icon.createWithAdaptiveBitmap(avatar)).build();
             Notification.CallStyle notificationStyle = Notification.CallStyle.forIncomingCall(person, endPendingIntent, answerPendingIntent);
             builder.setStyle(notificationStyle);
-        }
+        
 
         Notification notification = builder.build();
 

@@ -262,7 +262,7 @@ public class AndroidUtilities {
 
     public static Typeface bold() {
         if (mediumTypeface == null) {
-            if (SharedConfig.useSystemBoldFont && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            if (SharedConfig.useSystemBoldFont) {
                 mediumTypeface = Typeface.create(null, 500, false);
             } else {
                 mediumTypeface = getTypeface(TYPEFACE_ROBOTO_MEDIUM);
@@ -830,16 +830,7 @@ public class AndroidUtilities {
     }
 
     public static void recycleBitmaps(List<Bitmap> bitmapToRecycle) {
-        if (Build.VERSION.SDK_INT <= 23) {
-            // cause to crash:
-            // /system/lib/libskia.so (SkPixelRef::unlockPixels()+3)
-            // /system/lib/libskia.so (SkBitmap::freePixels()+14)
-            // /system/lib/libskia.so (SkBitmap::setPixelRef(SkPixelRef*, int, int)+50)
-            // /system/lib/libhwui.so (android::uirenderer::ResourceCache::recycleLocked(SkBitmap*)+30)
-            // /system/lib/libhwui.so (android::uirenderer::ResourceCache::recycle(SkBitmap*)+20)
-            // gc recycle it automatically
-            return;
-        }
+        
         if (bitmapToRecycle != null && !bitmapToRecycle.isEmpty()) {
             ArrayList<WeakReference<Bitmap>> bitmapsToRecycleRef = new ArrayList<>();
             for (int i = 0; i < bitmapToRecycle.size(); i++) {
@@ -2395,7 +2386,7 @@ public class AndroidUtilities {
             if (!typefaceCache.containsKey(assetPath)) {
                 try {
                     Typeface t;
-                    if (Build.VERSION.SDK_INT >= 26) {
+                    
                         Typeface.Builder builder = new Typeface.Builder(ApplicationLoader.applicationContext.getAssets(), assetPath);
                         if (assetPath.contains("rextrabold")) {
                             builder.setWeight(800);
@@ -2407,9 +2398,7 @@ public class AndroidUtilities {
                             builder.setItalic(true);
                         }
                         t = builder.build();
-                    } else {
-                        t = Typeface.createFromAsset(ApplicationLoader.applicationContext.getAssets(), assetPath);
-                    }
+                    
                     typefaceCache.put(assetPath, t);
                 } catch (Exception e) {
                     if (BuildVars.LOGS_ENABLED) {
@@ -2475,11 +2464,9 @@ public class AndroidUtilities {
                 if (value) {
                     if (callReceiver == null) {
                         final IntentFilter filter = new IntentFilter(TelephonyManager.ACTION_PHONE_STATE_CHANGED);
-                        if (Build.VERSION.SDK_INT >= 33) {
+                        
                             ApplicationLoader.applicationContext.registerReceiver(callReceiver = new CallReceiver(), filter, Context.RECEIVER_NOT_EXPORTED);
-                        } else {
-                            ApplicationLoader.applicationContext.registerReceiver(callReceiver = new CallReceiver(), filter);
-                        }
+                        
                     }
                 } else {
                     if (callReceiver != null) {
@@ -2513,18 +2500,18 @@ public class AndroidUtilities {
             InputMethodSubtype inputMethodSubtype = inputManager.getCurrentInputMethodSubtype();
             String locale = null;
             if (inputMethodSubtype != null) {
-                if (Build.VERSION.SDK_INT >= 24) {
+                
                     locale = inputMethodSubtype.getLanguageTag();
-                }
+                
                 if (TextUtils.isEmpty(locale)) {
                     locale = inputMethodSubtype.getLocale();
                 }
             } else {
                 inputMethodSubtype = inputManager.getLastInputMethodSubtype();
                 if (inputMethodSubtype != null) {
-                    if (Build.VERSION.SDK_INT >= 24) {
+                    
                         locale = inputMethodSubtype.getLanguageTag();
-                    }
+                    
                     if (TextUtils.isEmpty(locale)) {
                         locale = inputMethodSubtype.getLocale();
                     }
@@ -3044,7 +3031,7 @@ public class AndroidUtilities {
     }*/
 
     private static Runnable unregisterRunnable;
-    private static boolean hasCallPermissions = Build.VERSION.SDK_INT >= 23;
+    private static boolean hasCallPermissions = true;
 
     @SuppressWarnings("unchecked")
     public static void endIncomingCall() {
@@ -3071,11 +3058,9 @@ public class AndroidUtilities {
         }
         String order;
         Bundle selectionArgs;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        
             order = "date DESC";
-        } else {
-            order = "date DESC LIMIT 5";
-        }
+        
         try (Cursor cursor = ApplicationLoader.applicationContext.getContentResolver().query(
                 CallLog.Calls.CONTENT_URI,
                 new String[]{CallLog.Calls.NUMBER, CallLog.Calls.DATE},
@@ -3130,24 +3115,10 @@ public class AndroidUtilities {
             return 0;
         }
         try {
-            if (Build.VERSION.SDK_INT >= 23) {
+            
                 WindowInsets insets = view.getRootWindowInsets();
                 return insets != null ? insets.getStableInsetBottom() : 0;
-            } else {
-                if (mAttachInfoField == null) {
-                    mAttachInfoField = View.class.getDeclaredField("mAttachInfo");
-                    mAttachInfoField.setAccessible(true);
-                }
-                Object mAttachInfo = mAttachInfoField.get(view);
-                if (mAttachInfo != null) {
-                    if (mStableInsetsField == null) {
-                        mStableInsetsField = mAttachInfo.getClass().getDeclaredField("mStableInsets");
-                        mStableInsetsField.setAccessible(true);
-                    }
-                    Rect insets = (Rect) mStableInsetsField.get(mAttachInfo);
-                    return insets.bottom;
-                }
-            }
+            
         } catch (Exception e) {
             FileLog.e(e);
         }
@@ -3236,52 +3207,16 @@ public class AndroidUtilities {
     }
 
     public static void setScrollViewEdgeEffectColor(HorizontalScrollView scrollView, int color) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             scrollView.setEdgeEffectColor(color);
-        } else {
-            try {
-                Field field = HorizontalScrollView.class.getDeclaredField("mEdgeGlowLeft");
-                field.setAccessible(true);
-                EdgeEffect mEdgeGlowTop = (EdgeEffect) field.get(scrollView);
-                if (mEdgeGlowTop != null) {
-                    mEdgeGlowTop.setColor(color);
-                }
-
-                field = HorizontalScrollView.class.getDeclaredField("mEdgeGlowRight");
-                field.setAccessible(true);
-                EdgeEffect mEdgeGlowBottom = (EdgeEffect) field.get(scrollView);
-                if (mEdgeGlowBottom != null) {
-                    mEdgeGlowBottom.setColor(color);
-                }
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        }
+        
     }
 
     public static void setScrollViewEdgeEffectColor(ScrollView scrollView, int color) {
-        if (Build.VERSION.SDK_INT >= 29) {
+        
             scrollView.setTopEdgeEffectColor(color);
             scrollView.setBottomEdgeEffectColor(color);
-        } else {
-            try {
-                Field field = ScrollView.class.getDeclaredField("mEdgeGlowTop");
-                field.setAccessible(true);
-                EdgeEffect mEdgeGlowTop = (EdgeEffect) field.get(scrollView);
-                if (mEdgeGlowTop != null) {
-                    mEdgeGlowTop.setColor(color);
-                }
-
-                field = ScrollView.class.getDeclaredField("mEdgeGlowBottom");
-                field.setAccessible(true);
-                EdgeEffect mEdgeGlowBottom = (EdgeEffect) field.get(scrollView);
-                if (mEdgeGlowBottom != null) {
-                    mEdgeGlowBottom.setColor(color);
-                }
-            } catch (Exception ignore) {
-
-            }
-        }
+        
     }
 
     public static void clearDrawableAnimation(View view) {
@@ -3597,7 +3532,7 @@ public class AndroidUtilities {
     }
 
     public static boolean shouldShowClipboardToast() {
-        return (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !OneUIUtilities.hasBuiltInClipboardToasts()) && Build.VERSION.SDK_INT < 32;
+        return (!OneUIUtilities.hasBuiltInClipboardToasts()) && false;
     }
 
     public static boolean addToClipboard(CharSequence plain, String html) {
@@ -3655,37 +3590,7 @@ public class AndroidUtilities {
     }
 
     private static File getAlbumDir(boolean secretChat) {
-        if (
-            secretChat ||
-            !BuildVars.NO_SCOPED_STORAGE ||
-            (
-                Build.VERSION.SDK_INT >= 33 &&
-                ApplicationLoader.applicationContext.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED
-            ) || (
-                Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT <= 33 &&
-                ApplicationLoader.applicationContext.checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
-            )
-        ) {
-            return FileLoader.getDirectory(FileLoader.MEDIA_DIR_IMAGE);
-        }
-        File storageDir = null;
-        if (Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) {
-            storageDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Telegram");
-            if (!storageDir.mkdirs()) {
-                if (!storageDir.exists()) {
-                    if (BuildVars.LOGS_ENABLED) {
-                        FileLog.d("failed to create directory");
-                    }
-                    return null;
-                }
-            }
-        } else {
-            if (BuildVars.LOGS_ENABLED) {
-                FileLog.d("External storage is not mounted READ/WRITE.");
-            }
-        }
-
-        return storageDir;
+        return FileLoader.getDirectory(FileLoader.MEDIA_DIR_IMAGE);
     }
 
     public static String getPath(final Uri uri) {
@@ -4227,20 +4132,16 @@ public class AndroidUtilities {
                             }
                         }
                     }
-                    if (Build.VERSION.SDK_INT >= 24) {
+                    
                         intent.setDataAndType(FileProvider.getUriForFile(activity, ApplicationLoader.getApplicationId() + ".provider", f), realMimeType != null ? realMimeType : "text/plain");
-                    } else {
-                        intent.setDataAndType(Uri.fromFile(f), realMimeType != null ? realMimeType : "text/plain");
-                    }
+                    
                     if (realMimeType != null) {
                         try {
                             activity.startActivityForResult(intent, 500);
                         } catch (Exception e) {
-                            if (Build.VERSION.SDK_INT >= 24) {
+                            
                                 intent.setDataAndType(FileProvider.getUriForFile(activity, ApplicationLoader.getApplicationId() + ".provider", f), "text/plain");
-                            } else {
-                                intent.setDataAndType(Uri.fromFile(f), "text/plain");
-                            }
+                            
                             activity.startActivityForResult(intent, 500);
                         }
                     } else {
@@ -4290,25 +4191,21 @@ public class AndroidUtilities {
             }
             if (realMimeType != null && realMimeType.equals("application/vnd.android.package-archive")) {
                 if (restrict) return true;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ApplicationLoader.applicationContext.getPackageManager().canRequestPackageInstalls()) {
+                if (!ApplicationLoader.applicationContext.getPackageManager().canRequestPackageInstalls()) {
                     AlertsCreator.createApkRestrictedDialog(activity, resourcesProvider).show();
                     return true;
                 }
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            
                 intent.setDataAndType(FileProvider.getUriForFile(activity, ApplicationLoader.getApplicationId() + ".provider", f), realMimeType != null ? realMimeType : "text/plain");
-            } else {
-                intent.setDataAndType(Uri.fromFile(f), realMimeType != null ? realMimeType : "text/plain");
-            }
+            
             if (realMimeType != null) {
                 try {
                     activity.startActivityForResult(intent, 500);
                 } catch (Exception e) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    
                         intent.setDataAndType(FileProvider.getUriForFile(activity, ApplicationLoader.getApplicationId() + ".provider", f), "text/plain");
-                    } else {
-                        intent.setDataAndType(Uri.fromFile(f), "text/plain");
-                    }
+                    
                     activity.startActivityForResult(intent, 500);
                 }
             } else {
@@ -4457,20 +4354,16 @@ public class AndroidUtilities {
                     }
                 }
             }
-            if (Build.VERSION.SDK_INT >= 24) {
+            
                 intent.setDataAndType(FileProvider.getUriForFile(activity, ApplicationLoader.getApplicationId() + ".provider", f), realMimeType != null ? realMimeType : "text/plain");
-            } else {
-                intent.setDataAndType(Uri.fromFile(f), realMimeType != null ? realMimeType : "text/plain");
-            }
+            
             if (realMimeType != null) {
                 try {
                     activity.startActivityForResult(intent, 500);
                 } catch (Exception e) {
-                    if (Build.VERSION.SDK_INT >= 24) {
+                    
                         intent.setDataAndType(FileProvider.getUriForFile(activity, ApplicationLoader.getApplicationId() + ".provider", f), "text/plain");
-                    } else {
-                        intent.setDataAndType(Uri.fromFile(f), "text/plain");
-                    }
+                    
                     activity.startActivityForResult(intent, 500);
                 }
             } else {
@@ -4622,17 +4515,6 @@ public class AndroidUtilities {
     }
 
     public static boolean shouldEnableAnimation() {
-        if (Build.VERSION.SDK_INT < 26 || Build.VERSION.SDK_INT >= 28) {
-            return true;
-        }
-        PowerManager powerManager = (PowerManager) ApplicationLoader.applicationContext.getSystemService(Context.POWER_SERVICE);
-        if (powerManager.isPowerSaveMode()) {
-            return false;
-        }
-        float scale = getAnimatorDurationScale();
-        if (scale <= 0.0f) {
-            return false;
-        }
         return true;
     }
 
@@ -5332,7 +5214,7 @@ public class AndroidUtilities {
 
 
     public static void setLightStatusBar(Window window, boolean enable) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             final View decorView = window.getDecorView();
             changeSetSystemUiVisibility(decorView, View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR, enable);
 
@@ -5342,16 +5224,14 @@ public class AndroidUtilities {
                     window.setStatusBarColor(statusBarColor);
                 }
             }
-        }
+        
     }
 
     public static boolean getLightNavigationBar(Window window) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        
             final View decorView = window.getDecorView();
             final int flags = decorView.getSystemUiVisibility();
             return BitwiseUtils.hasFlag(flags, View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        }
-        return false;
     }
 
     public static void setLightNavigationBar(Dialog dialog, boolean enable) {
@@ -5377,13 +5257,13 @@ public class AndroidUtilities {
 
     // do not use it: Use setLightNavigationBar for activity or dialog.
     public static void setLightNavigationBar(View view, boolean enable) {
-        if (view != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (view != null) {
             changeSetSystemUiVisibility(view, View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR, enable);
         }
     }
 
     public static void setLightStatusBar(View view, boolean enable) {
-        if (view != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (view != null) {
             changeSetSystemUiVisibility(view, View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR, enable);
         }
     }
@@ -5548,7 +5428,7 @@ public class AndroidUtilities {
     }
 
     public static boolean checkInlinePermissions(Context context) {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(context);
+        return Settings.canDrawOverlays(context);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.O)
@@ -5563,7 +5443,7 @@ public class AndroidUtilities {
     }
 
     public static boolean isInPictureInPictureMode(Activity activity) {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && activity.isInPictureInPictureMode();
+        return activity.isInPictureInPictureMode();
     }
 
     @RequiresApi(api = Build.VERSION_CODES.O)
@@ -5586,17 +5466,17 @@ public class AndroidUtilities {
 
     @RequiresApi(api = Build.VERSION_CODES.O)
     public static void resetPictureInPictureParams(Activity activity) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        
             final PictureInPictureParams.Builder builder = new PictureInPictureParams.Builder();
             builder.setSourceRectHint(null);
             builder.setAspectRatio(null);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            
                 //builder.setSeamlessResizeEnabled(true);
                 builder.setAutoEnterEnabled(false);
-            }
+            
 
             setPictureInPictureParams(activity, builder.build());
-        }
+        
     }
 
     public static void updateViewLayout(WindowManager windowManager, View view, ViewGroup.LayoutParams params) {
@@ -5900,7 +5780,7 @@ public class AndroidUtilities {
     // detect Error NO SPaCe left on device :(
     public static boolean isENOSPC(Exception e) {
         return (
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+                true &&
                         e instanceof IOException &&
                         (e.getCause() instanceof ErrnoException &&
                                 ((ErrnoException) e.getCause()).errno == OsConstants.ENOSPC) ||
@@ -5909,7 +5789,7 @@ public class AndroidUtilities {
     }
 
     public static boolean isEROFS(Exception e) {
-        return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && e instanceof IOException &&
+        return (e instanceof IOException &&
                 (e.getCause() instanceof ErrnoException && ((ErrnoException) e.getCause()).errno == OsConstants.EROFS) ||
                 (e.getMessage() != null && e.getMessage().toLowerCase().contains("read-only file system"))
         );
@@ -5965,22 +5845,9 @@ public class AndroidUtilities {
 
     public static List<View> allGlobalViews() {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            
                 return WindowInspector.getGlobalWindowViews();
-            } else {
-                Class wmgClass = Class.forName("android.view.WindowManagerGlobal");
-                Object wmgInstance = wmgClass.getMethod("getInstance").invoke(null, (Object[]) null);
-
-                Method getViewRootNames = wmgClass.getMethod("getViewRootNames");
-                Method getRootView = wmgClass.getMethod("getRootView", String.class);
-                String[] rootViewNames = (String[]) getViewRootNames.invoke(wmgInstance, (Object[]) null);
-
-                List<View> views = new ArrayList<>();
-                for (String viewName : rootViewNames) {
-                    views.add((View) getRootView.invoke(wmgInstance, viewName));
-                }
-                return views;
-            }
+            
         } catch (Exception e) {
             FileLog.e("allGlobalViews()", e);
         }
@@ -6486,7 +6353,7 @@ public class AndroidUtilities {
     public static void vibrateCursor(View view) {
         try {
             if (view == null || view.getContext() == null) return;
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+            
             if (!((Vibrator) view.getContext().getSystemService(Context.VIBRATOR_SERVICE)).hasAmplitudeControl()) return;
             view.performHapticFeedback(HapticFeedbackConstants.TEXT_HANDLE_MOVE, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
         } catch (Exception ignore) {}
@@ -6495,7 +6362,7 @@ public class AndroidUtilities {
     public static void vibrate(View view) {
         try {
             if (view == null || view.getContext() == null) return;
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+            
             if (!((Vibrator) view.getContext().getSystemService(Context.VIBRATOR_SERVICE)).hasAmplitudeControl()) return;
             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
         } catch (Exception ignore) {}
@@ -6772,9 +6639,9 @@ public class AndroidUtilities {
         final Window window = activity.getWindow();
         try {
             AndroidUtilities.enableEdgeToEdge(window);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            
                 window.setNavigationBarDividerColor(0);
-            }
+            
         } catch (Throwable e) {
             FileLog.e(e);
         }
@@ -6794,28 +6661,24 @@ public class AndroidUtilities {
         WindowCompat.setDecorFitsSystemWindows(window, false);
         window.setStatusBarColor(Color.TRANSPARENT);
         window.setNavigationBarColor(Color.TRANSPARENT);
-        if (Build.VERSION.SDK_INT >= 28) {
-            final int newMode = Build.VERSION.SDK_INT >= 30
-                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        
+            final int newMode =WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
             final WindowManager.LayoutParams attrs = window.getAttributes();
             if (attrs.layoutInDisplayCutoutMode != newMode) {
                 attrs.layoutInDisplayCutoutMode = newMode;
                 window.setAttributes(attrs);
             }
-        }
-        if (Build.VERSION.SDK_INT >= 29) {
+        
+        
             window.setStatusBarContrastEnforced(false);
             window.setNavigationBarContrastEnforced(false);
-        }
+        
     }
 
     public static void applyEdgeToEdgeLayoutParams(WindowManager.LayoutParams windowLayoutParams) {
-        if (Build.VERSION.SDK_INT >= 28) {
-            windowLayoutParams.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30
-                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-        }
+        
+            windowLayoutParams.layoutInDisplayCutoutMode =WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        
     }
 
 
@@ -6911,9 +6774,9 @@ public class AndroidUtilities {
         if (context instanceof Activity) {
             final Activity activity = (Activity) context;
             if (activity.isFinishing()) return false;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+            
                 if (activity.isDestroyed()) return false;
-            }
+            
             return true;
         }
         if (context instanceof ContextWrapper) {

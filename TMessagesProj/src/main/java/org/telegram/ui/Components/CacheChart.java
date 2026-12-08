@@ -905,7 +905,7 @@ public class CacheChart extends View {
             }
         }
 
-        if ((wouldUpdate || true) && isAttached) {
+        if (isAttached) {
             invalidate();
         }
     }

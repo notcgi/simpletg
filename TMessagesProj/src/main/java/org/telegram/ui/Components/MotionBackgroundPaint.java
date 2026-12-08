@@ -45,11 +45,9 @@ public class MotionBackgroundPaint {
     private int patternWidth, patternHeight;
 
     public MotionBackgroundPaint() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        
             agslImpl = new AgslImpl();
-        } else {
-            agslImpl = null;
-        }
+        
     }
 
     public Paint getPaint(@NonNull Bitmap gradient, @NonNull Bitmap pattern, final int patternColor, int patternAlpha, int intensity, boolean isHardwareAccelerated) {
@@ -67,7 +65,7 @@ public class MotionBackgroundPaint {
         patternWidth = patternAlphaBitmap.getWidth();
         patternHeight = patternAlphaBitmap.getHeight();
 
-        if (agslImpl != null && isHardwareAccelerated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (agslImpl != null && isHardwareAccelerated) {
             return agslImpl.getPaint(gradient, patternAlphaBitmap, gradientSoftLight, patternAlpha, intensity);
         } else {
             return shaderImpl.getPaint(gradient, patternAlphaBitmap, gradientSoftLight, patternAlpha, intensity);
@@ -279,7 +277,7 @@ public class MotionBackgroundPaint {
         tmpMatrix.setRectToRect(tmpRectF, bounds, Matrix.ScaleToFit.FILL);
 
         shaderImpl.applyGradientMatrix(tmpMatrix);
-        if (agslImpl != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (agslImpl != null) {
             agslImpl.applyGradientMatrix(tmpMatrix);
         }
     }
@@ -292,7 +290,7 @@ public class MotionBackgroundPaint {
 
     public void applyPatternMatrix(Matrix matrix) {
         shaderImpl.applyPatternMatrix(matrix);
-        if (agslImpl != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (agslImpl != null) {
             agslImpl.applyPatternMatrix(matrix);
         }
     }
@@ -328,11 +326,11 @@ public class MotionBackgroundPaint {
             bitmap = new WeakReference<>(b);
             shader = new BitmapShader(b, tileMode, tileMode);
             shader.setLocalMatrix(localMatrix);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            
                 shader.setFilterMode(useNearestInterpolation ?
                     BitmapShader.FILTER_MODE_NEAREST :
                     BitmapShader.FILTER_MODE_LINEAR);
-            }
+            
 
             return true;
         }
@@ -340,7 +338,7 @@ public class MotionBackgroundPaint {
         void setUseNearestInterpolation(boolean useNearestInterpolation) {
             if (this.useNearestInterpolation != useNearestInterpolation) {
                 this.useNearestInterpolation = useNearestInterpolation;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && shader != null) {
+                if (shader != null) {
                     shader.setFilterMode(useNearestInterpolation ?
                         BitmapShader.FILTER_MODE_NEAREST :
                         BitmapShader.FILTER_MODE_LINEAR);

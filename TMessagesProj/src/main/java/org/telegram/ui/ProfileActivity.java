@@ -2069,18 +2069,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         iBlur3SourceColor = new BlurredBackgroundSourceColor();
         iBlur3SourceColor.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        
             scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
             //iBlur3SourceGlassFrosted = new BlurredBackgroundSourceRenderNode(null);
             iBlur3SourceGlass = new BlurredBackgroundSourceRenderNode(null);
             iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlass);
             iBlur3FactoryLiquidGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS));
-        } else {
-            scrollableViewNoiseSuppressor = null;
-            //iBlur3SourceGlassFrosted = null;
-            iBlur3SourceGlass = null;
-            iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
-        }
+        
 
         scrimBlur3Factory.setLinkedViewsRef(new ReferenceList<>());
     }
@@ -2786,10 +2781,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (getParentActivity() == null) {
                         return;
                     }
-                    if (Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && getParentActivity().checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                        getParentActivity().requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
-                        return;
-                    }
+                    
                     ImageLocation location = avatarsViewPager.getImageLocation(avatarsViewPager.getRealPosition());
                     if (location == null) {
                         return;
@@ -3293,7 +3285,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
             @Override
             protected void dispatchDraw(Canvas canvas) {
-                if (Build.VERSION.SDK_INT >= 31 && scrollableViewNoiseSuppressor != null) {
+                if (scrollableViewNoiseSuppressor != null) {
                     blur3_InvalidateBlur();
 
                     final int width = getMeasuredWidth();
@@ -4667,10 +4659,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 !SharedConfig.isUsingCamera2(currentAccount) ? "Use Camera 2 API" : "Use old Camera 1 API",
                                 BuildVars.DEBUG_VERSION ? "Clear Mini Apps Permissions and Files" : null,
                                 BuildVars.DEBUG_PRIVATE_VERSION ? "Clear all login tokens" : null,
-                                SharedConfig.canBlurChat() && Build.VERSION.SDK_INT >= 31 ? SharedConfig.useNewBlur ? "back to cpu blur" : "use new gpu blur" : null,
+                                SharedConfig.canBlurChat() ? SharedConfig.useNewBlur ? "back to cpu blur" : "use new gpu blur" : null,
                                 SharedConfig.adaptableColorInBrowser ? "Disabled adaptive browser colors" : "Enable adaptive browser colors",
-                                SharedConfig.debugVideoQualities ? "Disable video qualities debug" : "Enable video qualities debug",
-                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? getString(SharedConfig.useSystemBoldFont ? R.string.DebugMenuDontUseSystemBoldFont : R.string.DebugMenuUseSystemBoldFont) : null,
+                                SharedConfig.debugVideoQualities ? "Disable video qualities debug" : "Enable video qualities debug",getString(SharedConfig.useSystemBoldFont ? R.string.DebugMenuDontUseSystemBoldFont : R.string.DebugMenuUseSystemBoldFont),
                                 "Reload app config",
                                 !SharedConfig.forceForumTabs ? "Force Forum Tabs" : "Do Not Force Forum Tabs",
                             "Make Memory Dump",
@@ -4843,9 +4834,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 }
                                 StringBuilder info = new StringBuilder();
                                 info.append(Build.MANUFACTURER).append(", ").append(Build.MODEL).append(" (").append(Build.PRODUCT).append(", ").append(Build.DEVICE).append(") ").append(" (android ").append(Build.VERSION.SDK_INT).append(")\n");
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                
                                     info.append("SoC: ").append(Build.SOC_MANUFACTURER).append(", ").append(Build.SOC_MODEL).append("\n");
-                                }
+                                
                                 String gpuModel = AndroidUtilities.getSysInfoString("/sys/kernel/gpu/gpu_model");
                                 if (gpuModel != null) {
                                     info.append("GPU: ").append(gpuModel);
@@ -4874,9 +4865,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 info.append(" (threshold=").append(AndroidUtilities.formatFileSize(memoryInfo.threshold)).append(")");
                                 info.append("\n");
                                 info.append("Current class: ").append(SharedConfig.performanceClassName(SharedConfig.getDevicePerformanceClass())).append(", measured: ").append(SharedConfig.performanceClassName(SharedConfig.measureDevicePerformanceClass()));
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                
                                     info.append(", suggest=").append(Build.VERSION.MEDIA_PERFORMANCE_CLASS);
-                                }
+                                
                                 info.append("\n");
                                 info.append(cpuCount).append(" CPUs");
                                 if (minFreqCount > 0) {
@@ -5867,9 +5858,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
             }
         };
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             blurredView.setForeground(new ColorDrawable(ColorUtils.setAlphaComponent(getThemedColor(Theme.key_windowBackgroundWhite), 100)));
-        }
+        
         blurredView.setFocusable(false);
         blurredView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         blurredView.setOnClickListener(e -> {
@@ -13017,16 +13008,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                     if (finished[0]) {
                         Uri uri;
-                        if (Build.VERSION.SDK_INT >= 24) {
+                        
                             uri = FileProvider.getUriForFile(activity, ApplicationLoader.getApplicationId() + ".provider", zipFile);
-                        } else {
-                            uri = Uri.fromFile(zipFile);
-                        }
+                        
 
                         Intent i = new Intent(Intent.ACTION_SEND);
-                        if (Build.VERSION.SDK_INT >= 24) {
+                        
                             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        }
+                        
                         i.setType("message/rfc822");
                         i.putExtra(Intent.EXTRA_EMAIL, "");
                         i.putExtra(Intent.EXTRA_SUBJECT, "Logs from " + LocaleController.getInstance().getFormatterStats().format(System.currentTimeMillis()));
@@ -15894,9 +15883,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void listCodecs(String type, StringBuilder info) {
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) {
-            return;
-        }
+        
         try {
             final int allCodecsCount = MediaCodecList.getCodecCount();
             final ArrayList<Integer> decoderIndexes = new ArrayList<>();
@@ -15932,7 +15919,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 MediaCodecInfo codec = MediaCodecList.getCodecInfoAt(decoderIndexes.get(a));
                 info.append("{d} ").append(codec.getName()).append(" (");
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                
                     if (codec.isHardwareAccelerated()) {
                         info.append("gpu"); // as Gpu
                     }
@@ -15942,7 +15929,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (codec.isVendor()) {
                         info.append(", v"); // as Vendor
                     }
-                }
+                
                 MediaCodecInfo.CodecCapabilities capabilities = codec.getCapabilitiesForType(type);
                 info.append("; mi=").append(capabilities.getMaxSupportedInstances()).append(")");
             }
@@ -15952,7 +15939,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 MediaCodecInfo codec = MediaCodecList.getCodecInfoAt(encoderIndexes.get(a));
                 info.append("{e} ").append(codec.getName()).append(" (");
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                
                     if (codec.isHardwareAccelerated()) {
                         info.append("gpu"); // as Gpu
                     }
@@ -15962,7 +15949,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (codec.isVendor()) {
                         info.append(", v"); // as Vendor
                     }
-                }
+                
                 MediaCodecInfo.CodecCapabilities capabilities = codec.getCapabilitiesForType(type);
                 info.append("; mi=").append(capabilities.getMaxSupportedInstances()).append(")");
             }
@@ -16905,7 +16892,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void blur3_InvalidateBlur() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
+        if (scrollableViewNoiseSuppressor == null) {
             return;
         }
 

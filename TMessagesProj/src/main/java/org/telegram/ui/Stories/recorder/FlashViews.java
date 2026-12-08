@@ -237,7 +237,7 @@ public class FlashViews {
             lastInvert = invert;
 
             if (lastWidth > 0 && lastHeight > 0) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                
                     gradient = new RadialGradient(
                         lastWidth * .5f, lastHeight * .4f,
                         Math.min(lastWidth, lastHeight) / 2f * 1.35f * (2f - invert),
@@ -248,15 +248,7 @@ public class FlashViews {
                         new float[]{AndroidUtilities.lerp(.9f, 0.22f, invert), 1},
                         Shader.TileMode.CLAMP
                     );
-                } else {
-                    gradient = new RadialGradient(
-                        lastWidth * .5f, lastHeight * .4f,
-                        Math.min(lastWidth, lastHeight) / 2f * 1.35f * (2f - invert),
-                        new int[]{ ColorUtils.setAlphaComponent(color, 0), color },
-                        new float[]{AndroidUtilities.lerp(.9f, 0.22f, invert), 1},
-                        Shader.TileMode.CLAMP
-                    );
-                }
+                
                 paint.setShader(gradient);
                 invalidate();
             }

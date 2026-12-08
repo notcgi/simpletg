@@ -128,7 +128,7 @@ public class ForwardBackground {
     public void setPressed(boolean pressed, float x, float y) {
         bounce.setPressed(pressed);
         if (pressed) {
-            if (rippleDrawable != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (rippleDrawable != null) {
                 rippleDrawable.setHotspot(x, y);
             }
         }

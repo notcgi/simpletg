@@ -960,7 +960,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                     windowView.requestLayout();
                 }
             }
-            if (Build.VERSION.SDK_INT >= 28 && parentActivity != null) {
+            if (parentActivity != null) {
                 DisplayCutout cutout = parentActivity.getWindow().getDecorView().getRootWindowInsets().getDisplayCutout();
                 if (cutout != null) {
                     List<Rect> rects = cutout.getBoundingRects();
@@ -4186,11 +4186,9 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
         if (sheet == null) {
             windowView.setFitsSystemWindows(true);
             containerView.setOnApplyWindowInsetsListener((v, insets) -> {
-                if (Build.VERSION.SDK_INT >= 30) {
+                
                     return WindowInsets.CONSUMED;
-                } else {
-                    return insets.consumeSystemWindowInsets();
-                }
+                
             });
         }
 
@@ -5008,7 +5006,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
         int navigationColor = sheet == null ? Theme.getColor(Theme.key_windowBackgroundGray, null, true) : getThemedColor(Theme.key_windowBackgroundGray);
         float navigationBrightness = AndroidUtilities.computePerceivedBrightness(navigationColor);
         boolean isLightNavigation = navigationBrightness >= 0.721f;
-        if (isLightNavigation && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (isLightNavigation) {
             uiFlags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         }
         navigationBarPaint.setColor(navigationColor);
@@ -5017,9 +5015,9 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
         windowLayoutParams.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN |
                 WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR |
                 WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS;
-        if (Build.VERSION.SDK_INT >= 28) {
+        
             windowLayoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-        }
+        
 
         textSelectionHelper = new TextSelectionHelper.ArticleTextSelectionHelper();
         textSelectionHelper.setParentView(pages[0].listView);
@@ -5692,9 +5690,9 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                 windowLayoutParams.flags = WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR |
                         WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS |
                         WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION;
-                if (Build.VERSION.SDK_INT >= 28) {
+                
                     windowLayoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                }
+                
                 //windowLayoutParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN;
                 windowView.setFocusable(false);
                 containerView.setFocusable(false);
@@ -7608,15 +7606,13 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
             BlockVideoCellState state = new BlockVideoCellState();
             state.playFrom = player.getCurrentPosition();
             if (player.firstFrameRendered && videoCell.textureView != null && videoCell.textureView.getSurfaceTexture() != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                
                     Surface surface = new Surface(videoCell.textureView.getSurfaceTexture());
                     Bitmap bitmap = Bitmap.createBitmap(videoCell.textureView.getMeasuredWidth(), videoCell.textureView.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
                     AndroidUtilities.getBitmapFromSurface(surface, bitmap);
                     surface.release();
                     state.lastFrameBitmap = bitmap;
-                } else {
-                    state.lastFrameBitmap = videoCell.textureView.getBitmap();
-                }
+                
             }
             return state;
         }
@@ -7625,15 +7621,13 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
             BlockVideoCellState state = new BlockVideoCellState();
             state.playFrom = player.getCurrentPosition();
             if (textureView != null && textureView.getSurfaceTexture() != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                
                     Surface surface = new Surface(textureView.getSurfaceTexture());
                     Bitmap bitmap = Bitmap.createBitmap(textureView.getMeasuredWidth(), textureView.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
                     AndroidUtilities.getBitmapFromSurface(surface, bitmap);
                     surface.release();
                     state.lastFrameBitmap = bitmap;
-                } else {
-                    state.lastFrameBitmap = textureView.getBitmap();
-                }
+                
             }
             return state;
         }
@@ -7641,7 +7635,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
         public static BlockVideoCellState fromPlayer(VideoPlayer player, BlockVideoCell videoCell, SurfaceView surfaceView) {
             BlockVideoCellState state = new BlockVideoCellState();
             state.playFrom = player.getCurrentPosition();
-            if (surfaceView != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            if (surfaceView != null) {
                 Bitmap bitmap = Bitmap.createBitmap(surfaceView.getMeasuredWidth(), surfaceView.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
                 AndroidUtilities.getBitmapFromSurface(surfaceView, bitmap);
                 state.lastFrameBitmap = bitmap;
@@ -13972,14 +13966,14 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
             NotificationCenter.listenEmojiLoading(textContainer);
             scrollView.addView(textContainer, layoutParams);
 
-            if (Build.VERSION.SDK_INT >= 23) {
+            
                 scrollView.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
                     final TextSelectionHelper.ArticleTextSelectionHelper textSelectionHelper = parent.getTextSelectionHelper(null);
                     if (textSelectionHelper != null && textSelectionHelper.isInSelectionMode()) {
                         textSelectionHelper.invalidate();
                     }
                 });
-            }
+            
 
             setWillNotDraw(false);
         }
@@ -14559,15 +14553,13 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                 if (cell.currentBlock == pageBlock) {
                     view.getLocationInWindow(coords);
                     if (cell == currentPlayer && videoPlayer != null && videoPlayer.firstFrameRendered && cell.textureView.getSurfaceTexture() != null) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                        
                             Surface surface = new Surface(cell.textureView.getSurfaceTexture());
                             Bitmap bitmap = Bitmap.createBitmap(cell.textureView.getMeasuredWidth(), cell.textureView.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
                             AndroidUtilities.getBitmapFromSurface(surface, bitmap);
                             surface.release();
                             cell.imageView.setImageBitmap(bitmap);
-                        } else {
-                            cell.imageView.setImageBitmap(cell.textureView.getBitmap());
-                        }
+                        
                         cell.firstFrameRendered = false;
                         cell.textureView.setAlpha(0);
                     }

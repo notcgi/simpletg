@@ -1068,9 +1068,9 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
         onBrushSelected(Brush.BRUSHES_LIST.get(0));
         updateColors();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             setSystemGestureExclusionRects(Arrays.asList(new Rect(0, (int) (AndroidUtilities.displaySize.y * .35f), dp(100), (int) (AndroidUtilities.displaySize.y * .65))));
-        }
+        
 
         keyboardNotifier = new KeyboardNotifier(parent, keyboardHeight -> {
             keyboardHeight = Math.max(keyboardHeight - parent.getBottomPadding2(), emojiPadding - parent.getPaddingUnderContainer());
@@ -1697,7 +1697,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
         if ((child == renderView || child == renderInputView || child == entitiesView || child == selectionContainerView) && currentCropState != null) {
             canvas.save();
 
-            int status = (Build.VERSION.SDK_INT >= 21 && !inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
+            int status = (!inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
             int actionBarHeight = ActionBar.getCurrentActionBarHeight();
             int actionBarHeight2 = actionBarHeight + status;
 
@@ -3962,7 +3962,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
         }
 
         textPaintView.getEditText().setGravity(gravity);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+        
             int textAlign;
             switch (align) {
                 default:
@@ -3977,7 +3977,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                     break;
             }
             textPaintView.getEditText().setTextAlignment(textAlign);
-        }
+        
     }
 
     @Override

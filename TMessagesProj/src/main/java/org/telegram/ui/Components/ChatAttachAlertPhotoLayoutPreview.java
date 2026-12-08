@@ -1511,9 +1511,7 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
                         PhotoViewer.PlaceProviderObject object = new PhotoViewer.PlaceProviderObject();
                         int[] coords = new int[2];
                         getLocationInWindow(coords);
-                        if (Build.VERSION.SDK_INT < 26) {
-                            coords[0] -= parentAlert.getLeftInset();
-                        }
+                        
                         object.viewX = coords[0];
                         object.viewY = coords[1] + (int) group.y;
                         object.scale = 1;

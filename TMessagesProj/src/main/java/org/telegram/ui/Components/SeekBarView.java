@@ -116,11 +116,11 @@ public class SeekBarView extends FrameLayout {
         thumbSize = AndroidUtilities.dp(24);
         currentRadius = AndroidUtilities.dp(6);
 
-        if (Build.VERSION.SDK_INT >= 21) {
+        
             hoverDrawable = Theme.createSelectorDrawable(ColorUtils.setAlphaComponent(getThemedColor(Theme.key_player_progress), 40), 1, AndroidUtilities.dp(16));
             hoverDrawable.setCallback(this);
             hoverDrawable.setVisible(true, false);
-        }
+        
 
         textViewSwitcher = new AudioPlayerAlert.ClippingTextViewSwitcher(context) {
             @Override
@@ -264,7 +264,7 @@ public class SeekBarView extends FrameLayout {
                         setSeekBarDrag(true, (float) thumbX / (float) (getMeasuredWidth() - selectorWidth));
                     }
                 }
-                if (Build.VERSION.SDK_INT >= 21 && hoverDrawable != null) {
+                if (hoverDrawable != null) {
                     hoverDrawable.setState(StateSet.NOTHING);
                 }
                 delegate.onSeekBarPressed(false);
@@ -295,7 +295,7 @@ public class SeekBarView extends FrameLayout {
                         thumbDX = (int) (ev.getX() - thumbX);
                         pressed = pressedDelayed = true;
                         delegate.onSeekBarPressed(true);
-                        if (Build.VERSION.SDK_INT >= 21 && hoverDrawable != null) {
+                        if (hoverDrawable != null) {
                             hoverDrawable.setState(pressedState);
                             hoverDrawable.setHotspot(ev.getX(), ev.getY());
                         }
@@ -323,7 +323,7 @@ public class SeekBarView extends FrameLayout {
                             setSeekBarDrag(false, (float) thumbX / (float) (getMeasuredWidth() - selectorWidth));
                         }
                     }
-                    if (Build.VERSION.SDK_INT >= 21 && hoverDrawable != null) {
+                    if (hoverDrawable != null) {
                         hoverDrawable.setHotspot(ev.getX(), ev.getY());
                     }
                     invalidate();
@@ -866,28 +866,14 @@ public class SeekBarView extends FrameLayout {
         if (text == null) {
             text = "";
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             return StaticLayout.Builder.obtain(text, 0, text.length(), timestampLabelPaint, width)
                     .setMaxLines(1)
                     .setAlignment(Layout.Alignment.ALIGN_CENTER)
                     .setEllipsize(TextUtils.TruncateAt.END)
                     .setEllipsizedWidth(Math.min(AndroidUtilities.dp(400), width))
                     .build();
-        } else {
-            return new StaticLayout(
-                    text,
-                    0,
-                    text.length(),
-                    timestampLabelPaint,
-                    width,
-                    Layout.Alignment.ALIGN_CENTER,
-                    1,
-                    0,
-                    false,
-                    TextUtils.TruncateAt.END,
-                    Math.min(AndroidUtilities.dp(400), (int) width)
-            );
-        }
+        
     }
 
     public SeekBarAccessibilityDelegate getSeekBarAccessibilityDelegate() {

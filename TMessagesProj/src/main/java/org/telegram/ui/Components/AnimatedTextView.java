@@ -570,7 +570,7 @@ public class AnimatedTextView extends View {
             if (width <= 0) {
                 width = Math.min(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y);
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 return StaticLayout.Builder.obtain(textPart, 0, textPart.length(), textPaint, width)
                         .setMaxLines(1)
                         .setLineSpacing(0, 1)
@@ -579,20 +579,7 @@ public class AnimatedTextView extends View {
                         .setEllipsizedWidth(width)
                         .setIncludePad(includeFontPadding)
                         .build();
-            } else {
-                return new StaticLayout(
-                    textPart,
-                    0, textPart.length(),
-                    textPaint,
-                    width,
-                    Layout.Alignment.ALIGN_NORMAL,
-                    1,
-                    0,
-                    includeFontPadding,
-                    TextUtils.TruncateAt.END,
-                    width
-                );
-            }
+            
         }
 
         private static class WordSequence implements CharSequence {
@@ -685,18 +672,14 @@ public class AnimatedTextView extends View {
 
             @Override
             public IntStream chars() {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                
                     return toCharSequence().chars();
-                }
-                return null;
             }
 
             @Override
             public IntStream codePoints() {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                
                     return toCharSequence().codePoints();
-                }
-                return null;
             }
         }
 

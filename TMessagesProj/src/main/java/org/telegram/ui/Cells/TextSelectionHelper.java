@@ -406,16 +406,16 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
 
 
     private void hideMagnifier() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        
             if (magnifier != null) {
                 magnifier.dismiss();
                 magnifier = null;
             }
-        }
+        
     }
 
     private void showMagnifier(int x) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        
             if (selectedView == null || isOneTouch || !movingHandle || textSelectionOverlay == null) {
                 return;
             }
@@ -488,7 +488,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                 magnifierXanimated, magnifierYanimated + lineHeight * 1.5f + dp(8)
             );
             magnifier.update();
-        }
+        
     }
 
     private ValueAnimator handleViewAnimator;
@@ -527,7 +527,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
         if (textSelectionOverlay == null) {
             return;
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             if (!movingHandle && isInSelectionMode() && canShowActions()) {
                 if (!actionsIsShowing) {
                     if (actionMode == null) {
@@ -541,98 +541,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                 AndroidUtilities.cancelRunOnUIThread(hideActionsRunnable);
                 actionsIsShowing = true;
             }
-        } else {
-            if (!showActionsAsPopupAlways) {
-                if (actionMode == null && isInSelectionMode()) {
-                    actionMode = textSelectionOverlay.startActionMode(textSelectActionCallback);
-                }
-            } else {
-                if (!movingHandle && isInSelectionMode() && canShowActions()) {
-                    if (popupLayout == null) {
-                        popupRect = new android.graphics.Rect();
-                        popupLayout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(textSelectionOverlay.getContext());
-                        popupLayout.setPadding(dp(1), dp(1), dp(1), dp(1));
-                        popupLayout.setBackgroundDrawable(textSelectionOverlay.getContext().getResources().getDrawable(R.drawable.menu_copy));
-                        popupLayout.setAnimationEnabled(false);
-                        popupLayout.setOnTouchListener((v, event) -> {
-                            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                                if (popupWindow != null && popupWindow.isShowing()) {
-                                    v.getHitRect(popupRect);
-                                }
-                            }
-                            return false;
-                        });
-                        popupLayout.setShownFromBottom(false);
-
-                        deleteView = new TextView(textSelectionOverlay.getContext());
-                        deleteView.setBackgroundDrawable(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), 2));
-                        deleteView.setGravity(Gravity.CENTER_VERTICAL);
-                        deleteView.setPadding(dp(20), 0, dp(20), 0);
-                        deleteView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-                        deleteView.setTypeface(AndroidUtilities.bold());
-                        deleteView.setText(textSelectionOverlay.getContext().getString(android.R.string.copy));
-                        deleteView.setTextColor(getThemedColor(Theme.key_actionBarDefaultSubmenuItem));
-                        deleteView.setOnClickListener(v -> {
-                            copyText();
-                        });
-                        popupLayout.addView(deleteView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48));
-
-                        if (canCut()) {
-                            TextView cutView = new TextView(textSelectionOverlay.getContext());
-                            cutView.setBackgroundDrawable(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), 2));
-                            cutView.setGravity(Gravity.CENTER_VERTICAL);
-                            cutView.setPadding(dp(20), 0, dp(20), 0);
-                            cutView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-                            cutView.setTypeface(AndroidUtilities.bold());
-                            cutView.setText(textSelectionOverlay.getContext().getString(android.R.string.cut));
-                            cutView.setTextColor(getThemedColor(Theme.key_actionBarDefaultSubmenuItem));
-                            cutView.setOnClickListener(v -> {
-                                onCutAction();
-                                hideActions();
-                            });
-                            popupLayout.addView(cutView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48));
-                        }
-
-                        if (canPaste()) {
-                            TextView pasteView = new TextView(textSelectionOverlay.getContext());
-                            pasteView.setBackgroundDrawable(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), 2));
-                            pasteView.setGravity(Gravity.CENTER_VERTICAL);
-                            pasteView.setPadding(dp(20), 0, dp(20), 0);
-                            pasteView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-                            pasteView.setTypeface(AndroidUtilities.bold());
-                            pasteView.setText(textSelectionOverlay.getContext().getString(android.R.string.paste));
-                            pasteView.setTextColor(getThemedColor(Theme.key_actionBarDefaultSubmenuItem));
-                            pasteView.setOnClickListener(v -> {
-                                onPasteAction();
-                                hideActions();
-                            });
-                            popupLayout.addView(pasteView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48));
-                        }
-
-                        popupWindow = new ActionBarPopupWindow(popupLayout, LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT);
-                        popupWindow.setAnimationEnabled(false);
-                        popupWindow.setAnimationStyle(R.style.PopupContextAnimation);
-                        popupWindow.setOutsideTouchable(true);
-
-                        if (popupLayout != null) {
-                            popupLayout.setBackgroundColor(getThemedColor(Theme.key_actionBarDefaultSubmenuBackground));
-                        }
-                    }
-
-                    int y = 0;
-                    if (selectedView != null) {
-                        int lineHeight = -getLineHeight();
-                        int[] coords = offsetToCord(selectionStart);
-                        int[] coordsInParent = getCoordsInParent();
-                        y = (int) (coords[1] + textY + coordsInParent[1]) + lineHeight / 2 - dp(4);
-                        if (y < 0) y = 0;
-                    }
-
-                    popupWindow.showAtLocation(textSelectionOverlay, Gravity.TOP, 0, y - dp(48));
-                    popupWindow.startAnimation();
-                }
-            }
-        }
+        
     }
 
     protected boolean canShowActions() {
@@ -651,23 +560,23 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
     private final Runnable hideActionsRunnable = new Runnable() {
         @Override
         public void run() {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 if (actionMode != null && !actionsIsShowing) {
                     actionMode.hide(Long.MAX_VALUE);
                     AndroidUtilities.runOnUIThread(hideActionsRunnable, 1000);
                 }
-            }
+            
         }
     };
 
     protected void hideActions() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             if (actionMode != null && actionsIsShowing) {
                 actionsIsShowing = false;
                 hideActionsRunnable.run();
             }
             actionsIsShowing = false;
-        }
+        
         if (!isInSelectionMode() && actionMode != null) {
             actionMode.finish();
             actionMode = null;
@@ -807,7 +716,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
         }
 
         public void clearGestureExclusionRects() {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !gestureExclusionRects.isEmpty()) {
+            if (!gestureExclusionRects.isEmpty()) {
                 gestureExclusionRects.clear();
                 setSystemGestureExclusionRects(gestureExclusionRects);
             }
@@ -824,9 +733,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
         }
 
         private void updateGestureExclusionRects() {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                return;
-            }
+            
             gestureExclusionRects.clear();
             addGestureExclusionRect(startArea);
             addGestureExclusionRect(endArea);
@@ -1407,7 +1314,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                 AndroidUtilities.runOnUIThread(showActionsRunnable);
             }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && actionMode != null) {
+            if (actionMode != null) {
                 actionMode.invalidateContentRect();
                 if (actionMode != null) {
                     ((FloatingActionMode) actionMode).updateViewLocationInWindow();
@@ -1668,13 +1575,11 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
 
             @Override
             public void onDestroyActionMode(ActionMode mode) {
-                if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) {
-                    clear();
-                }
+                
             }
         };
 
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+        
             ActionMode.Callback2 callback2 = new ActionMode.Callback2() {
                 @Override
                 public boolean onCreateActionMode(ActionMode mode, Menu menu) {
@@ -1726,8 +1631,6 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                 }
             };
             return callback2;
-        }
-        return callback;
     }
 
     private void copyText() {
@@ -1878,7 +1781,7 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
             }
             drawLine(layout, endLine, layout.getLineStart(endLine), selectionEnd, true, !hasEnd, minX);
         }
-        boolean restore = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O;
+        boolean restore = true;
         if (restore) {
             canvas.save();
         }
@@ -1893,27 +1796,27 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
             AndroidUtilities.rectTmp2.set((int) left, (int) (startBottom - R), (int) right, (int) startBottom);
             AndroidUtilities.rectTmp.set(AndroidUtilities.rectTmp2);
             selectionHandlePath.addRect(AndroidUtilities.rectTmp, Path.Direction.CW);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            
                 canvas.clipOutRect(AndroidUtilities.rectTmp2);
-            }
+            
         } else {
             if (hasStart && !layout.isRtlCharAt(selectionStart)) {
                 AndroidUtilities.rectTmp2.set((int) startLeft, (int) (startBottom - R), (int) Math.min(startLeft + R, layout.getLineRight(startLine)), (int) startBottom);
                 AndroidUtilities.rectTmp.set(AndroidUtilities.rectTmp2);
                 selectionHandlePath.addRect(AndroidUtilities.rectTmp, Path.Direction.CW);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                
                     AndroidUtilities.rectTmp2.set(AndroidUtilities.rectTmp2.left - (int) R, AndroidUtilities.rectTmp2.top, AndroidUtilities.rectTmp2.right, AndroidUtilities.rectTmp2.bottom);
                     canvas.clipOutRect(AndroidUtilities.rectTmp2);
-                }
+                
             }
 
             if (hasEnd && !layout.isRtlCharAt(selectionEnd)) {
                 AndroidUtilities.rectTmp2.set((int) Math.max(endRight - R, layout.getLineLeft(endLine)), (int) (endBottom - R), (int) endRight, (int) endBottom);
                 AndroidUtilities.rectTmp.set(AndroidUtilities.rectTmp2);
                 selectionHandlePath.addRect(AndroidUtilities.rectTmp, Path.Direction.CW);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                
                     canvas.clipOutRect(AndroidUtilities.rectTmp2);
-                }
+                
             }
         }
         selectionPath.closeRects();

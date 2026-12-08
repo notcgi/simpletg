@@ -78,19 +78,12 @@ public class BackSpaceButtonView extends FrameLayout {
 
         int rippleColor = Theme.getColor(Theme.key_listSelector);
         Drawable drawable = Theme.createSimpleSelectorCircleDrawable(AndroidUtilities.dp(36), getThemedColor(Theme.key_windowBackgroundWhite), rippleColor);
-        if (Build.VERSION.SDK_INT >= 21) {
+        
             backspaceButton.setBackground(drawable);
             backspaceButton.setOutlineProvider(new RoundRectOutlineProvider(18));
             backspaceButton.setElevation(AndroidUtilities.dp(1));
             backspaceButton.setClipToOutline(true);
-        } else {
-            Drawable shadowDrawable = context.getResources().getDrawable(R.drawable.floating_shadow).mutate();
-            shadowDrawable.setColorFilter(new PorterDuffColorFilter(0xff000000, PorterDuff.Mode.MULTIPLY));
-            CombinedDrawable combinedDrawable = new CombinedDrawable(shadowDrawable, drawable, 0, 0);
-            combinedDrawable.setIconSize(AndroidUtilities.dp(36), AndroidUtilities.dp(36));
-            drawable = combinedDrawable;
-            backspaceButton.setBackground(drawable);
-        }
+        
 
         setClickable(true);
     }

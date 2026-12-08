@@ -670,15 +670,15 @@ public class ThemeEditorView {
                 protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                     int width = MeasureSpec.getSize(widthMeasureSpec);
                     int height = MeasureSpec.getSize(heightMeasureSpec);
-                    if (Build.VERSION.SDK_INT >= 21 && !isFullscreen) {
+                    if (!isFullscreen) {
                         ignoreLayout = true;
                         setPadding(backgroundPaddingLeft, AndroidUtilities.statusBarHeight, backgroundPaddingLeft, 0);
                         ignoreLayout = false;
                     }
 
-                    int pickerSize = Math.min(width, height - (Build.VERSION.SDK_INT >= 21 ? AndroidUtilities.statusBarHeight : 0));
+                    int pickerSize = Math.min(width, height - (true ? AndroidUtilities.statusBarHeight : 0));
 
-                    int padding = height - (Build.VERSION.SDK_INT >= 21 ? AndroidUtilities.statusBarHeight : 0) + AndroidUtilities.dp(8) - pickerSize;
+                    int padding = height - (true ? AndroidUtilities.statusBarHeight : 0) + AndroidUtilities.dp(8) - pickerSize;
                     if (listView.getPaddingTop() != padding) {
                         ignoreLayout = true;
                         int previousPadding = listView.getPaddingTop();
@@ -775,7 +775,7 @@ public class ThemeEditorView {
             listView = new RecyclerListView(context) {
                 @Override
                 protected boolean allowSelectChildAtPosition(float x, float y) {
-                    return y >= scrollOffsetY + AndroidUtilities.dp(48) + (Build.VERSION.SDK_INT >= 21 ? AndroidUtilities.statusBarHeight : 0);
+                    return y >= scrollOffsetY + AndroidUtilities.dp(48) + (true ? AndroidUtilities.statusBarHeight : 0);
                 }
             };
             listView.setSelectorDrawableColor(0x0f000000);
@@ -1317,7 +1317,7 @@ public class ThemeEditorView {
                     }
                     arrayList.add(description);
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !itemsMap.containsKey(Theme.key_windowBackgroundGray)) {
+                if (!itemsMap.containsKey(Theme.key_windowBackgroundGray)) {
                     final ArrayList<ThemeDescription> arrayList = new ArrayList<>();
                     arrayList.add(new ThemeDescription(null, 0, null, null, null, null, Theme.key_windowBackgroundGray));
                     items.add(arrayList);

@@ -79,14 +79,14 @@ public class GroupCallPipAlertView extends LinearLayout implements VoIPService.S
             @Override
             public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(info);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                
                     VoIPService service = VoIPService.getSharedInstance();
                     if (service != null && ChatObject.isChannelOrGiga(service.getChat())) {
                         info.addAction(new AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, getString(R.string.VoipChannelOpenVoiceChat)));
                     } else {
                         info.addAction(new AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, getString(R.string.VoipGroupOpenVoiceChat)));
                     }
-                }
+                
             }
         };
         groupInfoContainer.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8));
@@ -130,7 +130,7 @@ public class GroupCallPipAlertView extends LinearLayout implements VoIPService.S
             if (VoIPService.getSharedInstance() == null) {
                 return;
             }
-            VoIPService.getSharedInstance().toggleSpeakerphoneOrShowRouteSheet(getContext(), Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(context));
+            VoIPService.getSharedInstance().toggleSpeakerphoneOrShowRouteSheet(getContext(), Settings.canDrawOverlays(context));
         });
         soundButton.setCheckable(true);
         soundButton.setBackgroundColor(ColorUtils.setAlphaComponent(Color.WHITE, (int) (255 * 0.15f)), ColorUtils.setAlphaComponent(Color.WHITE, (int) (255 * 0.3f)));
@@ -158,7 +158,7 @@ public class GroupCallPipAlertView extends LinearLayout implements VoIPService.S
         leaveButton = new VoIPToggleButton(context, 44f);
         leaveButton.setTextSize(12);
         leaveButton.setData(R.drawable.calls_decline, 0xffffffff, 0xFFCE4A4A, 0.3f, false, getString(R.string.VoipGroupLeave), false, false);
-        leaveButton.setOnClickListener(v -> GroupCallActivity.onLeaveClick(getContext(), () -> GroupCallPip.updateVisibility(context), Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(context)));
+        leaveButton.setOnClickListener(v -> GroupCallActivity.onLeaveClick(getContext(), () -> GroupCallPip.updateVisibility(context), Settings.canDrawOverlays(context)));
 
         VoIPButtonsLayout buttonsContainer = new VoIPButtonsLayout(context);
         buttonsContainer.setChildSize(68);

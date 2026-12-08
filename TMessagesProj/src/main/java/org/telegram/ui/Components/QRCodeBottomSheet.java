@@ -59,7 +59,7 @@ public class QRCodeBottomSheet extends BottomSheet {
             }
         };
         imageView.setScaleType(ImageView.ScaleType.FIT_XY);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
             imageView.setOutlineProvider(new ViewOutlineProvider() {
                 @Override
                 public void getOutline(View view, Outline outline) {
@@ -67,7 +67,7 @@ public class QRCodeBottomSheet extends BottomSheet {
                 }
             });
             imageView.setClipToOutline(true);
-        }
+        
 
         LinearLayout linearLayout = new LinearLayout(context);
         linearLayout.setOrientation(LinearLayout.VERTICAL);

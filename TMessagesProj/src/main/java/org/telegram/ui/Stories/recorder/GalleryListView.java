@@ -1521,14 +1521,7 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
             super(context);
             setPadding(dp(onlyPhotos ? 14 : 16), dp(16), dp(8), dp(10));
 
-            if (onlyPhotos && false) {
-                searchButton = new ImageView(context);
-                searchButton.setImageResource(R.drawable.outline_header_search);
-                searchButton.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
-                searchButton.setBackground(Theme.createSelectorDrawable(436207615));
-                searchButton.setOnClickListener(view -> openSearch());
-                addView(searchButton, LayoutHelper.createFrame(24, 24, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
-            }
+            
 
             textView = new TextView(context);
             textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
@@ -1680,9 +1673,7 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
                 MediaController.PhotoEntry entry = photos.get(position);
                 if (entry != null) {
                     long date = entry.dateTaken;
-                    if (Build.VERSION.SDK_INT <= 28) {
-                        date /= 1000;
-                    }
+                    
                     return LocaleController.formatYearMont(date, true);
                 }
             }

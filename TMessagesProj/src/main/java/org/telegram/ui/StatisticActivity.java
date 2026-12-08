@@ -123,7 +123,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class StatisticActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
-    private final int ADDITIONAL_LIST_HEIGHT_DP = Build.VERSION.SDK_INT >= 31 ? 48 : 0;
+    private final int ADDITIONAL_LIST_HEIGHT_DP =48;
 
     public static BaseFragment create(TLRPC.Chat chat) {
         return create(chat, true);
@@ -215,18 +215,13 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
 
         iBlur3SourceColor = new BlurredBackgroundSourceColor();
         iBlur3SourceColor.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        
             scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
             iBlur3SourceGlassFrosted = new BlurredBackgroundSourceRenderNode(null);
             iBlur3SourceGlass = new BlurredBackgroundSourceRenderNode(null);
             iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlass);
             iBlur3FactoryLiquidGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS));
-        } else {
-            scrollableViewNoiseSuppressor = null;
-            iBlur3SourceGlassFrosted = null;
-            iBlur3SourceGlass = null;
-            iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
-        }
+        
     }
 
 
@@ -729,7 +724,7 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
         SizeNotifierFrameLayout contentLayout = new SizeNotifierFrameLayout(getContext()) {
             @Override
             public void drawBlurRect(Canvas canvas, float y, Rect rectTmp, Paint blurScrimPaint, boolean top) {
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !SharedConfig.chatBlurEnabled() || iBlur3SourceGlassFrosted == null) {
+                if (!SharedConfig.chatBlurEnabled() || iBlur3SourceGlassFrosted == null) {
                     canvas.drawRect(rectTmp, blurScrimPaint);
                     return;
                 }
@@ -747,7 +742,7 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
 
             @Override
             protected void dispatchDraw(@NonNull Canvas canvas) {
-                if (Build.VERSION.SDK_INT >= 31 && scrollableViewNoiseSuppressor != null) {
+                if (scrollableViewNoiseSuppressor != null) {
                     blur3_InvalidateBlur();
 
                     final int width = getMeasuredWidth();
@@ -811,7 +806,7 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
             boostLayout.listView.addOnScrollListener(new RecyclerView.OnScrollListener() {
                 @Override
                 public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableViewNoiseSuppressor != null) {
+                    if (scrollableViewNoiseSuppressor != null) {
                         scrollableViewNoiseSuppressor.onScrolled(dx, dy);
                         blur3_InvalidateBlur();
                     }
@@ -823,7 +818,7 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
             monetizationLayout.listView.addOnScrollListener(new RecyclerView.OnScrollListener() {
                 @Override
                 public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableViewNoiseSuppressor != null) {
+                    if (scrollableViewNoiseSuppressor != null) {
                         scrollableViewNoiseSuppressor.onScrolled(dx, dy);
                         blur3_InvalidateBlur();
                     }
@@ -927,7 +922,7 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
                         loadMessages();
                     }
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableViewNoiseSuppressor != null) {
+                if (scrollableViewNoiseSuppressor != null) {
                     scrollableViewNoiseSuppressor.onScrolled(dx, dy);
                     blur3_InvalidateBlur();
                 }
@@ -3635,7 +3630,7 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
     }
 
     private void blur3_InvalidateBlur() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null || fragmentView == null) {
+        if (scrollableViewNoiseSuppressor == null || fragmentView == null) {
             return;
         }
 

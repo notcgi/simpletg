@@ -109,10 +109,10 @@ public class WaveDrawable {
         expandIdleRadius = isBig;
         radiusDiff = AndroidUtilities.dp(34) * 0.0012f;
 
-        if (Build.VERSION.SDK_INT >= 26) {
+        
             paintRecordWaveBig.setAntiAlias(true);
             paintRecordWaveTin.setAntiAlias(true);
-        }
+        
     }
 
     public void setValue(float value) {

@@ -714,7 +714,7 @@ public class ProfileGiftsContainer extends FrameLayout implements NotificationCe
                 final TL_stars.SavedStarGift savedStarGift = (TL_stars.SavedStarGift) item.object;
                 final ItemOptions o = ItemOptions.makeOptions(parent.fragment, view, true);
                 parent.currentMenu = o;
-                if (parent.collections.isMine() && (isCollection || parent.collections.getCollections().size() > 0 || true)) {
+                if (parent.collections.isMine()) {
                     final ItemOptions so = o.makeSwipeback();
                     so.add(R.drawable.ic_ab_back, getString(R.string.Back), () -> {
                         o.closeSwipeback();

@@ -1132,7 +1132,7 @@ public abstract class BaseFragment {
         } else {
             if (activity != null) {
                 Window window = activity.getWindow();
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && window != null && window.getNavigationBarColor() != color) {
+                if (window != null && window.getNavigationBarColor() != color) {
                     // window.setNavigationBarColor(color);
                 }
             }

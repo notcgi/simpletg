@@ -807,14 +807,14 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
         hintRow = rowCount++;
         changePasscodeRow = rowCount++;
         try {
-            if (Build.VERSION.SDK_INT >= 23) {
+            
                 if (
                     BiometricManager.from(ApplicationLoader.applicationContext).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS &&
                     AndroidUtilities.isKeyguardSecure()
                 ) {
                     fingerprintRow = rowCount++;
                 }
-            }
+            
         } catch (Throwable e) {
             FileLog.e(e);
         }

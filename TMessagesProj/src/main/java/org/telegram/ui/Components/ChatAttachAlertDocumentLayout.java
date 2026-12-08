@@ -220,11 +220,9 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
             filter.addAction(Intent.ACTION_MEDIA_UNMOUNTABLE);
             filter.addAction(Intent.ACTION_MEDIA_UNMOUNTED);
             filter.addDataScheme("file");
-            if (Build.VERSION.SDK_INT >= 33) {
+            
                 ApplicationLoader.applicationContext.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
-            } else {
-                ApplicationLoader.applicationContext.registerReceiver(receiver, filter);
-            }
+            
         }
 
         ActionBarMenu menu = parentAlert.actionBar.createMenu();
@@ -422,10 +420,10 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                 ListItem item = (ListItem) object;
                 File file = item.file;
                 boolean isExternalStorageManager = false;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                
                     isExternalStorageManager = Environment.isExternalStorageManager();
-                }
-                if (!BuildVars.NO_SCOPED_STORAGE && (item.icon == R.drawable.files_storage || item.icon == R.drawable.files_internal) && !isExternalStorageManager) {
+                
+                if ((item.icon == R.drawable.files_storage || item.icon == R.drawable.files_internal) && !isExternalStorageManager) {
                     delegate.startDocumentSelectActivity();
                 } else if (file == null) {
                     if (item.icon == R.drawable.files_gallery) {
@@ -1262,9 +1260,9 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
 
         HashSet<String> paths = new HashSet<>();
         boolean isExternalStorageManager = false;
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+        
             isExternalStorageManager = Environment.isExternalStorageManager();
-        }
+        
         // TODO add permission for read all files and uncomment for direct version
 //        if (!BuildVars.NO_SCOPED_STORAGE && !isExternalStorageManager) {
 //            ListItem ext = new ListItem();

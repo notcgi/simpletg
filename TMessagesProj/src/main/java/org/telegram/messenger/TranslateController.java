@@ -417,12 +417,10 @@ public class TranslateController extends BaseController {
             language.q = (language.displayName + " " + (language.ownDisplayName == null ? "" : language.ownDisplayName)).toLowerCase();
             result.add(language);
         }
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+        
             Collator collator = Collator.getInstance(Locale.getDefault());
             Collections.sort(result, (lng1, lng2) -> collator.compare(lng1.displayName, lng2.displayName));
-        } else {
-            Collections.sort(result, Comparator.comparing(lng -> lng.displayName));
-        }
+        
         return result;
     }
 

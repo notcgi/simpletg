@@ -755,11 +755,9 @@ public class LocaleController {
 
         try {
             IntentFilter timezoneFilter = new IntentFilter(Intent.ACTION_TIMEZONE_CHANGED);
-            if (Build.VERSION.SDK_INT >= 33) {
+            
                 ApplicationLoader.applicationContext.registerReceiver(new TimeZoneChangedReceiver(), timezoneFilter, Context.RECEIVER_NOT_EXPORTED);
-            } else {
-                ApplicationLoader.applicationContext.registerReceiver(new TimeZoneChangedReceiver(), timezoneFilter);
-            }
+            
         } catch (Exception e) {
             FileLog.e(e);
         }
@@ -4455,19 +4453,7 @@ public class LocaleController {
     private static String formatEntityFormattedDateRelative(long whenMillis, long nowMillis, Locale locale) {
         final long diffMillis = whenMillis - nowMillis;
 
-        // Prefer localized ICU relative formatting when available (API 24+).
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            return RelativeIcu.format(diffMillis, locale);
-        }
-
-        // Fallback: DateUtils (not perfect for seconds in some locales, but OK)
-        // Use 1 second resolution so near events don’t jump to minutes immediately.
-        return DateUtils.getRelativeTimeSpanString(
-            whenMillis,
-            nowMillis,
-            1000L,
-            DateUtils.FORMAT_ABBREV_RELATIVE
-        ).toString();
+        return RelativeIcu.format(diffMillis, locale);
     }
 
     // -------- API 24+ localized relative formatter --------

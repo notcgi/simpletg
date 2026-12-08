@@ -22,9 +22,7 @@ public class NotchInfoUtils {
 
     @SuppressLint("DiscouragedApi")
     public static NotchInfo getInfo(Context ctx) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
-            return null;
-        }
+        
 
         NotchInfo info = new NotchInfo();
         int r = ctx.getResources().getIdentifier("config_mainBuiltInDisplayCutout", "string", "android");

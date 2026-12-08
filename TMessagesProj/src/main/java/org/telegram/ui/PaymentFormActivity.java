@@ -571,7 +571,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
     public void onResume() {
         super.onResume();
         AndroidUtilities.requestAdjustResize(getParentActivity(), classGuid);
-        if (Build.VERSION.SDK_INT >= 23) {
+        
             try {
                 if ((currentStep == STEP_PAYMENT_INFO || currentStep == STEP_SET_PASSWORD_EMAIL) && !paymentForm.invoice.test) {
                     getParentActivity().getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
@@ -583,7 +583,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
             } catch (Throwable e) {
                 FileLog.e(e);
             }
-        }
+        
     }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -1217,14 +1217,14 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                 webView.getSettings().setDisplayZoomControls(false);
                 webView.getSettings().setUseWideViewPort(true);
 
-                if (Build.VERSION.SDK_INT >= 21) {
+                
                     webView.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
                     CookieManager cookieManager = CookieManager.getInstance();
                     cookieManager.setAcceptThirdPartyCookies(webView, true);
-                }
-                if (Build.VERSION.SDK_INT >= 17) {
+                
+                
                     webView.addJavascriptInterface(new TelegramWebviewProxy(), "TelegramWebviewProxy");
-                }
+                
                 webView.setWebViewClient(new WebViewClient() {
                     @Override
                     public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
@@ -2373,11 +2373,11 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                     recurrentAccepted = true;
                 }
                 bottomLayout = new BottomFrameLayout(context, paymentForm);
-                if (Build.VERSION.SDK_INT >= 21) {
+                
                     View selectorView = new View(context);
                     selectorView.setBackground(Theme.getSelectorDrawable(getThemedColor(Theme.key_listSelector), false));
                     bottomLayout.addView(selectorView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-                }
+                
                 frameLayout.addView(bottomLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM));
                 bottomLayout.setOnClickListener(v -> {
                     if (recurrentAcceptCell != null && !recurrentAccepted) {
@@ -2499,11 +2499,11 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                     webView.getSettings().setDisplayZoomControls(false);
                     webView.getSettings().setUseWideViewPort(true);
 
-                    if (Build.VERSION.SDK_INT >= 21) {
+                    
                         webView.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
                         CookieManager cookieManager = CookieManager.getInstance();
                         cookieManager.setAcceptThirdPartyCookies(webView, true);
-                    }
+                    
 
                     webView.setWebViewClient(new WebViewClient() {
                         @Override
@@ -3204,7 +3204,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
     }
 
     private void initGooglePay(Context context) {
-        if (Build.VERSION.SDK_INT < 19 || getParentActivity() == null) {
+        if (getParentActivity() == null) {
             return;
         }
         Wallet.WalletOptions walletOptions = new Wallet.WalletOptions.Builder()
@@ -3316,7 +3316,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
             }
         }
         try {
-            if ((currentStep == STEP_PAYMENT_INFO || currentStep == STEP_SET_PASSWORD_EMAIL) && Build.VERSION.SDK_INT >= 23 && (SharedConfig.passcodeHash.length() == 0 || SharedConfig.allowScreenCapture)) {
+            if ((currentStep == STEP_PAYMENT_INFO || currentStep == STEP_SET_PASSWORD_EMAIL) && (SharedConfig.passcodeHash.length() == 0 || SharedConfig.allowScreenCapture)) {
                 getParentActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
                 AndroidUtilities.logFlagSecure();
             }
@@ -3683,9 +3683,9 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
             boolean allowCall = true;
             boolean allowSms = true;
             if (number != null || tm.getSimState() != TelephonyManager.SIM_STATE_ABSENT && tm.getPhoneType() != TelephonyManager.PHONE_TYPE_NONE) {
-                if (Build.VERSION.SDK_INT >= 23) {
+                
                     allowCall = getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
-                }
+                
                 if (number != null || allowCall) {
                     if (number == null) {
                         number = PhoneFormat.stripExceptNumbers(tm.getLine1Number());

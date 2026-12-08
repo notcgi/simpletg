@@ -462,9 +462,9 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
         setHasOwnBackground(true);
         container.setFocusable(true);
         container.setFocusableInTouchMode(true);
-        if (Build.VERSION.SDK_INT >= 26) {
+        
             container.setDefaultFocusHighlightEnabled(false);
-        }
+        
 
         keyboardHeight = MessagesController.getGlobalEmojiSettings().getInt("kbd_height", dp(200));
         keyboardHeightLand = MessagesController.getGlobalEmojiSettings().getInt("kbd_height_land3", dp(200));
@@ -1699,12 +1699,12 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
             shadowPath.reset();
             rectF.set(getBounds());
             float radius = -1f;
-            if (Build.VERSION.SDK_INT >= 24) {
+            
                 try {
                     inner.getOutline(outline);
                     radius = outline.getRadius();
                 } catch (Throwable ignore) {}
-            }
+            
             if (radius > 0f) {
                 shadowPath.addRoundRect(rectF, radius, radius, Path.Direction.CW);
             } else {

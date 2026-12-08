@@ -29,11 +29,9 @@ public class PipUtils {
 
     public static int getWindowLayoutParamsType(Context context, boolean inAppOnly) {
         if (!inAppOnly && AndroidUtilities.checkInlinePermissions(context)) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            
                 return WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
-            } else {
-                return WindowManager.LayoutParams.TYPE_SYSTEM_ALERT;
-            }
+            
         } else {
             return WindowManager.LayoutParams.TYPE_APPLICATION;
         }
@@ -42,14 +40,12 @@ public class PipUtils {
     public static @PipPermissions int checkPermissions(Context context) {
         if (AndroidUtilities.checkInlinePermissions(context)) {
             return PipPermissions.PIP_GRANTED_OVERLAY;
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        } else {
             if (AndroidUtilities.checkPipPermissions(context)) {
                 return PipPermissions.PIP_GRANTED_PIP;
             } else {
                 return PipPermissions.PIP_DENIED_PIP;
             }
-        } else {
-            return PipPermissions.PIP_DENIED_OVERLAY;
         }
     }
 
@@ -58,17 +54,17 @@ public class PipUtils {
     }
 
     public static boolean useAutoEnterInPictureInPictureMode() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
+        return true;
     }
 
     public static void applyPictureInPictureParams(Activity activity, PipSource source) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        
             if (source != null) {
                 AndroidUtilities.setPictureInPictureParams(activity, source.buildPictureInPictureParams());
             } else {
                 AndroidUtilities.resetPictureInPictureParams(activity);
             }
-        }
+        
     }
 
     private static final int[] tmpCords = new int[2];

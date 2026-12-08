@@ -823,7 +823,7 @@ public class BotWebViewMenuContainer extends FrameLayout implements Notification
         }
         wasLightStatusBar = lightStatusBar;
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             int flags = getSystemUiVisibility();
             if (lightStatusBar) {
                 flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
@@ -831,7 +831,7 @@ public class BotWebViewMenuContainer extends FrameLayout implements Notification
                 flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
             }
             setSystemUiVisibility(flags);
-        }
+        
     }
 
     @Override

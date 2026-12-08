@@ -75,8 +75,8 @@ public abstract class BaseChartView<T extends ChartData, L extends LineViewData>
     int hintLinePaintAlpha;
     int chartActiveLineAlpha;
 
-    public final static boolean USE_LINES = android.os.Build.VERSION.SDK_INT < Build.VERSION_CODES.P;
-    protected final static boolean ANIMATE_PICKER_SIZES = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP;
+    public final static boolean USE_LINES = false;
+    protected final static boolean ANIMATE_PICKER_SIZES = true;
     public static FastOutSlowInInterpolator INTERPOLATOR = new FastOutSlowInInterpolator();
 
     int chartBottom;
@@ -338,10 +338,10 @@ public abstract class BaseChartView<T extends ChartData, L extends LineViewData>
             onPickerDataChanged(false, true, false);
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             exclusionRect.set(0, getMeasuredHeight() - (PICKER_PADDING + pikerHeight + PICKER_PADDING), getMeasuredWidth(), getMeasuredHeight());
             setSystemGestureExclusionRects(exclusionRects);
-        }
+        
     }
 
 
@@ -1095,7 +1095,7 @@ public abstract class BaseChartView<T extends ChartData, L extends LineViewData>
     }
 
     protected void runSmoothHaptic() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+        
             final Vibrator vibrator = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
             if (vibrationEffect == null) {
                 long[] vibrationWaveFormDurationPattern = {0, 2};
@@ -1103,7 +1103,7 @@ public abstract class BaseChartView<T extends ChartData, L extends LineViewData>
             }
             vibrator.cancel();
             vibrator.vibrate(vibrationEffect);
-        }
+        
     }
 
     public boolean animateLegentTo = false;

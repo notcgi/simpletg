@@ -162,9 +162,9 @@ public class RichEditText extends EditTextCaption {
             @Override public void onDestroyActionMode(ActionMode mode) {}
         };
         setCustomSelectionActionModeCallback(noopCallback);
-        if (Build.VERSION.SDK_INT >= 23) {
+        
             setCustomInsertionActionModeCallback(insertionCallback);
-        }
+        
 
         setOnLongClickListener(v -> length() != 0);
         updateLongClickForEmpty();

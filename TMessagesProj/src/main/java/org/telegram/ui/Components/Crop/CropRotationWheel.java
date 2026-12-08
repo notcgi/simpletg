@@ -188,7 +188,7 @@ public class CropRotationWheel extends FrameLayout {
             float newAngle = this.rotation + (float)(delta / AndroidUtilities.density / Math.PI / 1.65f);
             newAngle = Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, newAngle));
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            
                 try {
                     if (Math.abs(newAngle - MAX_ANGLE) < 0.001f && Math.abs(this.rotation - MAX_ANGLE) >= 0.001f ||
                         Math.abs(newAngle - -MAX_ANGLE) < 0.001f && Math.abs(this.rotation - -MAX_ANGLE) >= 0.001f) {
@@ -199,7 +199,7 @@ public class CropRotationWheel extends FrameLayout {
                         AndroidUtilities.vibrateCursor(this);
                     }
                 } catch (Exception ignore) {}
-            }
+            
 
             if (Math.abs(newAngle - this.rotation) > 0.001) {
                 if (Math.abs(newAngle) < 0.05)

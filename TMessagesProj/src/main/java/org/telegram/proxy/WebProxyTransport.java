@@ -395,9 +395,9 @@ public final class WebProxyTransport implements ForegroundDetector.Listener {
         settings.setGeolocationEnabled(false);
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        
             settings.setSafeBrowsingEnabled(true);
-        }
+        
         view.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView current, WebResourceRequest request) {

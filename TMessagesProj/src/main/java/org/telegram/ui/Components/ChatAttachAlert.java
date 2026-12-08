@@ -1287,7 +1287,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
 
         iBlur3SourceColor = new BlurredBackgroundSourceColor();
         iBlur3SourceColor.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        
             scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
             iBlur3SourceGlass = new BlurredBackgroundSourceRenderNode(null);
             iBlur3SourceGlass.setupRenderer(new RenderNodeWithHash.Renderer() {
@@ -1327,13 +1327,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
             iBlur3FactoryLiquidGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS));
             iBlur3FactoryFrostedLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlassFrosted);
             iBlur3FactoryFrostedLiquidGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS));
-        } else {
-            scrollableViewNoiseSuppressor = null;
-            iBlur3SourceGlassFrosted = null;
-            iBlur3SourceGlass = null;
-            iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
-            iBlur3FactoryFrostedLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
-        }
+        
         iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
 
         iBlur3Capture = (canvas, position) -> {
@@ -1655,10 +1649,10 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                 }
                 final int count = getChildCount();
 
-                if (Build.VERSION.SDK_INT >= 29) {
+                
                     exclustionRect.set(l, t, r, b);
                     setSystemGestureExclusionRects(exclusionRects);
-                }
+                
 
                 int keyboardSize = getRootKeyboardHeight();
                 int paddingBottom = getPaddingBottom();
@@ -2088,7 +2082,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
 
             @Override
             protected void dispatchDraw(Canvas canvas) {
-                if (Build.VERSION.SDK_INT >= 31 && scrollableViewNoiseSuppressor != null) {
+                if (scrollableViewNoiseSuppressor != null) {
                     blur3_InvalidateBlur();
                     if (iBlur3SourceGlassFrosted != null) {
                         iBlur3SourceGlassFrosted.setSize(containerView.getMeasuredWidth(), containerView.getMeasuredHeight());
@@ -2161,7 +2155,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                 super.onSizeChanged(w, h, oldw, oldh);
                 int leftBottomRadius = 0;
                 int rightBottomRadius = 0;
-                if (Build.VERSION.SDK_INT >= 31) {
+                
                     final WindowInsets insets = getRootWindowInsets();
                     if (insets != null) {
                         final RoundedCorner bottomLeft = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT);
@@ -2169,7 +2163,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                         leftBottomRadius = bottomLeft == null ? 0 : bottomLeft.getRadius();
                         rightBottomRadius = bottomRight == null ? 0 : bottomRight.getRadius();
                     }
-                }
+                
                 if (emojiViewChildBg != null) {
                     emojiViewChildBg.setRadius(dp(29), dp(29), rightBottomRadius, leftBottomRadius, true);
                 }
@@ -2732,9 +2726,9 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
         };
         bottomFadeDrawable = new BlurredBackgroundWithFadeDrawable(
                 iBlur3FactoryFade.create(bottomFadeView, null));
-        if (!SharedConfig.chatBlurEnabled() || LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) || true) {
+        
             bottomFadeDrawable.setFadeHeight(dp(72), true);
-        }
+        
 
         containerView.addView(bottomFadeView, LayoutHelper.createFrameMatchParent());
 
@@ -2772,36 +2766,30 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                     if (!musicEnabled && checkCanRemoveRestrictionsByBoosts()) {
                         return;
                     }
-                    if (Build.VERSION.SDK_INT >= 33) {
+                    
                         if (activity.checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                             activity.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_AUDIO}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
                             return;
                         }
-                    } else if (Build.VERSION.SDK_INT >= 23 && activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                        AndroidUtilities.findActivity(getContext()).requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
-                        return;
-                    }
+                    
                     openAudioLayout(true);
                 } else if (num == 4) {
                     if (!documentsEnabled && checkCanRemoveRestrictionsByBoosts()) {
                         return;
                     }
-                    if (Build.VERSION.SDK_INT >= 33) {
+                    
                         if (activity.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED ||
                                 activity.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED) {
                             activity.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
                             return;
                         }
-                    } else if (Build.VERSION.SDK_INT >= 23 && activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                        AndroidUtilities.findActivity(getContext()).requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
-                        return;
-                    }
+                    
                     openDocumentsLayout(true);
                 } else if (num == 5) {
                     if (!plainTextEnabled && checkCanRemoveRestrictionsByBoosts()) {
                         return;
                     }
-                    if (Build.VERSION.SDK_INT >= 23 && plainTextEnabled) {
+                    if (plainTextEnabled) {
                         if (getContext().checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
                             AndroidUtilities.findActivity(getContext()).requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, BasePermissionsActivity.REQUEST_CODE_ATTACH_CONTACT);
                             return;
@@ -4383,12 +4371,12 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
         }
         updateDoneItemEnabled();
         openTransitionFinished = false;
-        if (Build.VERSION.SDK_INT >= 30) {
+        
             navBarColorKey = -1;
             navBarColor = ColorUtils.setAlphaComponent(getThemedColor(Theme.key_windowBackgroundGray), 0);
             AndroidUtilities.setNavigationBarColor(this, navBarColor, false);
             AndroidUtilities.setLightNavigationBar(this, AndroidUtilities.computePerceivedBrightness(navBarColor) > 0.721);
-        }
+        
         if (hasOverridenWebviewBackgroundColor) {
             hasOverridenWebviewBackgroundColor = false;
             actionBar.updateColors();
@@ -4483,15 +4471,12 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
             }
             final Activity activity = baseFragment != null ? baseFragment.getParentActivity() : null;
             if (activity != null) {
-                if (Build.VERSION.SDK_INT >= 33) {
+                
                     if (activity.checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                         activity.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_AUDIO}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
                         return;
                     }
-                } else if (Build.VERSION.SDK_INT >= 23 && activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                    activity.requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
-                    return;
-                }
+                
             }
             openAudioLayout(true);
         } else if (layoutType == LAYOUT_TYPE_LOCATION) {
@@ -5531,14 +5516,12 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
             }
         }
 
-        if (Build.VERSION.SDK_INT >= 30) {
+        
             navBarColorKey = -1;
             navBarColor = getThemedColor(Theme.key_dialogBackgroundGray);
             AndroidUtilities.setNavigationBarColor(this, getThemedColor(Theme.key_dialogBackground), false);
             AndroidUtilities.setLightNavigationBar(this, AndroidUtilities.computePerceivedBrightness(navBarColor) > 0.721);
-        } else {
-            fixNavigationBar(getThemedColor(Theme.key_dialogBackground));
-        }
+        
     }
 
     @Override
@@ -5827,7 +5810,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
             return;
         }
 
-        if (scrollableViewNoiseSuppressor != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (scrollableViewNoiseSuppressor != null) {
             scrollableViewNoiseSuppressor.onScrolled(0, dy);
             blur3_InvalidateBlur();
         }
@@ -6416,26 +6399,16 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
 
 
     private static boolean checkPhotoAndCameraPermission(Context context) {
-        if (Build.VERSION.SDK_INT >= 33) {
+        
             return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
                 && ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED
                 && ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
-        } else if (Build.VERSION.SDK_INT >= 23) {
-            return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-        }
-
-        return true;
     }
 
     private static boolean checkPhotoAndDocumentsPermission(Context context) {
-        if (Build.VERSION.SDK_INT >= 33) {
+        
             return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
                 && ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED;
-        } else if (Build.VERSION.SDK_INT >= 23) {
-            return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-        }
-
-        return true;
     }
 
 
@@ -6507,11 +6480,11 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
     }
 
     private static boolean checkContactsPermission(Context context) {
-        return Build.VERSION.SDK_INT < 23 || ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED;
+        return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED;
     }
 
     private static boolean checkMusicPermission(Context context) {
-        return Build.VERSION.SDK_INT < 23 || ContextCompat.checkSelfPermission(context, Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        return ContextCompat.checkSelfPermission(context,Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED;
     }
 
     private class ButtonsAdapter extends RecyclerListView.SelectionAdapter {
@@ -7178,7 +7151,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
     private final ArrayList<RectF> iBlur3PositionsMerged = new ArrayList<>();
 
     public void blur3_InvalidateBlur() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
+        if (scrollableViewNoiseSuppressor == null) {
             return;
         }
 

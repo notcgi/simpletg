@@ -303,7 +303,7 @@ public class EarListener implements SensorEventListener {
 
     protected boolean forbidRaiseToListen() {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 AudioDeviceInfo[] devices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS);
                 for (AudioDeviceInfo device : devices) {
                     final int type = device.getType();
@@ -319,9 +319,7 @@ public class EarListener implements SensorEventListener {
                     }
                 }
                 return false;
-            } else {
-                return audioManager.isWiredHeadsetOn() || audioManager.isBluetoothA2dpOn() || audioManager.isBluetoothScoOn();
-            }
+            
         } catch (Exception e) {
             FileLog.e(e);
         }

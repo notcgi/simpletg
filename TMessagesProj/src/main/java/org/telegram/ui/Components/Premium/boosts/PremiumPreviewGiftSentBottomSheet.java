@@ -174,11 +174,9 @@ public class PremiumPreviewGiftSentBottomSheet extends PremiumPreviewBottomSheet
             iconView.setAlpha(0f);
             addView(imageView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, 0, 5, 5, 5, 5));
             addView(iconView, LayoutHelper.createFrame(26, 26, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, 1, 3));
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            
                 bgPaint.setColor(Theme.getColor(Theme.key_windowBackgroundGray));
-            } else {
-                bgPaint.setColor(Theme.getColor(Theme.key_dialogBackground));
-            }
+            
         }
 
         public void setUser(TLRPC.User user) {
@@ -204,11 +202,9 @@ public class PremiumPreviewGiftSentBottomSheet extends PremiumPreviewBottomSheet
         public AdditionalCounterView(Context context) {
             super(context);
             paint.setTextAlign(Paint.Align.CENTER);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            
                 paint.setColor(Theme.getColor(Theme.key_windowBackgroundGray));
-            } else {
-                paint.setColor(Theme.getColor(Theme.key_dialogBackground));
-            }
+            
             paint.setTextSize(dp(11.5f));
             paint.setTypeface(AndroidUtilities.bold());
         }
@@ -242,7 +238,7 @@ public class PremiumPreviewGiftSentBottomSheet extends PremiumPreviewBottomSheet
 
     protected void afterCellCreated(int viewType, View view) {
         if (viewType == 0) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            
                 view.setOutlineProvider(new ViewOutlineProvider() {
                     @Override
                     public void getOutline(View view, Outline outline) {
@@ -252,7 +248,7 @@ public class PremiumPreviewGiftSentBottomSheet extends PremiumPreviewBottomSheet
                 });
                 view.setClipToOutline(true);
                 view.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider));
-            }
+            
             ((ViewGroup.MarginLayoutParams) view.getLayoutParams()).topMargin = -dp(6);
         }
     }

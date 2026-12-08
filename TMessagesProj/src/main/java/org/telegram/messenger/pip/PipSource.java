@@ -141,7 +141,7 @@ public class PipSource {
     }
 
     public void invalidateActions() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && actionListener != null) {
+        if (actionListener != null) {
             remoteActions = new ArrayList<>();
             delegate.pipCreateActionsList(remoteActions, tag, controller.activity.getMaxNumPictureInPictureActions());
             controller.dispatchSourceParamsChanged(this);
@@ -152,10 +152,10 @@ public class PipSource {
     public PictureInPictureParams buildPictureInPictureParams() {
         PictureInPictureParams.Builder builder = params.build();
         builder.setActions(remoteActions);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        
             builder.setAutoEnterEnabled(PipUtils.useAutoEnterInPictureInPictureMode());
             //builder.setSeamlessResizeEnabled(true);
-        }
+        
         return builder.build();
     }
 

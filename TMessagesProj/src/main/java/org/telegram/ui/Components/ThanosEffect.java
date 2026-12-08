@@ -54,7 +54,7 @@ public class ThanosEffect extends TextureView {
         if (nothanos == null) {
             nothanos = MessagesController.getGlobalMainSettings().getBoolean("nothanos", false);
         }
-        return (nothanos == null || !nothanos) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP;
+        return (nothanos == null || !nothanos);
     }
 
     private DrawingThread drawThread;

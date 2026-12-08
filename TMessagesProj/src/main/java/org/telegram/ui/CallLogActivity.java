@@ -124,7 +124,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 public class CallLogActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, MainTabsActivity.TabFragmentDelegate {
-	private final int ADDITIONAL_LIST_HEIGHT_DP = Build.VERSION.SDK_INT >= 31 ? 48 : 0;
+	private final int ADDITIONAL_LIST_HEIGHT_DP =48;
 
 	private EmptyTextProgressView emptyView;
 	private LinearLayoutManager layoutManager;
@@ -185,18 +185,13 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 
 		iBlur3SourceColor = new BlurredBackgroundSourceColor();
 		iBlur3SourceColor.setColor(getThemedColor(Theme.key_windowBackgroundGray));
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+		
 			scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
 			iBlur3SourceGlassFrosted = new BlurredBackgroundSourceRenderNode(null);
 			iBlur3SourceGlass = new BlurredBackgroundSourceRenderNode(null);
 			iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlass);
 			iBlur3FactoryLiquidGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS));
-		} else {
-			scrollableViewNoiseSuppressor = null;
-			iBlur3SourceGlassFrosted = null;
-			iBlur3SourceGlass = null;
-			iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
-		}
+		
 	}
 
 	private class EmptyTextProgressView extends FrameLayout {
@@ -774,7 +769,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 
 			@Override
 			protected void dispatchDraw(Canvas canvas) {
-				if (Build.VERSION.SDK_INT >= 31 && scrollableViewNoiseSuppressor != null) {
+				if (scrollableViewNoiseSuppressor != null) {
 					blur3_InvalidateBlur();
 
 					final int width = getMeasuredWidth();
@@ -807,7 +802,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 
 			@Override
 			public void drawBlurRect(Canvas canvas, float y, Rect rectTmp, Paint blurScrimPaint, boolean top) {
-				if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !SharedConfig.chatBlurEnabled() || iBlur3SourceGlassFrosted == null) {
+				if (!SharedConfig.chatBlurEnabled() || iBlur3SourceGlassFrosted == null) {
 					canvas.drawRect(rectTmp, blurScrimPaint);
 					return;
 				}
@@ -876,7 +871,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 
 				headerShadowView.setShadowVisible(!(firstVisibleItem == 0 && firstViewTop >= listView.getPaddingTop()), true);
 
-				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableViewNoiseSuppressor != null) {
+				if (scrollableViewNoiseSuppressor != null) {
 					scrollableViewNoiseSuppressor.onScrolled(dx, dy);
 					blur3_InvalidateBlur();
 				}
@@ -2065,7 +2060,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 	}
 
 	private void blur3_InvalidateBlur() {
-		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
+		if (scrollableViewNoiseSuppressor == null) {
 			return;
 		}
 

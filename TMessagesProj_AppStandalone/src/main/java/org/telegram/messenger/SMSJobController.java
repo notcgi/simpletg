@@ -623,9 +623,9 @@ public class SMSJobController implements NotificationCenter.NotificationCenterDe
         String text
     ) {
         SmsManager smsManager;
-        if (sim != null && Build.VERSION.SDK_INT >= 31) {
+        if (sim != null) {
             smsManager = context.getSystemService(SmsManager.class).createForSubscriptionId(sim.id);
-        } else if (sim != null && Build.VERSION.SDK_INT >= 22) {
+        } else if (sim != null) {
             smsManager = SmsManager.getSmsManagerForSubscriptionId(sim.id);
         } else {
             smsManager = SmsManager.getDefault();
@@ -669,9 +669,9 @@ public class SMSJobController implements NotificationCenter.NotificationCenterDe
         }
 
         SmsManager smsManager;
-        if (pending.simId != -1 && Build.VERSION.SDK_INT >= 31) {
+        if (pending.simId != -1) {
             smsManager = context.getSystemService(SmsManager.class).createForSubscriptionId(pending.simId);
-        } else if (pending.simId != -1 && Build.VERSION.SDK_INT >= 22) {
+        } else if (pending.simId != -1) {
             smsManager = SmsManager.getSmsManagerForSubscriptionId(pending.simId);
         } else {
             smsManager = SmsManager.getDefault();
@@ -743,11 +743,9 @@ public class SMSJobController implements NotificationCenter.NotificationCenterDe
                 return null;
             }
             String phoneNumber;
-            if (android.os.Build.VERSION.SDK_INT >= 33) {
+            
                 phoneNumber = subscriptionManager.getPhoneNumber(info.getSubscriptionId());
-            } else {
-                phoneNumber = info.getNumber();
-            }
+            
             return new SIM(
                     info.getSubscriptionId(),
                     info.getSimSlotIndex(),
@@ -768,13 +766,13 @@ public class SMSJobController implements NotificationCenter.NotificationCenterDe
 
     private static ArrayList<SIM> getSIMs(Context context) {
         final ArrayList<SIM> simInfoList = new ArrayList<>();
-        if (Build.VERSION.SDK_INT >= 22) {
+        
             final SubscriptionManager subscriptionManager = SubscriptionManager.from(context);
             List<SubscriptionInfo> infos = null;
-            if (Build.VERSION.SDK_INT >= 30) {
+            
                 infos = subscriptionManager.getCompleteActiveSubscriptionInfoList();
-            }
-            if ((infos == null || infos.isEmpty()) && Build.VERSION.SDK_INT >= 28) {
+            
+            if ((infos == null || infos.isEmpty())) {
                 infos = subscriptionManager.getAccessibleSubscriptionInfoList();
             }
             if (infos == null || infos.isEmpty()) {
@@ -788,13 +786,7 @@ public class SMSJobController implements NotificationCenter.NotificationCenterDe
                     }
                 }
             }
-        } else {
-            final TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-            if (telephonyManager.getSimState() == TelephonyManager.SIM_STATE_READY) {
-                SIM sim = new SIM(0, 0, telephonyManager.getSimCountryIso());
-                simInfoList.add(sim);
-            }
-        }
+        
         return simInfoList;
     }
 

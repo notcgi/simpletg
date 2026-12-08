@@ -51,9 +51,9 @@ public class StoriesVolumeControl extends View {
         AudioManager audioManager = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
         int maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
         int minVolume = 0;
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        
             minVolume = audioManager.getStreamMinVolume(AudioManager.STREAM_MUSIC);
-        }
+        
         int currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
         if (currentVolume <= minVolume) {
             adjustVolume(true);

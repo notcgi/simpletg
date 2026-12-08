@@ -697,9 +697,9 @@ public class PipVideoOverlay implements IPipSourceDelegate {
             }
         });
         scaleGestureDetector.setQuickScaleEnabled(false);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             scaleGestureDetector.setStylusScaleEnabled(false);
-        }
+        
         gestureDetector = new GestureDetectorFixDoubleTap(context, new GestureDetectorFixDoubleTap.OnGestureListener() {
             private float startPipX, startPipY;
 

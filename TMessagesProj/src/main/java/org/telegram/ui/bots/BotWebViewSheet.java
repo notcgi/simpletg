@@ -1085,7 +1085,7 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
         }
         wasLightStatusBar = lightStatusBar;
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             int flags = windowView.getSystemUiVisibility();
             if (lightStatusBar) {
                 flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
@@ -1093,7 +1093,7 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
                 flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
             }
             windowView.setSystemUiVisibility(flags);
-        }
+        
     }
 
     @Override
@@ -1101,11 +1101,9 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
         super.onCreate(savedInstanceState);
 
         Window window = getWindow();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        
             window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        } else {
-            window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        }
+        
         window.setWindowAnimations(R.style.DialogNoAnimation);
 
         WindowManager.LayoutParams params = window.getAttributes();
@@ -1115,9 +1113,9 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
         params.flags &= ~WindowManager.LayoutParams.FLAG_DIM_BEHIND;
         params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
         params.height = ViewGroup.LayoutParams.MATCH_PARENT;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        
             params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-        }
+        
         if (fullscreen) {
             params.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
         } else {
@@ -1125,9 +1123,9 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
         }
         window.setAttributes(params);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             window.setStatusBarColor(Color.TRANSPARENT);
-        }
+        
 
         windowView.setFitsSystemWindows(true);
         windowView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
@@ -1142,9 +1140,7 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
                 Math.max(cutoutInsets.right, insets.getStableInsetRight()),
                 Math.max(cutoutInsets.bottom, insets.getStableInsetBottom())
             );
-            if (Build.VERSION.SDK_INT <= 28) {
-                this.insets.top = Math.max(this.insets.top, AndroidUtilities.getStatusBarHeight(getContext()));
-            }
+            
             final androidx.core.graphics.Insets keyboardInsets = insetsCompat.getInsets(WindowInsetsCompat.Type.ime());
             final int keyboardHeight = keyboardInsets.bottom;
             if (keyboardHeight > this.insets.bottom && keyboardHeight > dp(20)) {
@@ -1153,11 +1149,9 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
                 this.keyboardInset = 0;
             }
             updateFullscreenLayout();
-            if (Build.VERSION.SDK_INT >= 30) {
+            
                 return WindowInsets.CONSUMED;
-            } else {
-                return insets.consumeSystemWindowInsets();
-            }
+            
         });
         if (fullscreen && !(botButtons != null && botButtons.getTotalHeight() > 0)) {
             windowView.setSystemUiVisibility(windowView.getSystemUiVisibility() | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
@@ -1165,9 +1159,9 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
             windowView.setSystemUiVisibility(windowView.getSystemUiVisibility() & ~View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        
             AndroidUtilities.setLightNavigationBar(this, ColorUtils.calculateLuminance(navBarColor) >= 0.721f);
-        }
+        
 
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.didSetNewTheme);
         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.botDownloadsUpdate);
@@ -1215,11 +1209,9 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
             if (window == null) return;
             WindowManager.LayoutParams params = window.getAttributes();
             final int flags;
-            if (Build.VERSION.SDK_INT <= 28) {
-                flags = WindowManager.LayoutParams.FLAG_FULLSCREEN;
-            } else {
+            
                 flags = WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
-            }
+            
             if (fullscreen) {
                 params.flags |= flags;
             } else {

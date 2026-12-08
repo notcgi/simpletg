@@ -1915,9 +1915,9 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
         });
         drawDoubleNavigationBar = true;
         drawNavigationBar = true;
-        if (Build.VERSION.SDK_INT >= 30) {
+        
             getWindow().setNavigationBarColor(0xff000000);
-        }
+        
         scrollNavBar = true;
         navBarColorKey = -1;
 
@@ -2930,7 +2930,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
 
             @Override
             protected void dispatchDraw(Canvas canvas) {
-                if (!isInDrawRenderNodeBlur && !drawingForBlur && Build.VERSION.SDK_INT >= 31 && canvas.isHardwareAccelerated() && !AndroidUtilities.makingGlobalBlurBitmap) {
+                if (!isInDrawRenderNodeBlur && !drawingForBlur && canvas.isHardwareAccelerated() && !AndroidUtilities.makingGlobalBlurBitmap) {
                     if (renderNodeBlur == null) {
                         renderNodeBlur = new RenderNode("CallActivity.Blur");
                         renderNodeBlurScale = SizeNotifierFrameLayout.getRenderNodeScale();
@@ -4629,7 +4629,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                             updateMuteButton(MUTE_BUTTON_STATE_RAISED_HAND, true);
                         }
                     } else if (muteButtonState == MUTE_BUTTON_STATE_UNMUTE) {
-                        if (Build.VERSION.SDK_INT >= 23 && getParentActivity() != null && getParentActivity().checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                        if (getParentActivity() != null && getParentActivity().checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                             PermissionRequest.ensurePermission(R.raw.permission_request_microphone, R.string.VoipNeedMicPermissionWithHint, Manifest.permission.RECORD_AUDIO, success -> {
                                 if (success) {
                                     // reload mic
@@ -5464,7 +5464,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                     getMeasuredWidth(),
                     callMessageEnterContainer.getY() + callMessageEnterContainer.getMeasuredHeight());
 
-                if (Build.VERSION.SDK_INT >= 29 && renderNodeBlur != null && canvas.isHardwareAccelerated()) {
+                if (renderNodeBlur != null && canvas.isHardwareAccelerated()) {
                     backgroundPaint.setColor(0xFF1c2229);
                     canvas.drawRect(tmpRect, backgroundPaint);
 
@@ -5849,7 +5849,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
         avatarsViewPager.setPinchToZoomHelper(pinchToZoomHelper);
 
         cameraButton.setOnClickListener((View) -> {
-            if (Build.VERSION.SDK_INT >= 23 && parentActivity != null && parentActivity.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            if (parentActivity != null && parentActivity.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                 parentActivity.requestPermissions(new String[]{Manifest.permission.CAMERA}, 104);
                 return;
             }
@@ -6583,11 +6583,9 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
         if (buttonsBackgroundGradientView != null) {
             gradientColors[0] = backgroundColor;
             gradientColors[1] = Color.TRANSPARENT;
-            if (Build.VERSION.SDK_INT > Build.VERSION_CODES.Q) {
+            
                 buttonsBackgroundGradient.setColors(gradientColors);
-            } else {
-                buttonsBackgroundGradientView.setBackground(buttonsBackgroundGradient = new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, gradientColors));
-            }
+            
             buttonsBackgroundGradientView2.setBackgroundColor(gradientColors[0]);
         }
 
@@ -7670,11 +7668,9 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
         }
         AlertDialog dialog = builder.create();
         if (fromOverlayWindow) {
-            if (Build.VERSION.SDK_INT >= 26) {
+            
                 dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
-            } else {
-                dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_SYSTEM_ALERT);
-            }
+            
             dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         }
         if (!fromOverlayWindow) {
@@ -9625,7 +9621,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
         }
         if (event.getAction() == KeyEvent.ACTION_DOWN && (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP || event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN)) {
             if (VoIPService.getSharedInstance() != null) {
-                if (Build.VERSION.SDK_INT >= 32) {
+                
                     boolean oldValue = WebRtcAudioTrack.isSpeakerMuted();
                     AudioManager am = (AudioManager) parentActivity.getSystemService(AUDIO_SERVICE);
                     int minVolume = am.getStreamMinVolume(AudioManager.STREAM_VOICE_CALL);
@@ -9634,7 +9630,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                     if (oldValue != WebRtcAudioTrack.isSpeakerMuted()) {
                         getUndoView().showWithAction(0, mute ? UndoView.ACTION_VOIP_SOUND_MUTED : UndoView.ACTION_VOIP_SOUND_UNMUTED, null);
                     }
-                }
+                
             }
         }
         return super.dispatchKeyEvent(event);
@@ -10268,9 +10264,9 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                 }
                 params.flags |= WindowManager.LayoutParams.FLAG_FULLSCREEN;
                 params.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
-                if (Build.VERSION.SDK_INT >= 28) {
+                
                     params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                }
+                
                 window.setAttributes(params);
             }
 
@@ -10511,7 +10507,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                     canvas.drawRect(rect, bgPaint);
                 }
 
-                if (Build.VERSION.SDK_INT >= 29 && canvas.isHardwareAccelerated() && renderNodeBlur != null) {
+                if (canvas.isHardwareAccelerated() && renderNodeBlur != null) {
                     canvas.save();
 
                     if (radius > 0) {

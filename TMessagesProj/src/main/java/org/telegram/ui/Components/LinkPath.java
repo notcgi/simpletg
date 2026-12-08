@@ -74,12 +74,12 @@ public class LinkPath extends CornerPath {
         lastTop = -1;
         this.xOffset = xOffset;
         this.yOffset = yOffset;
-        if (Build.VERSION.SDK_INT >= 28) {
+        
             int lineCount = layout.getLineCount();
             if (lineCount > 0) {
                 lineHeight = layout.getLineBottom(lineCount - 1) - layout.getLineTop(lineCount - 1);
             }
-        }
+        
     }
 
     public void setAllowReset(boolean value) {
@@ -136,14 +136,12 @@ public class LinkPath extends CornerPath {
             right += xOffset;
             float y = top;
             float y2;
-            if (Build.VERSION.SDK_INT >= 28) {
+            
                 y2 = bottom;
                 if (bottom - top > lineHeight) {
                     y2 = yOffset + (bottom != currentLayout.getHeight() ? (currentLayout.getLineBottom(currentLine) - currentLayout.getSpacingAdd()) : 0);
                 }
-            } else {
-                y2 = bottom - (bottom != currentLayout.getHeight() ? currentLayout.getSpacingAdd() : 0);
-            }
+            
             if (baselineShift < 0) {
                 y2 += baselineShift;
             } else if (baselineShift > 0) {

@@ -766,7 +766,7 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
         }
 
         public void setHandlesColor(int color) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || XiaomiUtilities.isMIUI()) {
+            if (XiaomiUtilities.isMIUI()) {
                 return;
             }
             try {

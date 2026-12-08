@@ -57,7 +57,7 @@ public class CanvasButton {
     public CanvasButton(View parent) {
         this.parent = parent;
         paint.setPathEffect(pathEffect = new CornerPathEffect(roundRadius));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
             maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             maskPaint.setFilterBitmap(true);
             maskPaint.setPathEffect(new CornerPathEffect(AndroidUtilities.dp(12)));
@@ -98,7 +98,7 @@ public class CanvasButton {
             );
             selectorDrawable = new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
             selectorDrawable.setCallback(parent);
-        }
+        
     }
 
 
@@ -172,7 +172,7 @@ public class CanvasButton {
         if (event.getAction() == MotionEvent.ACTION_DOWN) {
             if (contains(x, y)) {
                 buttonPressed = true;
-                if (Build.VERSION.SDK_INT >= 21 && selectorDrawable != null) {
+                if (selectorDrawable != null) {
                     selectorDrawable.setHotspot(x, y);
                     selectorDrawable.setState(pressedState);
                 }
@@ -189,7 +189,7 @@ public class CanvasButton {
                     delegate.run();
                 }
                 parent.playSoundEffect(SoundEffectConstants.CLICK);
-                if (Build.VERSION.SDK_INT >= 21 && selectorDrawable != null) {
+                if (selectorDrawable != null) {
                     selectorDrawable.setState(StateSet.NOTHING);
                 }
                 buttonPressed = false;
@@ -197,7 +197,7 @@ public class CanvasButton {
             }
             AndroidUtilities.cancelRunOnUIThread(longPressRunnableInner);
         } else if (event.getAction() == MotionEvent.ACTION_MOVE) {
-            if (buttonPressed && Build.VERSION.SDK_INT >= 21 && selectorDrawable != null) {
+            if (buttonPressed && selectorDrawable != null) {
                 selectorDrawable.setHotspot(x, y);
             }
         }
@@ -219,7 +219,7 @@ public class CanvasButton {
 
     public void setColor(int color, int selectorColor) {
         paint.setColor(color);
-        if (selectorDrawable != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (selectorDrawable != null) {
             Theme.setSelectorDrawableColor(selectorDrawable, selectorColor, true);
         }
     }
@@ -265,7 +265,7 @@ public class CanvasButton {
     }
 
     public void cancelRipple() {
-        if (Build.VERSION.SDK_INT >= 21 && selectorDrawable != null) {
+        if (selectorDrawable != null) {
             selectorDrawable.setState(StateSet.NOTHING);
             selectorDrawable.jumpToCurrentState();
         }

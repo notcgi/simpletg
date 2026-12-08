@@ -2780,11 +2780,9 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
                         }
                         if (lastDrawnColor != color || paintChanged) {
                             lastDrawnColor = color;
-                            if (Build.VERSION.SDK_INT >= 29) {
+                            
                                 lastDrawnBitmapPaint.setColorFilter(new BlendModeColorFilter(color, BlendMode.SRC_IN));
-                            } else {
-                                lastDrawnBitmapPaint.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
-                            }
+                            
                         }
 
                         if (largerParticlesAlpha < 1)

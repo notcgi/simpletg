@@ -102,7 +102,7 @@ public class VoIPHelper {
 			return;
 		}
 
-		if (Build.VERSION.SDK_INT >= 23) {
+		
 			int code;
 			ArrayList<String> permissions = new ArrayList<>();
 			if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -116,9 +116,7 @@ public class VoIPHelper {
 			} else {
 				activity.requestPermissions(permissions.toArray(new String[0]), videoCall ? 102 : 101);
 			}
-		} else {
-			initiateCall(user, null, null, videoCall, canVideoCall, false, null, activity, null, accountInstance);
-		}
+		
 	}
 
 	public static void startCall(TLRPC.Chat chat, TLRPC.InputPeer peer, String hash, boolean createCall, Activity activity, BaseFragment fragment, AccountInstance accountInstance) {
@@ -289,8 +287,8 @@ public class VoIPHelper {
 			intent.putExtra("inviteUsers", array);
 		}
 		intent.putExtra("account", account);
-		intent.putExtra("video_call", Build.VERSION.SDK_INT >= 18 && videoCall);
-		intent.putExtra("can_video_call", Build.VERSION.SDK_INT >= 18 && /*canVideoCall*/ true);
+		intent.putExtra("video_call", videoCall);
+		intent.putExtra("can_video_call", /*canVideoCall*/ true);
 		try {
 			activity.startService(intent);
 		} catch (Throwable e) {
@@ -404,8 +402,8 @@ public class VoIPHelper {
 		}
 		intent.putExtra("is_outgoing", true);
 		intent.putExtra("start_incall_activity", true);
-		intent.putExtra("video_call", Build.VERSION.SDK_INT >= 18 && videoCall);
-		intent.putExtra("can_video_call", Build.VERSION.SDK_INT >= 18 && canVideoCall);
+		intent.putExtra("video_call", videoCall);
+		intent.putExtra("can_video_call", canVideoCall);
 		intent.putExtra("account", UserConfig.selectedAccount);
 		try {
 			activity.startService(intent);
@@ -746,7 +744,7 @@ public class VoIPHelper {
 			ll.addView(dumpCell);
 		}
 
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+		
 			final TextCheckCell connectionServiceCell = new TextCheckCell(context);
 			connectionServiceCell.setTextAndCheck("Enable ConnectionService", preferences.getBoolean("dbg_force_connection_service", false), false);
 			connectionServiceCell.setOnClickListener(v -> {
@@ -757,7 +755,7 @@ public class VoIPHelper {
 				connectionServiceCell.setChecked(!force);
 			});
 			ll.addView(connectionServiceCell);
-		}
+		
 
 		new AlertDialog.Builder(context)
 				.setTitle(LocaleController.getString(R.string.DebugMenuCallSettings))

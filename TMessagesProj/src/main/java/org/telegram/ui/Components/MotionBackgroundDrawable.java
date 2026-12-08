@@ -43,8 +43,8 @@ public class MotionBackgroundDrawable extends Drawable {
 
     private final static int ANIMATION_CACHE_BITMAPS_COUNT = 3;
 
-    private static final boolean useLegacyBitmap = Build.VERSION.SDK_INT < 28;
-    private static final boolean useSoftLight = Build.VERSION.SDK_INT >= 29;
+    private static final boolean useLegacyBitmap = false;
+    private static final boolean useSoftLight = true;
 
     private final int[] colors = new int[]{
             0xff426D57,
@@ -157,7 +157,7 @@ public class MotionBackgroundDrawable extends Drawable {
     }
 
     public void setFastRenderAllowed() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && motionBackgroundPaint == null && !SharedConfig.fastWallpaperDisabled) {
+        if (motionBackgroundPaint == null && !SharedConfig.fastWallpaperDisabled) {
             motionBackgroundPaint = new MotionBackgroundPaint();
         }
     }
@@ -507,8 +507,7 @@ public class MotionBackgroundDrawable extends Drawable {
             canvas.clipRect(bounds.left, bounds.top, bounds.right, bounds.bottom);
         }
 
-        final boolean isUseFastRender = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
-            && motionBackgroundPaint != null
+        final boolean isUseFastRender = motionBackgroundPaint != null
             && currentBitmap != null
             && patternBitmap != null;
 

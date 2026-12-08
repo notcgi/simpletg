@@ -1066,7 +1066,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
     @Override
     protected void onDialogDismiss(Dialog dialog) {
-        if (Build.VERSION.SDK_INT >= 23) {
+        
             if (dialog == permissionsDialog && !permissionsItems.isEmpty() && getParentActivity() != null) {
                 try {
                     getParentActivity().requestPermissions(permissionsItems.toArray(new String[0]), 6);
@@ -1081,7 +1081,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
                 }
             }
-        }
+        
     }
 
     @Override
@@ -2903,11 +2903,11 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         currentDoneType = DONE_TYPE_FLOATING;
                         needShowProgress(0, false);
 
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && AndroidUtilities.isSimAvailable()) {
+                        if (AndroidUtilities.isSimAvailable()) {
                             boolean allowCall = getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
                             boolean allowCancelCall = getParentActivity().checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
-                            boolean allowReadCallLog = Build.VERSION.SDK_INT < Build.VERSION_CODES.P || getParentActivity().checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED;
-                            boolean allowReadPhoneNumbers = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_NUMBERS) == PackageManager.PERMISSION_GRANTED;;
+                            boolean allowReadCallLog = getParentActivity().checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED;
+                            boolean allowReadPhoneNumbers = getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_NUMBERS) == PackageManager.PERMISSION_GRANTED;;
                             if (codeField != null && "888".equals(codeField.getText())) {
                                 allowCall = true;
                                 allowCancelCall = true;
@@ -2925,7 +2925,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                 if (!allowReadCallLog) {
                                     permissionsItems.add(Manifest.permission.READ_CALL_LOG);
                                 }
-                                if (!allowReadPhoneNumbers && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                if (!allowReadPhoneNumbers) {
                                     permissionsItems.add(Manifest.permission.READ_PHONE_NUMBERS);
                                 }
                                 if (!permissionsItems.isEmpty()) {
@@ -2984,13 +2984,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             boolean allowReadCallLog = true;
             boolean allowReadPhoneNumbers = true;
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && simcardAvailable) {
+            if (simcardAvailable) {
                 allowCall = getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
                 allowCancelCall = getParentActivity().checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
-                allowReadCallLog = Build.VERSION.SDK_INT < Build.VERSION_CODES.P || getParentActivity().checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                allowReadCallLog = getParentActivity().checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED;
+                
                     allowReadPhoneNumbers = getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_NUMBERS) == PackageManager.PERMISSION_GRANTED;
-                }
+                
                 if (checkPermissions) {
                     permissionsItems.clear();
                     if (!allowCall) {
@@ -3002,7 +3002,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     if (!allowReadCallLog) {
                         permissionsItems.add(Manifest.permission.READ_CALL_LOG);
                     }
-                    if (!allowReadPhoneNumbers && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    if (!allowReadPhoneNumbers) {
                         permissionsItems.add(Manifest.permission.READ_PHONE_NUMBERS);
                     }
                     if (!permissionsItems.isEmpty()) {
@@ -3257,17 +3257,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 if (AndroidUtilities.isSimAvailable()) {
                     boolean allowCall = true;
                     boolean allowReadPhoneNumbers = true;
-                    if (Build.VERSION.SDK_INT >= 23) {
+                    
                         allowCall = getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        
                             allowReadPhoneNumbers = getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_NUMBERS) == PackageManager.PERMISSION_GRANTED;
-                        }
+                        
                         if (checkShowPermissions && (!allowCall || !allowReadPhoneNumbers)) {
                             permissionsShowItems.clear();
                             if (!allowCall) {
                                 permissionsShowItems.add(Manifest.permission.READ_PHONE_STATE);
                             }
-                            if (!allowReadPhoneNumbers && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            if (!allowReadPhoneNumbers) {
                                 permissionsShowItems.add(Manifest.permission.READ_PHONE_NUMBERS);
                             }
                             if (!permissionsShowItems.isEmpty()) {
@@ -3295,7 +3295,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             }
                             return;
                         }
-                    }
+                    
                     numberFilled = true;
                     if (!newAccount && allowCall && allowReadPhoneNumbers) {
                         codeField.setAlpha(0);
@@ -3412,7 +3412,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         private Runnable cancelRequestingPasskey;
         private void requestPasskey(boolean clickedButton) {
             if (activityMode != MODE_LOGIN) return;
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || !BuildVars.SUPPORTS_PASSKEYS) return;
+            if (!BuildVars.SUPPORTS_PASSKEYS) return;
             if (requestingPasskey || !clickedButton && requestedPasskey) return;
 
             requestingPasskey = true;
@@ -3524,13 +3524,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             FileLog.e(e);
         }
         try {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP_MR1) {
+            
                 final SubscriptionManager subscriptionManager = SubscriptionManager.from(getContext());
                 List<SubscriptionInfo> infos = null;
-                if (Build.VERSION.SDK_INT >= 30) {
+                
                     infos = subscriptionManager.getCompleteActiveSubscriptionInfoList();
-                }
-                if ((infos == null || infos.isEmpty()) && Build.VERSION.SDK_INT >= 28) {
+                
+                if ((infos == null || infos.isEmpty())) {
                     infos = subscriptionManager.getAccessibleSubscriptionInfoList();
                 }
                 if (infos == null || infos.isEmpty()) {
@@ -3544,7 +3544,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         }
                     }
                 }
-            }
+            
         } catch (Exception e) {
             FileLog.e(e);
         }
@@ -4000,13 +4000,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                         body.append("Target Phone: +").append(requestPhone).append("\n");
                                         body.append("\n");
                                         try {
-                                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP_MR1) {
+                                            
                                                 final SubscriptionManager subscriptionManager = SubscriptionManager.from(getContext());
                                                 List<SubscriptionInfo> infos = null;
-                                                if (Build.VERSION.SDK_INT >= 30) {
+                                                
                                                     infos = subscriptionManager.getCompleteActiveSubscriptionInfoList();
-                                                }
-                                                if ((infos == null || infos.isEmpty()) && Build.VERSION.SDK_INT >= 28) {
+                                                
+                                                if ((infos == null || infos.isEmpty())) {
                                                     infos = subscriptionManager.getAccessibleSubscriptionInfoList();
                                                 }
                                                 if (infos == null || infos.isEmpty()) {
@@ -4024,24 +4024,11 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                                         }
                                                     }
                                                 }
-                                            } else {
-                                                try {
-                                                    final TelephonyManager tm = (TelephonyManager) ApplicationLoader.applicationContext.getSystemService(Context.TELEPHONY_SERVICE);
-                                                    final String number = tm.getLine1Number();
-                                                    if (!TextUtils.isEmpty(number)) {
-                                                        body.append("SIM0.Phone: ").append(number).append("\n");
-                                                        body.append("SIM0.MCC: unknown\n");
-                                                        body.append("SIM0.MNC: unknown\n");
-                                                        body.append("SIM0.Carrier: unknown\n\n");
-                                                    }
-                                                } catch (Exception e) {
-                                                    FileLog.e(e);
-                                                }
-                                            }
+                                            
                                         } catch (Exception e) {
                                             FileLog.e(e);
                                         }
-                                        if (Build.VERSION.SDK_INT >= 29) {
+                                        
                                             try {
                                                 TelephonyManager tm = context.getSystemService(TelephonyManager.class);
                                                 ConnectivityManager cm = context.getSystemService(ConnectivityManager.class);
@@ -4054,9 +4041,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                             } catch (Exception e) {
                                                 FileLog.e(e);
                                             }
-                                        } else {
-                                            body.append("Signal: unknown\n");
-                                        }
+                                        
                                         body.append("Wi-Fi: ").append(AndroidUtilities.isWifiEnabled(context)).append("\n");
                                         body.append("Airplane Mode: ").append(AndroidUtilities.isInAirplaneMode(context)).append("\n");
                                         body.append("\n");
@@ -9908,13 +9893,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             body.append("Target Phone: +").append(phone).append("\n");
                             body.append("\n");
                             try {
-                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP_MR1) {
+                                
                                     final SubscriptionManager subscriptionManager = SubscriptionManager.from(getContext());
                                     List<SubscriptionInfo> infos = null;
-                                    if (Build.VERSION.SDK_INT >= 30) {
+                                    
                                         infos = subscriptionManager.getCompleteActiveSubscriptionInfoList();
-                                    }
-                                    if ((infos == null || infos.isEmpty()) && Build.VERSION.SDK_INT >= 28) {
+                                    
+                                    if ((infos == null || infos.isEmpty())) {
                                         infos = subscriptionManager.getAccessibleSubscriptionInfoList();
                                     }
                                     if (infos == null || infos.isEmpty()) {
@@ -9932,24 +9917,11 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                             }
                                         }
                                     }
-                                } else {
-                                    try {
-                                        final TelephonyManager tm = (TelephonyManager) ApplicationLoader.applicationContext.getSystemService(Context.TELEPHONY_SERVICE);
-                                        final String number = tm.getLine1Number();
-                                        if (!TextUtils.isEmpty(number)) {
-                                            body.append("SIM0.Phone: ").append(number).append("\n");
-                                            body.append("SIM0.MCC: unknown\n");
-                                            body.append("SIM0.MNC: unknown\n");
-                                            body.append("SIM0.Carrier: unknown\n\n");
-                                        }
-                                    } catch (Exception e) {
-                                        FileLog.e(e);
-                                    }
-                                }
+                                
                             } catch (Exception e) {
                                 FileLog.e(e);
                             }
-                            if (Build.VERSION.SDK_INT >= 29) {
+                            
                                 try {
                                     TelephonyManager tm = getContext().getSystemService(TelephonyManager.class);
                                     ConnectivityManager cm = getContext().getSystemService(ConnectivityManager.class);
@@ -9962,9 +9934,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                 } catch (Exception e) {
                                     FileLog.e(e);
                                 }
-                            } else {
-                                body.append("Signal: unknown\n");
-                            }
+                            
                             body.append("Wi-Fi: ").append(AndroidUtilities.isWifiEnabled(getContext())).append("\n");
                             body.append("Airplane Mode: ").append(AndroidUtilities.isInAirplaneMode(getContext())).append("\n");
                             body.append("\n");

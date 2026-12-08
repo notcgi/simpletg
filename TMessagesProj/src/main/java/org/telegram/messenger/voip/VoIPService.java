@@ -433,15 +433,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		@Override
 		public void onServiceConnected(int profile, BluetoothProfile proxy) {
 			try {
-				if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-					for (BluetoothDevice device : proxy.getConnectedDevices()) {
-						if (proxy.getConnectionState(device) != BluetoothProfile.STATE_CONNECTED) {
-							continue;
-						}
-						currentBluetoothDeviceName = device.getName();
-						break;
-					}
-				}
+				
 				BluetoothAdapter.getDefaultAdapter().closeProfileProxy(profile, proxy);
 				fetchingBluetoothDeviceName = false;
 			} catch (Throwable e) {
@@ -843,7 +835,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		}
 
 		if (videoCall) {
-			if (Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+			if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
 				captureDevice[CAPTURE_DEVICE_CAMERA] = NativeInstance.createVideoCapturer(localSink[CAPTURE_DEVICE_CAMERA], isFrontFaceCamera ? 1 : 0);
 				if (chatID != 0) {
 					videoState[CAPTURE_DEVICE_CAMERA] = Instance.VIDEO_STATE_PAUSED;
@@ -973,10 +965,8 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		if (VoIPGroupNotification.currentState != null) {
 			return VoIPGroupNotification.currentState;
 		}
-        if (Build.VERSION.SDK_INT >= 33) {
+        
 			return VoIPPreNotificationService.getState();
-        }
-        return null;
     }
 
 	public static VoIPService getSharedInstance() {
@@ -1188,7 +1178,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			stopSelf();
 			return;
 		}
-		if (Build.VERSION.SDK_INT >= 19 && XiaomiUtilities.isMIUI() && !XiaomiUtilities.isCustomPermissionGranted(XiaomiUtilities.OP_SHOW_WHEN_LOCKED)) {
+		if (XiaomiUtilities.isMIUI() && !XiaomiUtilities.isCustomPermissionGranted(XiaomiUtilities.OP_SHOW_WHEN_LOCKED)) {
 			if (((KeyguardManager) getSystemService(KEYGUARD_SERVICE)).inKeyguardRestrictedInputMode()) {
 				if (BuildVars.LOGS_ENABLED) {
 					FileLog.e("MIUI: no permission to show when locked but the screen is locked. ¯\\_(ツ)_/¯");
@@ -3394,7 +3384,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			nprefs.edit().putStringSet("calls_access_hashes", hashes).commit();
 
 			boolean sysAecAvailable = false, sysNsAvailable = false;
-			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+			
 				try {
 					sysAecAvailable = AcousticEchoCanceler.isAvailable();
 				} catch (Exception ignored) {
@@ -3403,7 +3393,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 					sysNsAvailable = NoiseSuppressor.isAvailable();
 				} catch (Exception ignored) {
 				}
-			}
+			
 
 			final SharedPreferences preferences = MessagesController.getGlobalMainSettings();
 
@@ -3469,7 +3459,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 				videoState[CAPTURE_DEVICE_CAMERA] = Instance.VIDEO_STATE_INACTIVE;
 			}
 			if (!isOutgoing) {
-				if (videoCall && (Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)) {
+				if (videoCall && (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)) {
 					captureDevice[CAPTURE_DEVICE_CAMERA] = NativeInstance.createVideoCapturer(localSink[CAPTURE_DEVICE_CAMERA], isFrontFaceCamera ? 1 : 0);
 					videoState[CAPTURE_DEVICE_CAMERA] = Instance.VIDEO_STATE_ACTIVE;
 				} else {
@@ -3802,11 +3792,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 				}
 			});
 			if (fromOverlayWindow) {
-				if (Build.VERSION.SDK_INT >= 26) {
+				
 					bottomSheet.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
-				} else {
-					bottomSheet.getWindow().setType(WindowManager.LayoutParams.TYPE_SYSTEM_ALERT);
-				}
+				
 			}
 			builder.show();
 			return;
@@ -4004,7 +3992,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			builder.setSmallIcon(R.drawable.call);
             builder.setOngoing(true);
 		}
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+		
 			Intent endIntent = new Intent(this, VoIPActionsReceiver.class);
 			endIntent.setAction(getPackageName() + ".END_CALL");
 			if (isConference()) {
@@ -4015,20 +4003,18 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 				builder.addAction(R.drawable.ic_call_end_white_24dp, LocaleController.getString(R.string.VoipEndCall), PendingIntent.getBroadcast(this, 0, endIntent, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
 			}
 			builder.setPriority(Notification.PRIORITY_MAX);
-		}
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+		
+		
 			builder.setShowWhen(false);
-		}
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+		
+		
 			builder.setColor(0xff282e31);
 			builder.setColorized(true);
-		} else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-			builder.setColor(0xff2ca5e0);
-		}
-		if (Build.VERSION.SDK_INT >= 26) {
+		
+		
 			NotificationsController.checkOtherNotificationsChannel();
 			builder.setChannelId(NotificationsController.OTHER_NOTIFICATIONS_CHANNEL);
-		}
+		
 		if (!isConference() && photo != null) {
 			builder.setLargeIcon(photo);
 		}
@@ -4041,11 +4027,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 				}
 			}
 			foregroundStarted = true;
-			if (Build.VERSION.SDK_INT >= 33) {
+			
 				startForeground(foregroundId = ID_ONGOING_CALL_NOTIFICATION, foregroundNotification = builder.getNotification(), lastForegroundType = getCurrentForegroundType());
-			} else {
-				startForeground(foregroundId = ID_ONGOING_CALL_NOTIFICATION, foregroundNotification = builder.getNotification());
-			}
+			
 		} catch (Exception e) {
 			if (photo != null && e instanceof IllegalArgumentException) {
 				showNotification(name, null);
@@ -4509,7 +4493,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			FileLog.d("starting ringing for call " + privateCall.id);
 		}
 		dispatchStateChanged(STATE_WAITING_INCOMING);
-		if (!notificationsDisabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+		if (!notificationsDisabled) {
 			showIncomingNotification(ContactsController.formatName(user.first_name, user.last_name), user, privateCall.video, 0);
 			if (BuildVars.LOGS_ENABLED) {
 				FileLog.d("Showing incoming call notification");
@@ -4696,7 +4680,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			}
 			callFailed();
 		}
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+		
 			if (callIShouldHavePutIntoIntent != null) {
 				NotificationsController.checkOtherNotificationsChannel();
 				Notification.Builder bldr = new Notification.Builder(this, NotificationsController.OTHER_NOTIFICATIONS_CHANNEL)
@@ -4708,11 +4692,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 					bldr.setSmallIcon(R.drawable.call);
 				}
 				foregroundStarted = true;
-				if (Build.VERSION.SDK_INT >= 33) {
+				
 					startForeground(foregroundId = ID_ONGOING_CALL_NOTIFICATION, foregroundNotification = bldr.build(), lastForegroundType = getCurrentForegroundType());
-				} else {
-					startForeground(foregroundId = ID_ONGOING_CALL_NOTIFICATION, foregroundNotification = bldr.build());
-				}
+				
 			} else {
 				NotificationsController.checkOtherNotificationsChannel();
 				Notification.Builder bldr = new Notification.Builder(this, NotificationsController.OTHER_NOTIFICATIONS_CHANNEL)
@@ -4720,13 +4702,11 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 						.setShowWhen(false);
 				bldr.setSmallIcon(R.drawable.call);
 				foregroundStarted = true;
-				if (Build.VERSION.SDK_INT >= 33) {
+				
 					startForeground(foregroundId = ID_ONGOING_CALL_NOTIFICATION, foregroundNotification = bldr.build(), lastForegroundType = getCurrentForegroundType());
-				} else {
-					startForeground(foregroundId = ID_ONGOING_CALL_NOTIFICATION, foregroundNotification = bldr.build());
-				}
+				
 			}
-		}
+		
 	}
 
 	private void checkUpdateBluetoothHeadset() {
@@ -4734,13 +4714,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			try {
 				MediaRouter mr = (MediaRouter) getSystemService(Context.MEDIA_ROUTER_SERVICE);
 				AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-				if (Build.VERSION.SDK_INT < 24) {
-					int headsetState = btAdapter.getProfileConnectionState(BluetoothProfile.HEADSET);
-					updateBluetoothHeadsetState(headsetState == BluetoothProfile.STATE_CONNECTED);
-					for (StateListener l : stateListeners) {
-						l.onAudioSettingsChanged();
-					}
-				} else {
+				
 					MediaRouter.RouteInfo ri = mr.getSelectedRoute(MediaRouter.ROUTE_TYPE_LIVE_AUDIO);
 					if (PermissionRequest.hasPermission(Manifest.permission.BLUETOOTH_CONNECT) && ri.getDeviceType() == MediaRouter.RouteInfo.DEVICE_TYPE_BLUETOOTH) {
 						int headsetState = btAdapter.getProfileConnectionState(BluetoothProfile.HEADSET);
@@ -4751,7 +4725,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 					} else {
 						updateBluetoothHeadsetState(am.isBluetoothA2dpOn());
 					}
-				}
+				
 			} catch (Throwable e) {
 				FileLog.e(e);
 			}
@@ -4759,9 +4733,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 	}
 
 	private void loadResources() {
-		if (Build.VERSION.SDK_INT >= 21) {
+		
 			WebRtcAudioTrack.setAudioTrackUsageAttribute(AudioAttributes.USAGE_VOICE_COMMUNICATION);
-		}
+		
 		Utilities.globalQueue.postRunnable(() -> {
 			soundPool = new SoundPool(1, AudioManager.STREAM_VOICE_CALL, 0);
 			spConnectingId = soundPool.load(this, R.raw.voip_connecting, 1);
@@ -4825,10 +4799,10 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			FileLog.d("configureDeviceForCall, route to set = " + audioRouteToSet);
 		}
 
-		if (Build.VERSION.SDK_INT >= 21) {
+		
 			WebRtcAudioTrack.setAudioTrackUsageAttribute(hasRtmpStream() ? AudioAttributes.USAGE_MEDIA : AudioAttributes.USAGE_VOICE_COMMUNICATION);
 			WebRtcAudioTrack.setAudioStreamType(hasRtmpStream() ? AudioManager.USE_DEFAULT_STREAM_TYPE : AudioManager.STREAM_VOICE_CALL);
-		}
+		
 
 		needPlayEndSound = true;
 		AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
@@ -5181,7 +5155,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 				.setContentTitle(video ? LocaleController.getString(R.string.VoipInVideoCallBranding) : LocaleController.getString(R.string.VoipInCallBranding))
 				.setSmallIcon(R.drawable.call)
 				.setContentIntent(PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_MUTABLE));
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+		
 			SharedPreferences nprefs = MessagesController.getGlobalNotificationsSettings();
 			int chanIndex = nprefs.getInt("calls_notification_channel", 0);
 			NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
@@ -5232,32 +5206,24 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 				}
 			}
 			builder.setChannelId("incoming_calls4" + chanIndex);
-		} else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-			builder.setSound(null);
-		}
+		
 		Intent endIntent = new Intent(this, VoIPActionsReceiver.class);
 		endIntent.setAction(getPackageName() + ".DECLINE_CALL");
 		endIntent.putExtra("call_id", getCallID());
 		CharSequence endTitle = LocaleController.getString(R.string.VoipDeclineCall);
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-			endTitle = new SpannableString(endTitle);
-			((SpannableString) endTitle).setSpan(new ForegroundColorSpan(0xFFF44336), 0, endTitle.length(), 0);
-		}
+		
 		PendingIntent endPendingIntent = PendingIntent.getBroadcast(this, 0, endIntent, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_CANCEL_CURRENT);
 		Intent answerIntent = new Intent(this, VoIPActionsReceiver.class);
 		answerIntent.setAction(getPackageName() + ".ANSWER_CALL");
 		answerIntent.putExtra("call_id", getCallID());
 		CharSequence answerTitle = LocaleController.getString(R.string.VoipAnswerCall);
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-			answerTitle = new SpannableString(answerTitle);
-			((SpannableString) answerTitle).setSpan(new ForegroundColorSpan(0xFF00AA00), 0, answerTitle.length(), 0);
-		}
+		
 		PendingIntent answerPendingIntent = PendingIntent.getBroadcast(this, 0, answerIntent, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_CANCEL_CURRENT);
 		builder.setPriority(Notification.PRIORITY_MAX);
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+		
 			builder.setShowWhen(false);
-		}
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+		
+		
 			builder.setColor(0xff2ca5e0);
 			builder.setVibrate(new long[0]);
 			builder.setCategory(Notification.CATEGORY_CALL);
@@ -5268,9 +5234,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 					builder.addPerson("tel:" + user.phone);
 				}
 			}
-		}
+		
 		Notification incomingNotification;
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+		
 			Bitmap avatar = getRoundAvatarBitmap(this, currentAccount, userOrChat);
 			String personName = ContactsController.formatName(userOrChat);
 			if (TextUtils.isEmpty(personName)) {
@@ -5284,42 +5250,11 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 
 			builder.setStyle(notificationStyle);
 			incomingNotification = builder.build();
-		} else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-			builder.addAction(R.drawable.ic_call_end_white_24dp, endTitle, endPendingIntent);
-			builder.addAction(R.drawable.call, answerTitle, answerPendingIntent);
-			builder.setContentText(name);
-
-			RemoteViews customView = new RemoteViews(getPackageName(), LocaleController.isRTL ? R.layout.call_notification_rtl : R.layout.call_notification);
-			customView.setTextViewText(R.id.name, name);
-			customView.setViewVisibility(R.id.subtitle, View.GONE);
-			if (UserConfig.getActivatedAccountsCount() > 1) {
-				TLRPC.User self = UserConfig.getInstance(currentAccount).getCurrentUser();
-				customView.setTextViewText(R.id.title, video ? LocaleController.formatString("VoipInVideoCallBrandingWithName", R.string.VoipInVideoCallBrandingWithName, ContactsController.formatName(self.first_name, self.last_name)) : LocaleController.formatString("VoipInCallBrandingWithName", R.string.VoipInCallBrandingWithName, ContactsController.formatName(self.first_name, self.last_name)));
-			} else {
-				customView.setTextViewText(R.id.title, video ? LocaleController.getString(R.string.VoipInVideoCallBranding) : LocaleController.getString(R.string.VoipInCallBranding));
-			}
-			Bitmap avatar = getRoundAvatarBitmap(this, currentAccount, userOrChat);
-			customView.setTextViewText(R.id.answer_text, LocaleController.getString(R.string.VoipAnswerCall));
-			customView.setTextViewText(R.id.decline_text, LocaleController.getString(R.string.VoipDeclineCall));
-			customView.setImageViewBitmap(R.id.photo, avatar);
-			customView.setOnClickPendingIntent(R.id.answer_btn, answerPendingIntent);
-			customView.setOnClickPendingIntent(R.id.decline_btn, endPendingIntent);
-			builder.setLargeIcon(avatar);
-
-			incomingNotification = builder.getNotification();
-			incomingNotification.headsUpContentView = incomingNotification.bigContentView = customView;
-		} else {
-			builder.setContentText(name);
-			builder.addAction(R.drawable.ic_call_end_white_24dp, endTitle, endPendingIntent);
-			builder.addAction(R.drawable.call, answerTitle, answerPendingIntent);
-			incomingNotification = builder.getNotification();
-		}
+		
 		foregroundStarted = true;
-		if (Build.VERSION.SDK_INT >= 33) {
+		
 			startForeground(foregroundId = ID_INCOMING_CALL_NOTIFICATION, foregroundNotification = incomingNotification, lastForegroundType = getCurrentForegroundType());
-		} else {
-			startForeground(foregroundId = ID_INCOMING_CALL_NOTIFICATION, foregroundNotification = incomingNotification);
-		}
+		
 		startRingtoneAndVibration();
 	}
 
@@ -5333,14 +5268,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		return getCurrentForegroundType(this, gotMediaProjection);
 	}
 	private static int getCurrentForegroundType(ContextWrapper context, boolean gotMediaProjection) {
-		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-			return (
-				ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA |
-				ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE |
-				ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION |
-				ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-			);
-		}
+		
 		int type = 0;
 		if (context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
 			type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA;
@@ -5358,11 +5286,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 	public void updateCurrentForegroundType() {
 		if (lastForegroundType != getCurrentForegroundType() && foregroundStarted) {
 			stopForeground(true);
-			if (Build.VERSION.SDK_INT >= 33) {
+			
 				startForeground(foregroundId, foregroundNotification, lastForegroundType = getCurrentForegroundType());
-			} else {
-				startForeground(foregroundId, foregroundNotification);
-			}
+			
 		}
 	}
 
@@ -5601,7 +5527,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 
 	private void acceptIncomingCallFromNotification() {
 		showNotification();
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED || privateCall.video && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)) {
+		if ((checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED || privateCall.video && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)) {
 			try {
 				//intent.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT);
 				PendingIntent.getActivity(VoIPService.this, 0, new Intent(VoIPService.this, VoIPPermissionActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_ONE_SHOT).send();
@@ -5686,9 +5612,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 	}
 
 	private static boolean isDeviceCompatibleWithConnectionServiceAPI() {
-		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-			return false;
-		}
+		
 		// some non-Google devices don't implement the ConnectionService API correctly so, sadly,
 		// we'll have to whitelist only a handful of known-compatible devices for now
 		return false;/*"angler".equals(Build.PRODUCT)            // Nexus 6P

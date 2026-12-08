@@ -793,11 +793,9 @@ public class DataAutoDownloadActivity extends BaseFragment {
                         } else {
                             view.setText(null);
                             view.setFixedSize(12);
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                            
                                 view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-                            } else {
-                                view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                            }
+                            
                         }
                         break;
                     }

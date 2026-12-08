@@ -434,11 +434,11 @@ public class UsersAlertBase extends BottomSheet {
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
             int totalHeight = View.MeasureSpec.getSize(heightMeasureSpec);
 
-            if (Build.VERSION.SDK_INT >= 21) {
+            
                 ignoreLayout = true;
                 setPadding(backgroundPaddingLeft, AndroidUtilities.statusBarHeight, backgroundPaddingLeft, 0);
                 ignoreLayout = false;
-            }
+            
             int availableHeight = totalHeight - getPaddingTop();
             int padding;
             if (keyboardVisible) {
@@ -519,7 +519,7 @@ public class UsersAlertBase extends BottomSheet {
             int height = getMeasuredHeight() + AndroidUtilities.dp(50) + backgroundPaddingTop;
             int statusBarHeight = 0;
             float radProgress = 1.0f;
-            if (Build.VERSION.SDK_INT >= 21) {
+            
                 top += AndroidUtilities.statusBarHeight;
                 y += AndroidUtilities.statusBarHeight;
                 height -= AndroidUtilities.statusBarHeight;
@@ -533,7 +533,7 @@ public class UsersAlertBase extends BottomSheet {
                 if (top + backgroundPaddingTop + getTranslationY() < AndroidUtilities.statusBarHeight) {
                     statusBarHeight = (int) Math.min(AndroidUtilities.statusBarHeight, AndroidUtilities.statusBarHeight - top - backgroundPaddingTop - getTranslationY());
                 }
-            }
+            
 
             shadowDrawable.setBounds(0, top, getMeasuredWidth(), height);
             shadowDrawable.draw(canvas);

@@ -166,7 +166,7 @@ public class PhotoView extends EntityView {
     public Bitmap segmentedImage;
     public void segmentImage(Bitmap source) {
         if (segmentingLoaded || segmentingLoading || source == null) return;
-        if (Build.VERSION.SDK_INT < 24) return;
+        
         SubjectSegmenter segmenter = SubjectSegmentation.getClient(new SubjectSegmenterOptions.Builder().enableForegroundBitmap().build());
         segmentingLoading = true;
         InputImage inputImage = InputImage.fromBitmap(source, orientation);
@@ -193,7 +193,7 @@ public class PhotoView extends EntityView {
     }
 
     public static boolean isWaitingMlKitError(Exception e) {
-        if (Build.VERSION.SDK_INT < 24) return false;
+        
         return e instanceof MlKitException && e.getMessage() != null && e.getMessage().contains("segmentation optional module to be downloaded");
     }
 

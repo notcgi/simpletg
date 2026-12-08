@@ -359,7 +359,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
             cell.imageView.getLocationInWindow(coords);
             PhotoViewer.PlaceProviderObject object = new PhotoViewer.PlaceProviderObject();
             object.viewX = coords[0];
-            object.viewY = coords[1] - (Build.VERSION.SDK_INT >= 21 ? 0 : AndroidUtilities.statusBarHeight);
+            object.viewY = coords[1] - (true ? 0 : AndroidUtilities.statusBarHeight);
             object.parentView = currentPhotoViewerLayout;
             object.imageReceiver = cell.imageView.getImageReceiver();
             object.thumb = object.imageReceiver.getBitmapSafe();
@@ -4000,13 +4000,13 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
                 bottomCellTranslation.setText(text);
                 linearLayout2.addView(bottomCellTranslation, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
             }
-        } else if (Build.VERSION.SDK_INT >= 18) {
+        } else {
             scanDocumentCell = new TextSettingsCell(context);
             scanDocumentCell.setBackgroundDrawable(Theme.getSelectorDrawable(true));
             scanDocumentCell.setText(LocaleController.getString(R.string.PassportScanPassport), false);
             linearLayout2.addView(scanDocumentCell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
             scanDocumentCell.setOnClickListener(v -> {
-                if (Build.VERSION.SDK_INT >= 23 && getParentActivity().checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                if (getParentActivity().checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                     getParentActivity().requestPermissions(new String[]{Manifest.permission.CAMERA}, 22);
                     return;
                 }
@@ -6275,7 +6275,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
         TelephonyManager tm = (TelephonyManager) ApplicationLoader.applicationContext.getSystemService(Context.TELEPHONY_SERVICE);
         boolean simcardAvailable = tm.getSimState() != TelephonyManager.SIM_STATE_ABSENT && tm.getPhoneType() != TelephonyManager.PHONE_TYPE_NONE;
         boolean allowCall = true;
-        if (getParentActivity() != null && Build.VERSION.SDK_INT >= 23 && simcardAvailable) {
+        if (getParentActivity() != null && simcardAvailable) {
             allowCall = getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
             if (checkPermissions) {
                 permissionsItems.clear();
@@ -6598,9 +6598,9 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
                 AndroidUtilities.showKeyboard(inputFields[FIELD_EMAIL]);
             }
         } else if (currentActivityType == TYPE_ADDRESS || currentActivityType == TYPE_IDENTITY) {
-            if (Build.VERSION.SDK_INT >= 21) {
+            
                 createChatAttachView();
-            }
+            
         }
     }
 
@@ -6706,7 +6706,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
     @Override
     protected void onDialogDismiss(Dialog dialog) {
         if (currentActivityType == TYPE_PHONE) {
-            if (Build.VERSION.SDK_INT >= 23 && dialog == permissionsDialog && !permissionsItems.isEmpty()) {
+            if (dialog == permissionsDialog && !permissionsItems.isEmpty()) {
                 getParentActivity().requestPermissions(permissionsItems.toArray(new String[0]), 6);
             }
         }
@@ -6825,9 +6825,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
         chatAttachAlert.setOpenWithFrontFaceCamera(uploadingFileType == UPLOADING_TYPE_SELFIE);
         chatAttachAlert.setMaxSelectedPhotos(getMaxSelectedDocuments(), false);
         chatAttachAlert.getPhotoLayout().loadGalleryPhotos();
-        if (Build.VERSION.SDK_INT == 21 || Build.VERSION.SDK_INT == 22) {
-            AndroidUtilities.hideKeyboard(fragmentView.findFocus());
-        }
+        
         chatAttachAlert.init();
         showDialog(chatAttachAlert);
     }
@@ -6894,7 +6892,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
 
     private void processSelectedAttach(int which) {
         if (which == attach_photo) {
-            if (Build.VERSION.SDK_INT >= 23 && getParentActivity().checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            if (getParentActivity().checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                 getParentActivity().requestPermissions(new String[]{Manifest.permission.CAMERA}, 19);
                 return;
             }
@@ -6902,13 +6900,11 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
                 Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
                 File image = AndroidUtilities.generatePicturePath();
                 if (image != null) {
-                    if (Build.VERSION.SDK_INT >= 24) {
+                    
                         takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, FileProvider.getUriForFile(getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", image));
                         takePictureIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                         takePictureIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    } else {
-                        takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(image));
-                    }
+                    
                     currentPicturePath = image.getAbsolutePath();
                 }
                 startActivityForResult(takePictureIntent, 0);
@@ -6925,9 +6921,9 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
     public void startDocumentSelectActivity() {
         try {
             Intent photoPickerIntent = new Intent(Intent.ACTION_GET_CONTENT);
-            if (Build.VERSION.SDK_INT >= 18) {
+            
                 photoPickerIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-            }
+            
             photoPickerIntent.setType("*/*");
             startActivityForResult(photoPickerIntent, 21);
         } catch (Exception e) {

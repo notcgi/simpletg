@@ -924,9 +924,9 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
 
     private void setNextFocus(View view, @IdRes int nextId) {
         view.setNextFocusForwardId(nextId);
-        if (Build.VERSION.SDK_INT >= 22) {
+        
             view.setAccessibilityTraversalBefore(nextId);
-        }
+        
     }
 
     public void setDelegate(PasscodeViewDelegate delegate) {
@@ -973,7 +973,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
         passwordEditText.clearFocus();
         AndroidUtilities.hideKeyboard(passwordEditText);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && FingerprintController.isKeyReady() && FingerprintController.checkDeviceFingerprintsChanged()) {
+        if (FingerprintController.isKeyReady() && FingerprintController.checkDeviceFingerprintsChanged()) {
             FingerprintController.deleteInvalidKey();
         }
 
@@ -1181,9 +1181,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
     }
 
     private void checkFingerprint() {
-        if (Build.VERSION.SDK_INT < 23) {
-            return;
-        }
+        
         Activity parentActivity = AndroidUtilities.findActivity(getContext());
         if (parentActivity != null && fingerprintView.getVisibility() == VISIBLE && !ApplicationLoader.mainInterfacePaused && (!(parentActivity instanceof LaunchActivity) || ((LaunchActivity) parentActivity).allowShowFingerprintDialog(this))) {
             try {
@@ -1228,7 +1226,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
 
     private boolean hasFingerprint() {
         Activity parentActivity = AndroidUtilities.findActivity(getContext());
-        if (Build.VERSION.SDK_INT >= 23 && parentActivity != null && SharedConfig.useFingerprintLock) {
+        if (parentActivity != null && SharedConfig.useFingerprintLock) {
             try {
                 FingerprintManagerCompat fingerprintManager = FingerprintManagerCompat.from(ApplicationLoader.applicationContext);
                 return fingerprintManager.isHardwareDetected() && fingerprintManager.hasEnrolledFingerprints() && FingerprintController.isKeyReady() && !FingerprintController.checkDeviceFingerprintsChanged();
@@ -1242,7 +1240,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
     private void checkFingerprintButton() {
         boolean hasFingerprint = false;
         Activity parentActivity = AndroidUtilities.findActivity(getContext());
-        if (Build.VERSION.SDK_INT >= 23 && parentActivity != null && SharedConfig.useFingerprintLock) {
+        if (parentActivity != null && SharedConfig.useFingerprintLock) {
             try {
                 FingerprintManagerCompat fingerprintManager = FingerprintManagerCompat.from(ApplicationLoader.applicationContext);
                 if (fingerprintManager.isHardwareDetected() && fingerprintManager.hasEnrolledFingerprints() && FingerprintController.isKeyReady() && !FingerprintController.checkDeviceFingerprintsChanged()) {
@@ -1381,8 +1379,8 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
                     AnimatorSet animatorSet = new AnimatorSet();
                     ArrayList<Animator> animators = new ArrayList<>();
                     int w = AndroidUtilities.displaySize.x;
-                    int h = AndroidUtilities.displaySize.y + (Build.VERSION.SDK_INT >= 21 ? AndroidUtilities.statusBarHeight : 0);
-                    if (Build.VERSION.SDK_INT >= 21) {
+                    int h = AndroidUtilities.displaySize.y + (true ? AndroidUtilities.statusBarHeight : 0);
+                    
                         double d1 = Math.sqrt((w - x) * (w - x) + (h - y) * (h - y));
                         double d2 = Math.sqrt(x * x + (h - y) * (h - y));
                         double d3 = Math.sqrt(x * x + y * y);
@@ -1456,9 +1454,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
                         });
                         animatorSet.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
                         animatorSet.setDuration(500);
-                    } else {
-                        animatorSet.setDuration(350);
-                    }
+                    
                     ValueAnimator va = ValueAnimator.ofFloat(shownT, 1);
                     va.addUpdateListener(anm -> onAnimationUpdate(shownT = (float) anm.getAnimatedValue()));
                     va.addListener(new AnimatorListenerAdapter() {
@@ -1529,7 +1525,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
-        int height = AndroidUtilities.displaySize.y - (Build.VERSION.SDK_INT >= 21 ? 0 : AndroidUtilities.statusBarHeight);
+        int height = AndroidUtilities.displaySize.y - (true ? 0 : AndroidUtilities.statusBarHeight);
 
         LayoutParams layoutParams;
 
@@ -1555,7 +1551,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
             layoutParams = (LayoutParams) numbersContainer.getLayoutParams();
             layoutParams.height = height;
             layoutParams.leftMargin = width / 2;
-            layoutParams.topMargin = height - layoutParams.height + (Build.VERSION.SDK_INT >= 21 ? AndroidUtilities.statusBarHeight : 0);
+            layoutParams.topMargin = height - layoutParams.height + (true ? AndroidUtilities.statusBarHeight : 0);
             layoutParams.width = width / 2;
             numbersContainer.setLayoutParams(layoutParams);
 
@@ -1655,7 +1651,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
                 t = (Integer) passwordFrameLayout.getTag();
             }
             LayoutParams layoutParams = (LayoutParams) passwordFrameLayout.getLayoutParams();
-            layoutParams.topMargin = t + layoutParams.height - keyboardHeight / 2 - (Build.VERSION.SDK_INT >= 21 ? AndroidUtilities.statusBarHeight : 0);
+            layoutParams.topMargin = t + layoutParams.height - keyboardHeight / 2 - (true ? AndroidUtilities.statusBarHeight : 0);
             passwordFrameLayout.setLayoutParams(layoutParams);
         }
 

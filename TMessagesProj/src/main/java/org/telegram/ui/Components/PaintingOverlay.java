@@ -253,7 +253,7 @@ public class PaintingOverlay extends FrameLayout {
                     }
 
                     editText.setGravity(gravity);
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+                    
                         int textAlign;
                         switch (entity.textAlign) {
                             default:
@@ -268,15 +268,15 @@ public class PaintingOverlay extends FrameLayout {
                                 break;
                         }
                         editText.setTextAlignment(textAlign);
-                    }
+                    
                     editText.setHorizontallyScrolling(false);
                     editText.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
                     editText.setFocusableInTouchMode(true);
                     editText.setEnabled(false);
                     editText.setInputType(editText.getInputType() | EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES);
-                    if (Build.VERSION.SDK_INT >= 23) {
+                    
                         editText.setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE);
-                    }
+                    
                     editText.setShadowLayer(0, 0, 0, 0);
                     int textColor = entity.color;
                     if (entity.subType == 0) {

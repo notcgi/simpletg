@@ -113,12 +113,10 @@ public class AlertDialogDecor extends AlertDialog {
         ViewCompat.requestApplyInsets(rootView);
         ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, insets) -> {
             final Rect rect = new Rect();
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            
                 final Insets r = insets.getInsets(WindowInsetsCompat.Type.ime() | WindowInsetsCompat.Type.systemBars());
                 rect.set(r.left, r.top, r.right, r.bottom);
-            } else {
-                rect.set(insets.getStableInsetLeft(), insets.getStableInsetTop(), insets.getStableInsetRight(), insets.getStableInsetBottom());
-            }
+            
             contentWrapper.setPadding(rect.left, rect.top, rect.right, rect.bottom + AndroidUtilities.navigationBarHeight);
             contentWrapper.requestLayout();
             return insets;

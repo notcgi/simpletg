@@ -166,11 +166,9 @@ public class RecordControl extends View implements FlashViews.Invertable {
         checkPaint.setStyle(Paint.Style.STROKE);
         checkPaint.setStrokeJoin(Paint.Join.ROUND);
         checkPaint.setStrokeCap(Paint.Cap.ROUND);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             checkPaint.setBlendMode(android.graphics.BlendMode.CLEAR);
-        } else {
-            checkPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
-        }
+        
 
         galleryImage.setParentView(this);
         galleryImage.setCrossfadeWithOldImage(true);

@@ -74,7 +74,7 @@ public final class EdgeEffectTrackerFactory extends RecyclerView.EdgeEffectFacto
         }
 
         public boolean isVisible() {
-            return !isFinished() && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || getDistance() != 0f);
+            return !isFinished() && (getDistance() != 0f);
         }
 
         private boolean lastVisibility;
@@ -84,9 +84,9 @@ public final class EdgeEffectTrackerFactory extends RecyclerView.EdgeEffectFacto
                 lastVisibility = isVisible;
                 if (listener != null) {
                     listener.onEdgeEffectVisibilityChange(direction, isVisible);
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    
                         // AndroidUtilities.printStackTrace("onEdgeEffectVisibilityChange " + direction + " " + isVisible + " " + getDistance());
-                    }
+                    
                 }
             }
         }

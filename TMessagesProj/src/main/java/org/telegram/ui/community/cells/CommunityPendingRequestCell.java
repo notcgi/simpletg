@@ -71,17 +71,12 @@ public class CommunityPendingRequestCell extends FrameLayout implements Theme.Co
         this.currentAccount = currentAccount;
 
         final BlurredBackgroundDrawableViewFactory factory;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        
             sourceRenderNode = new BlurredBackgroundSourceRenderNode(null);
             sourceRenderNode.setBlur(dp(7), RenderNodeEffects.createSaturationXRenderEffect(1.125f));
             sourceRenderNode.noClip();
             factory = new BlurredBackgroundDrawableViewFactory(sourceRenderNode);
-        } else {
-            sourceRenderNode = null;
-            final BlurredBackgroundSourceColor sourceColor = new BlurredBackgroundSourceColor();
-            sourceColor.setColor(Color.BLACK);
-            factory = new BlurredBackgroundDrawableViewFactory(sourceColor);
-        }
+        
 
         final FrameLayout avatarWrapper = new FrameLayout(context);
 
@@ -209,7 +204,7 @@ public class CommunityPendingRequestCell extends FrameLayout implements Theme.Co
 
     @Override
     protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && sourceRenderNode != null && child == avatarView) {
+        if (sourceRenderNode != null && child == avatarView) {
             final int p = dp(9);
             final int x = avatarView.getLeft() - p;
             final int y = avatarView.getTop() - p;

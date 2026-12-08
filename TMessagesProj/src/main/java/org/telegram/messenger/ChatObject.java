@@ -2215,7 +2215,7 @@ public class ChatObject {
     }
 
     public static boolean canSendPolls(TLRPC.Chat chat) {
-        if (ChatObject.isMonoForum(chat) || false) {
+        if (ChatObject.isMonoForum(chat)) {
             return false;
         }
         if (isIgnoredChatRestrictionsForBoosters(chat)) {

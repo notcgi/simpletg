@@ -1036,25 +1036,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         } else if (drawable == currentImageDrawable) {
             imageShader = shader;
             if (gradientShader != null && drawable instanceof BitmapDrawable) {
-                if (Build.VERSION.SDK_INT >= 28) {
+                
                     composeShader = new ComposeShader(gradientShader, imageShader, PorterDuff.Mode.DST_IN);
-                } else {
-                    BitmapDrawable bitmapDrawable = (BitmapDrawable) drawable;
-                    int w = bitmapDrawable.getBitmap().getWidth();
-                    int h = bitmapDrawable.getBitmap().getHeight();
-                    if (legacyBitmap == null || legacyBitmap.getWidth() != w || legacyBitmap.getHeight() != h) {
-                        if (legacyBitmap != null) {
-                            legacyBitmap.recycle();
-                        }
-                        legacyBitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                        legacyCanvas = new Canvas(legacyBitmap);
-                        legacyShader = new BitmapShader(legacyBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                        if (legacyPaint == null) {
-                            legacyPaint = new Paint();
-                            legacyPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-                        }
-                    }
-                }
+                
             }
         }
     }
@@ -1296,13 +1280,13 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             } else {
                 paint = bitmapDrawable.getPaint();
             }
-            if (Build.VERSION.SDK_INT >= 29) {
+            
                 if (blendMode != null && gradientShader == null) {
                     paint.setBlendMode((BlendMode) blendMode);
                 } else {
                     paint.setBlendMode(null);
                 }
-            }
+            
             boolean hasFilter = paint != null && paint.getColorFilter() != null;
             if (hasFilter && isPressed == 0) {
                 if (shader != null) {
@@ -1621,13 +1605,13 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                             }
                             if (isVisible) {
                                 try {
-                                    if (Build.VERSION.SDK_INT >= 29) {
+                                    
                                         if (blendMode != null) {
                                             bitmapDrawable.getPaint().setBlendMode((BlendMode) blendMode);
                                         } else {
                                             bitmapDrawable.getPaint().setBlendMode(null);
                                         }
-                                    }
+                                    
                                     drawBitmapDrawable(canvas, bitmapDrawable, backgroundThreadDrawHolder, alpha);
                                 } catch (Exception e) {
                                     if (backgroundThreadDrawHolder == null) {
@@ -1672,13 +1656,13 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                             }
                             if (isVisible) {
                                 try {
-                                    if (Build.VERSION.SDK_INT >= 29) {
+                                    
                                         if (blendMode != null) {
                                             bitmapDrawable.getPaint().setBlendMode((BlendMode) blendMode);
                                         } else {
                                             bitmapDrawable.getPaint().setBlendMode(null);
                                         }
-                                    }
+                                    
 
                                     drawBitmapDrawable(canvas, bitmapDrawable, backgroundThreadDrawHolder, alpha);
                                 } catch (Exception e) {

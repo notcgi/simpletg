@@ -3928,7 +3928,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                             imageView.getLocationInWindow(coords);
                             PhotoViewer.PlaceProviderObject object = new PhotoViewer.PlaceProviderObject();
                             object.viewX = coords[0];
-                            object.viewY = coords[1] - (Build.VERSION.SDK_INT >= 21 ? 0 : AndroidUtilities.statusBarHeight);
+                            object.viewY = coords[1] - (true ? 0 : AndroidUtilities.statusBarHeight);
                             object.parentView = linearLayout;
                             object.animatingImageView = null;
                             object.imageReceiver = imageReceiver;

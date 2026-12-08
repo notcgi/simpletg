@@ -332,9 +332,9 @@ public class StickersActivity extends BaseFragment implements NotificationCenter
         MediaDataController mediaDataController = MediaDataController.getInstance(currentAccount);
         if (listView == null || !listView.isReorderAllowed() && !needReorder && activeReorderingRequests <= 0) {
             if (currentType == TYPE_EMOJIPACKS) {
-                if (true || frozenEmojiPacks == null) {
+                
                     frozenEmojiPacks = new ArrayList<>(MessagesController.getInstance(currentAccount).filterPremiumStickers(mediaDataController.getStickerSets(currentType)));
-                }
+                
                 sets = frozenEmojiPacks;
             } else {
                 sets = new ArrayList<>(MessagesController.getInstance(currentAccount).filterPremiumStickers(mediaDataController.getStickerSets(currentType)));

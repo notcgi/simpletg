@@ -544,7 +544,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
 
         blurredBackgroundSourceFallback = new BlurredBackgroundSourceColor();
         blurredBackgroundSourceFallback.setColor(ColorUtils.blendARGB(Color.BLACK, Color.WHITE, 0.2f));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SharedConfig.canBlurChat()) {
+        if (SharedConfig.canBlurChat()) {
             blurredBackgroundSourceRenderNodeWithSaturation = new BlurredBackgroundSourceRenderNode(blurredBackgroundSourceFallback);
             blurredBackgroundSourceRenderNodeWithSaturation.setBlur(dp(8));
             blurredBackgroundSourceWithSaturation = blurredBackgroundSourceRenderNodeWithSaturation;
@@ -604,8 +604,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                                 canvas.drawBitmap(playerSharedScope.player.playerStubBitmap, 0, 0, playerSharedScope.player.playerStubPaint);
                                 canvas.restore();
                             } else {
-                                final boolean isInSourceRecording = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                                    && blurredBackgroundSourceRenderNodeWithSaturation != null
+                                final boolean isInSourceRecording = blurredBackgroundSourceRenderNodeWithSaturation != null
                                     && blurredBackgroundSourceRenderNodeWithSaturation.isRecordingCanvas(canvas);
 
                                 if (!storyViewer.USE_SURFACE_VIEW || allowDrawSurface && storyViewer.isShown() && !isInSourceRecording) {
@@ -1282,11 +1281,11 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
 
         imageReceiver.setAllowLoadingOnAttachedOnly(true);
         imageReceiver.setParentView(storyContainer);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
             outlineProvider = new RoundRectOutlineProvider(10);
             storyContainer.setOutlineProvider(outlineProvider);
             storyContainer.setClipToOutline(true);
-        }
+        
         addView(storyContainer);
         headerView = new PeerHeaderView(context, currentStory);
         headerView.setOnClickListener(v -> {
@@ -3780,9 +3779,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
         }
         createChatAttachView();
         chatAttachAlert.getPhotoLayout().loadGalleryPhotos();
-        if (Build.VERSION.SDK_INT == 21 || Build.VERSION.SDK_INT == 22) {
-            chatActivityEnterView.closeKeyboard();
-        }
+        
         chatAttachAlert.setMaxSelectedPhotos(-1, true);
         chatAttachAlert.setDialogId(dialogId);
         chatAttachAlert.init();
@@ -3921,9 +3918,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                 public void startDocumentSelectActivity() {
                     try {
                         Intent photoPickerIntent = new Intent(Intent.ACTION_GET_CONTENT);
-                        if (Build.VERSION.SDK_INT >= 18) {
+                        
                             photoPickerIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-                        }
+                        
                         photoPickerIntent.setType("*/*");
                         storyViewer.startActivityForResult(photoPickerIntent, 21);
                     } catch (Exception e) {
@@ -6084,9 +6081,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
     public void drawPlayingBitmap(int w, int h, Canvas canvas) {
         if (playerSharedScope.renderView != null && playerSharedScope.surfaceView != null) {
             Bitmap surfaceBitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+            
                 AndroidUtilities.getBitmapFromSurface(playerSharedScope.surfaceView, surfaceBitmap);
-            }
+            
             if (surfaceBitmap != null) {
                 canvas.drawBitmap(surfaceBitmap, 0, 0, null);
             }
@@ -6417,17 +6414,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
         String tempPath = AndroidUtilities.getPath(uri);
         String originalPath = tempPath;
         boolean sendAsUri = false;
-        if (!BuildVars.NO_SCOPED_STORAGE) {
+        
             sendAsUri = true;
-        } else if (tempPath == null) {
-            originalPath = uri.toString();
-            tempPath = MediaController.copyFileToCache(uri, "file");
-
-            if (tempPath == null) {
-                showAttachmentError();
-                return;
-            }
-        }
+        
         if (sendAsUri) {
             SendMessagesHelper.prepareSendingDocument(getAccountInstance(), null, null, uri, null, null, dialogId, null, null, storyItem, null, null, true, 0, null, null, false);
         } else {
@@ -6543,7 +6532,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
 
     //surface can missing in view pager
     public boolean useSurfaceInViewPagerWorkAround() {
-        return storyViewer.USE_SURFACE_VIEW && Build.VERSION.SDK_INT < 33;
+        return storyViewer.USE_SURFACE_VIEW && false;
     }
 
     public void showNoSoundHint(boolean nosound) {
@@ -7760,7 +7749,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
 //                canvas.drawRect(0, 0, getMeasuredWidth(), chatActivityEnterView.getY() + chatActivityEnterView.getAnimatedTop(), sharedResources.dimPaint);
 //            }
         } else if (child == storyContainer) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && canvas.isHardwareAccelerated() && blurredBackgroundSourceRenderNodeWithSaturation != null) {
+            if (canvas.isHardwareAccelerated() && blurredBackgroundSourceRenderNodeWithSaturation != null) {
                 if (!blurredBackgroundSourceRenderNodeWithSaturation.inRecording()) {
                     final Canvas c = blurredBackgroundSourceRenderNodeWithSaturation.beginRecording(getMeasuredWidth(), getMeasuredHeight());
                     c.drawColor(ColorUtils.blendARGB(Color.BLACK, Color.WHITE, 0.2f));

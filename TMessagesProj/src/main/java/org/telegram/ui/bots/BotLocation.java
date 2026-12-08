@@ -222,7 +222,7 @@ public class BotLocation {
     private boolean appHasPermission() {
         final Activity activity = getActivity();
         return (
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
+            false ||
             activity != null && (
                 activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
                 activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -231,7 +231,7 @@ public class BotLocation {
     }
 
     private boolean needToOpenSettings() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false;
+        
         final Activity activity = getActivity();
         if (activity == null) return false;
         return (
@@ -435,29 +435,21 @@ public class BotLocation {
 
             obj.put("latitude", location.getLatitude());
             obj.put("longitude", location.getLongitude());
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            
                 obj.put("horizontal_accuracy", location.getAccuracy());
-            } else {
-                obj.put("horizontal_accuracy", null);
-            }
+            
             obj.put("altitude", location.getAltitude());
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            
                 obj.put("vertical_accuracy", location.getVerticalAccuracyMeters());
-            } else {
-                obj.put("vertical_accuracy", null);
-            }
+            
             obj.put("course", location.getBearing());
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            
                 obj.put("course_accuracy", location.getBearingAccuracyDegrees());
-            } else {
-                obj.put("course_accuracy", null);
-            }
+            
             obj.put("speed", location.getSpeed());
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            
                 obj.put("speed_accuracy", location.getSpeedAccuracyMetersPerSecond());
-            } else {
-                obj.put("speed_accuracy", null);
-            }
+            
         } catch (Exception e) {
             FileLog.e(e);
         }

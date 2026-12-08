@@ -122,7 +122,7 @@ public class BlurredBackgroundWithFadeDrawable extends Drawable {
             return;
         }
 
-        if (!ignoreFastWay && source instanceof BlurredBackgroundSourceBitmap && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        if (!ignoreFastWay && source instanceof BlurredBackgroundSourceBitmap) {
             // fast way - just draw gradient
 
             final BlurredBackgroundSourceBitmap s = (BlurredBackgroundSourceBitmap) source;
@@ -142,9 +142,9 @@ public class BlurredBackgroundWithFadeDrawable extends Drawable {
             if (bitmapShader == null || lastBitmap != bitmap) {
                 lastBitmap = bitmap;
                 bitmapShader = new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                
                     bitmapShader.setFilterMode(BitmapShader.FILTER_MODE_LINEAR);
-                }
+                
                 changed = true;
             }
 

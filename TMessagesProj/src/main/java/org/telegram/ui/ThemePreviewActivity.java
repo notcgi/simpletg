@@ -2384,9 +2384,9 @@ public class ThemePreviewActivity extends BaseFragment implements DownloadContro
 //            }
             backgroundImage.getImageReceiver().setGradientBitmap(null);
         } else {
-            if (Build.VERSION.SDK_INT >= 29) {
+            
                 backgroundImage.getImageReceiver().setBlendMode(null);
-            }
+            
             if (backgroundImage.getBackground() instanceof MotionBackgroundDrawable) {
                 MotionBackgroundDrawable motionBackgroundDrawable = (MotionBackgroundDrawable) backgroundImage.getBackground();
                 backgroundImage.getImageReceiver().setGradientBitmap(motionBackgroundDrawable.getBitmap());
@@ -4253,7 +4253,7 @@ public class ThemePreviewActivity extends BaseFragment implements DownloadContro
     }
 
     private void updatePlayAnimationView(boolean animated) {
-        if (Build.VERSION.SDK_INT >= 29) {
+        
             int color2 = 0;
             float intensity = 0;
             if (screenType == SCREEN_TYPE_PREVIEW) {
@@ -4279,7 +4279,7 @@ public class ThemePreviewActivity extends BaseFragment implements DownloadContro
             } else {
                 backgroundImage.getImageReceiver().setBlendMode(null);
             }
-        }
+        
 
         if (backgroundPlayAnimationView != null) {
             boolean visible;
@@ -4500,11 +4500,9 @@ public class ThemePreviewActivity extends BaseFragment implements DownloadContro
                     int w = Math.min(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y);
                     int h = Math.max(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y);
                     int patternColor;
-                    if (Build.VERSION.SDK_INT >= 29) {
+                    
                         patternColor = 0x57000000;
-                    } else {
-                        patternColor = MotionBackgroundDrawable.getPatternColor(wallPaper.color, wallPaper.gradientColor1, wallPaper.gradientColor2, wallPaper.gradientColor3);
-                    }
+                    
                     backgroundImage.setImageBitmap(SvgHelper.getBitmap(R.raw.default_pattern, w, h, patternColor));
                 }
             } else if (currentWallpaper instanceof WallpapersListActivity.FileWallpaper) {
@@ -5569,7 +5567,7 @@ public class ThemePreviewActivity extends BaseFragment implements DownloadContro
             PatternCell view = (PatternCell) holder.itemView;
             view.setPattern((TLRPC.TL_wallPaper) patterns.get(position));
             view.getImageReceiver().setColorFilter(new PorterDuffColorFilter(patternColor, blendMode));
-            if (Build.VERSION.SDK_INT >= 29) {
+            
                 int color2 = 0;
                 if (screenType == SCREEN_TYPE_ACCENT_COLOR) {
                     int defaultBackgroundGradient2 = Theme.getDefaultAccentColor(Theme.key_chat_wallpaper_gradient_to2);
@@ -5587,7 +5585,7 @@ public class ThemePreviewActivity extends BaseFragment implements DownloadContro
                 } else {
                     view.getImageReceiver().setBlendMode(null);
                 }
-            }
+            
         }
     }
 

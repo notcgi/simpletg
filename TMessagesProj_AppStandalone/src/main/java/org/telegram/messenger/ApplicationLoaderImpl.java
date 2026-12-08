@@ -64,7 +64,7 @@ public class ApplicationLoaderImpl extends ApplicationLoader {
 
     @Override
     public boolean checkApkInstallPermissions(final Context context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ApplicationLoader.applicationContext.getPackageManager().canRequestPackageInstalls()) {
+        if (!ApplicationLoader.applicationContext.getPackageManager().canRequestPackageInstalls()) {
             AlertsCreator.createApkRestrictedDialog(context, null).show();
             return false;
         }
@@ -81,11 +81,9 @@ public class ApplicationLoaderImpl extends ApplicationLoader {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
-                if (Build.VERSION.SDK_INT >= 24) {
+                
                     intent.setDataAndType(FileProvider.getUriForFile(activity, ApplicationLoader.getApplicationId() + ".provider", f), "application/vnd.android.package-archive");
-                } else {
-                    intent.setDataAndType(Uri.fromFile(f), "application/vnd.android.package-archive");
-                }
+                
                 try {
                     activity.startActivityForResult(intent, 500);
                 } catch (Exception e) {

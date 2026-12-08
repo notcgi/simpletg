@@ -347,11 +347,9 @@ public class BotDownloads {
                     urlConnection.setDoInput(false);
 
                     urlConnection.getResponseCode();
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    
                         size = urlConnection.getContentLengthLong();
-                    } else {
-                        size = urlConnection.getContentLength();
-                    }
+                    
                     mime = urlConnection.getContentType();
                     if (mime.contains("; "))
                         mime = mime.substring(0, mime.indexOf("; "));

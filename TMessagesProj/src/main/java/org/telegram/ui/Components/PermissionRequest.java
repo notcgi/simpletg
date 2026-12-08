@@ -41,7 +41,7 @@ public class PermissionRequest {
         if (_activity == null) return;
         final Activity activity = _activity;
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             boolean granted = false;
             for (String permission : checkPermissions) {
                 if (activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
@@ -89,9 +89,7 @@ public class PermissionRequest {
                 }
                 if (whenDone != null) whenDone.run(now_granted);
             });
-        } else {
-            if (whenDone != null) whenDone.run(true);
-        }
+        
     }
 
     public static void ensureAllPermissions(int iconResId, int stringResId, String[] permissions, Utilities.Callback<Boolean> whenDone) {
@@ -104,7 +102,7 @@ public class PermissionRequest {
         if (_activity == null) return;
         final Activity activity = _activity;
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             boolean granted = true;
             for (String permission : checkPermissions) {
                 if (activity.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
@@ -152,9 +150,7 @@ public class PermissionRequest {
                 }
                 if (whenDone != null) whenDone.run(now_granted);
             });
-        } else {
-            if (whenDone != null) whenDone.run(true);
-        }
+        
     }
 
     public static void requestPermission(String permission, Utilities.Callback<Boolean> whenDone) {
@@ -169,7 +165,7 @@ public class PermissionRequest {
         if (_activity == null) return;
         final Activity activity = _activity;
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             final int code = lastId++;
             NotificationCenter.NotificationCenterDelegate[] observer = new NotificationCenter.NotificationCenterDelegate[1];
             observer[0] = new NotificationCenter.NotificationCenterDelegate() {
@@ -190,13 +186,7 @@ public class PermissionRequest {
             };
             NotificationCenter.getGlobalInstance().addObserver(observer[0], NotificationCenter.activityPermissionsGranted);
             activity.requestPermissions(permissions, code);
-        } else if (whenDone != null) {
-            int[] res = new int[ permissions.length ];
-            for (int i = 0; i < permissions.length; ++i) {
-                res[i] = hasPermission(permissions[i]) ? PackageManager.PERMISSION_GRANTED : PackageManager.PERMISSION_DENIED;
-            }
-            whenDone.run(res);
-        }
+        
     }
 
     public static boolean hasPermission(String permission) {
@@ -205,11 +195,9 @@ public class PermissionRequest {
         if (_activity == null) return false;
         final Activity activity = _activity;
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             return activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
-        } else {
-            return true;
-        }
+        
     }
 
     public static boolean canAskPermission(String permission) {
@@ -218,11 +206,9 @@ public class PermissionRequest {
         if (_activity == null) return false;
         final Activity activity = _activity;
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             return activity.shouldShowRequestPermissionRationale(permission);
-        } else {
-            return false;
-        }
+        
     }
 
     public static void showPermissionSettings(String permission) {

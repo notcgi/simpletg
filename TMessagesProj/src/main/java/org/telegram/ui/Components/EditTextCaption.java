@@ -695,9 +695,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
 
     @Override
     public void onWindowFocusChanged(boolean hasWindowFocus) {
-        if (Build.VERSION.SDK_INT < 23 && !hasWindowFocus && copyPasteShowed) {
-            return;
-        }
+        
         try {
             super.onWindowFocusChanged(hasWindowFocus);
         } catch (Throwable e) {
@@ -748,7 +746,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
                 callback.onDestroyActionMode(mode);
             }
         };
-        if (Build.VERSION.SDK_INT >= 23) {
+        
             return new ActionMode.Callback2() {
                 @Override
                 public boolean onCreateActionMode(ActionMode mode, Menu menu) {
@@ -779,9 +777,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
                     }
                 }
             };
-        } else {
-            return wrap;
-        }
+        
     }
 
     public boolean performMenuAction(int itemId) {

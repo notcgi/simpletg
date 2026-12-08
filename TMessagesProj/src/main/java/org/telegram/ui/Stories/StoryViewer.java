@@ -1787,7 +1787,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             AndroidUtilities.setPreferredMaxRefreshRate(windowManager, windowView, windowLayoutParams);
             windowManager.addView(windowView, windowLayoutParams);
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            
                 final OnBackInvokedDispatcher dispatcher = windowView.findOnBackInvokedDispatcher();
                 if (dispatcher != null) {
                     dispatcher.registerOnBackInvokedCallback(
@@ -1801,7 +1801,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                         }
                     );
                 }
-            }
+            
         }
         windowView.requestLayout();
         runOpenAnimationAfterLayout = true;

@@ -11310,7 +11310,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         String originalPath = info.path;
                         String tempPath = info.path;
                         if (tempPath == null && info.uri != null) {
-                            if (Build.VERSION.SDK_INT >= 30 && "content".equals(info.uri.getScheme())) {
+                            if ("content".equals(info.uri.getScheme())) {
                                 tempPath = null;
                             } else {
                                 tempPath = AndroidUtilities.getPath(info.uri);

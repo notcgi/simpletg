@@ -837,15 +837,13 @@ public class SpoilerEffect extends Drawable {
             Layout layout;
             if (patchedLayoutType == 1) {
                 layout = new StaticLayout(sb, textLayout.getPaint(), textLayout.getWidth(), Layout.Alignment.ALIGN_CENTER, 1.0f, dp(1.66f), false);
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            } else {
                 layout = StaticLayout.Builder.obtain(sb, 0, sb.length(), textLayout.getPaint(), textLayout.getWidth())
                         .setBreakStrategy(StaticLayout.BREAK_STRATEGY_HIGH_QUALITY)
                         .setHyphenationFrequency(StaticLayout.HYPHENATION_FREQUENCY_NONE)
                         .setAlignment(textLayout.getAlignment())
                         .setLineSpacing(textLayout.getSpacingAdd(), textLayout.getSpacingMultiplier())
                         .build();
-            } else {
-                layout = new StaticLayout(sb, textLayout.getPaint(), textLayout.getWidth(), textLayout.getAlignment(), textLayout.getSpacingMultiplier(), textLayout.getSpacingAdd(), false);
             }
             patchedLayoutRef.set(pl = layout);
         }
@@ -961,16 +959,14 @@ public class SpoilerEffect extends Drawable {
                 }
             }
             StaticLayout layout;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            
                 layout = StaticLayout.Builder.obtain(sb, 0, sb.length(), textLayout.layout.getPaint(), textLayout.layout.getWidth())
                         .setBreakStrategy(StaticLayout.BREAK_STRATEGY_HIGH_QUALITY)
                         .setHyphenationFrequency(StaticLayout.HYPHENATION_FREQUENCY_NONE)
                         .setAlignment(textLayout.layout.getAlignment())
                         .setLineSpacing(textLayout.layout.getSpacingAdd(), textLayout.layout.getSpacingMultiplier())
                         .build();
-            } else {
-                layout = new StaticLayout(sb, textLayout.layout.getPaint(), textLayout.layout.getWidth(), textLayout.layout.getAlignment(), textLayout.layout.getSpacingMultiplier(), textLayout.layout.getSpacingAdd(), false);
-            }
+            
             patchedLayoutRef.set(pl = new CachedStaticLayout(layout));
         }
         if (!spoilers.isEmpty()) {

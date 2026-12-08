@@ -720,9 +720,9 @@ public class ProxySettingsActivity extends BaseFragment {
     private void setProxyType(ProxySettings.Type type, boolean animated, Runnable onTransitionEnd) {
         if (currentType != type) {
             currentType = type;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 TransitionManager.endTransitions(linearLayout2);
-            }
+            
             if (animated) {
                 final TransitionSet transitionSet = new TransitionSet()
                         .addTransition(new Fade(Fade.OUT))

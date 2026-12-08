@@ -1900,30 +1900,7 @@ public class StoriesController {
 
     public void updateStoriesFromFullPeer(long dialogId, TL_stories.PeerStories stories) {
         // Stories removed.
-        if (true) {
-            return;
-        }
-        if (stories == null) {
-            return;
-        }
-        TL_stories.PeerStories peerStories = allStoriesMap.get(dialogId);
-        if (peerStories == null) {
-            return;
-        }
-        FileLog.d("StoriesController update stories from full peer " + dialogId);
-//        peerStories.stories.clear();
-//        peerStories.stories.addAll(stories.stories);
-        for (int i = 0; i < peerStories.stories.size(); ++i) {
-            if (peerStories.stories.get(i) instanceof TL_stories.TL_storyItemSkipped) {
-                int storyId = peerStories.stories.get(i).id;
-                for (int j = 0; j < stories.stories.size(); ++j) {
-                    if (stories.stories.get(j).id == storyId && stories.stories.get(j) instanceof TL_stories.TL_storyItem) {
-                        peerStories.stories.set(i, stories.stories.get(j));
-                        break;
-                    }
-                }
-            }
-        }
+        return;
     }
 
     public class UploadingStory implements NotificationCenter.NotificationCenterDelegate {

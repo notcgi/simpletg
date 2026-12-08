@@ -97,7 +97,7 @@ public class Text {
     }
 
     public void setText(CharSequence text) {
-        if (maxLines > 1 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (maxLines > 1) {
             layout = StaticLayout.Builder.obtain(text, 0, text.length(), paint, (int) Math.max(maxWidth, 1)).setAlignment(align).setMaxLines(maxLines).setLineSpacing(lineSpacingAdd, 1.0f).build();
         } else {
             layout = new StaticLayout(AndroidUtilities.replaceNewLines(text), paint, (int) Math.max(maxWidth, 1), align, 1f, lineSpacingAdd, false);

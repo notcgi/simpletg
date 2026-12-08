@@ -50,9 +50,9 @@ public class SuperRippleFallback extends ISuperRipple {
     private final ViewOutlineProvider outlineProvider = new ViewOutlineProvider() {
         @Override
         public void getOutline(View view, Outline outline) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            
                 outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radii[0]);
-            }
+            
         }
     };
 
@@ -67,9 +67,9 @@ public class SuperRippleFallback extends ISuperRipple {
 //        radii[4] = radii[5] = // bottom right
 //        radii[6] = radii[7] = // bottom left
 
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+        {
             final WindowInsets insets = view.getRootWindowInsets();
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            
                 final RoundedCorner topLeftCorner = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT);
                 final RoundedCorner topRightCorner = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT);
                 final RoundedCorner bottomLeftCorner = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT);
@@ -79,9 +79,7 @@ public class SuperRippleFallback extends ISuperRipple {
                 radii[2] = radii[3] = topRightCorner == null ? 0 : topRightCorner.getRadius();
                 radii[4] = radii[5] = bottomRightCorner == null || view != view.getRootView() && AndroidUtilities.navigationBarHeight > 0 ? 0 : bottomRightCorner.getRadius();
                 radii[6] = radii[7] = bottomLeftCorner == null || view != view.getRootView() && AndroidUtilities.navigationBarHeight > 0 ? 0 : bottomLeftCorner.getRadius();
-            } else {
-
-            }
+            
         }
 
         outlineProviderPath.rewind();

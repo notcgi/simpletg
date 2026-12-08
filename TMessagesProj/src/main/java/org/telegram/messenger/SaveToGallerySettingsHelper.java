@@ -25,11 +25,9 @@ public class SaveToGallerySettingsHelper {
     public static void load(SharedPreferences preferences) {
         boolean saveToGalleryLegacy = preferences.getBoolean("save_gallery", false);
         int saveToGalleryFlags;
-        if (saveToGalleryLegacy && BuildVars.NO_SCOPED_STORAGE) {
-            saveToGalleryFlags = SAVE_TO_GALLERY_FLAG_PEER + SAVE_TO_GALLERY_FLAG_CHANNELS + SAVE_TO_GALLERY_FLAG_GROUP;
-        } else {
+        
             saveToGalleryFlags = preferences.getInt("save_gallery_flags", -1);
-        }
+        
         //migration
         if (saveToGalleryFlags != -1) {
             preferences.edit().remove("save_gallery").remove("save_gallery_flags").apply();

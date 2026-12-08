@@ -331,12 +331,9 @@ public class EntityView extends FrameLayout {
         delegate.getTransformedTouch(event.getRawX(), event.getRawY(), xy);
         boolean isMultitouch = event.getPointerCount() > 1;
         if (isMultitouch) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            
                 delegate.getTransformedTouch(event.getRawX(1), event.getRawY(1), xy2);
-            } else {
-                isMultitouch = false;
-                // TODO
-            }
+            
         }
         if (isMultitouch) {
             cxy[0] = (xy[0] + xy2[0]) / 2f;
@@ -859,12 +856,9 @@ public class EntityView extends FrameLayout {
             delegate.getTransformedTouch(rawX, rawY, xy);
             boolean isMultitouch = event.getPointerCount() > 1 && currentHandle == SELECTION_WHOLE_HANDLE;
             if (isMultitouch) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                
                     delegate.getTransformedTouch(event.getRawX(1), event.getRawY(1), xy2);
-                } else {
-                    isMultitouch = false;
-                    // TODO
-                }
+                
             }
             if (isMultitouch) {
                 cxy[0] = (xy[0] + xy2[0]) / 2f;

@@ -121,7 +121,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     public MainTabsActivity() {
         super();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        
             iBlur3SourceTabGlass = new BlurredBackgroundSourceRenderNode(null);
             iBlur3SourceTabGlass.setupRenderer(new RenderNodeWithHash.Renderer() {
                 @Override
@@ -187,9 +187,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                     }
                 }
             });
-        } else {
-            iBlur3SourceTabGlass = null;
-        }
+        
 
         iBlur3SourceColor = new BlurredBackgroundSourceColor();
 
@@ -280,11 +278,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     private void checkContactsTabBadge() {
         if (tabsView != null && tabs[INDEX_CONTACTS] != null) {
-            final boolean hasPermission = Build.VERSION.SDK_INT >= 23 && ContactsController.hasContactsPermission();
+            final boolean hasPermission = ContactsController.hasContactsPermission();
             if (hasPermission) {
                 MessagesController.getGlobalNotificationsSettings().edit().putBoolean("askAboutContacts2", true).apply();
             }
-            if (Build.VERSION.SDK_INT >= 23 && UserConfig.getInstance(currentAccount).syncContacts && !hasPermission && MessagesController.getGlobalNotificationsSettings().getBoolean("askAboutContacts2", true)) {
+            if (UserConfig.getInstance(currentAccount).syncContacts && !hasPermission && MessagesController.getGlobalNotificationsSettings().getBoolean("askAboutContacts2", true)) {
                 tabs[INDEX_CONTACTS].setCounter("!", true, true);
             } else {
                 tabs[INDEX_CONTACTS].setCounter(null, true, true);
@@ -1207,7 +1205,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     private final RectF fragmentPosition = new RectF();
     private void blur3_invalidateBlur() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || iBlur3SourceTabGlass == null || fragmentView == null) {
+        if (iBlur3SourceTabGlass == null || fragmentView == null) {
             return;
         }
 

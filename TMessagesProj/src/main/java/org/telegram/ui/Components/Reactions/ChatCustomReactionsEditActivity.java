@@ -884,7 +884,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
     }
 
     private boolean isClearFocusNotWorking() {
-        return Build.MODEL.toLowerCase().startsWith("zte") && Build.VERSION.SDK_INT <= Build.VERSION_CODES.P;
+        return Build.MODEL.toLowerCase().startsWith("zte") && false;
     }
 
     private void updateScrollViewMarginBottom(int margin) {

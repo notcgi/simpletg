@@ -60,7 +60,7 @@ public class KeyboardHideHelper {
             return false;
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        
             boolean isKeyboardVisible = view.getRootWindowInsets().getInsets(WindowInsetsCompat.Type.ime()).bottom > 0;
             if (!movingKeyboard && !isKeyboardVisible && !endingMovingKeyboard /* && !enterView.isPopupShowing()*/) {
                 return false;
@@ -164,7 +164,7 @@ public class KeyboardHideHelper {
                 lastT = t;
                 return true;
             }
-        }
+        
 
         return false;
     }
@@ -179,7 +179,7 @@ public class KeyboardHideHelper {
             panLayoutHelper.OnPanTranslationUpdate(y, t, true);
             ((View) ((View) view.getParent()).getParent()).setTranslationY(-y);
             if (withKeyboard) {
-                if (insetsController != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                if (insetsController != null) {
                     insetsController.setInsetsAndAlpha(Insets.of(0, 0, 0, (int) (keyboardSize * (1f - t))), 1f, t);
                 }
             }

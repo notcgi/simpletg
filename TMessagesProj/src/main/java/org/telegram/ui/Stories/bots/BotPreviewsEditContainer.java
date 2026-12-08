@@ -612,9 +612,7 @@ public class BotPreviewsEditContainer extends FrameLayout implements Notificatio
         chatAttachAlert.setMaxSelectedPhotos(1, false);
         chatAttachAlert.setStoryMediaPicker();
         chatAttachAlert.getPhotoLayout().loadGalleryPhotos();
-        if (Build.VERSION.SDK_INT == 21 || Build.VERSION.SDK_INT == 22) {
-            AndroidUtilities.hideKeyboard(fragment.getFragmentView().findFocus());
-        }
+        
         chatAttachAlert.setDelegate(new ChatAttachAlert.ChatAttachViewDelegate() {
             @Override
             public void didPressedButton(int button, boolean arg, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long effectId, boolean invertMedia, boolean forceDocument, long payStars) {

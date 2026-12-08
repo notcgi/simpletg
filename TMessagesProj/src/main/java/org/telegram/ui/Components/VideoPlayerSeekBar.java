@@ -672,28 +672,14 @@ public class VideoPlayerSeekBar {
         if (text == null) {
             text = "";
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             return StaticLayout.Builder.obtain(text, 0, text.length(), timestampLabelPaint, width)
                     .setMaxLines(1)
                     .setAlignment(Layout.Alignment.ALIGN_CENTER)
                     .setEllipsize(TextUtils.TruncateAt.END)
                     .setEllipsizedWidth(Math.min(AndroidUtilities.dp(400), width))
                     .build();
-        } else {
-            return new StaticLayout(
-                text,
-                0,
-                text.length(),
-                timestampLabelPaint,
-                width,
-                Layout.Alignment.ALIGN_CENTER,
-                1,
-                0,
-                false,
-                TextUtils.TruncateAt.END,
-                Math.min(AndroidUtilities.dp(400), (int) width)
-            );
-        }
+        
     }
 
     private void setPaintColor(int color, float alpha) {

@@ -39,7 +39,7 @@ public class ProfileMetaballView extends View {
     private ProfileMetaballView.BlurBitmapHolder nextFrame = null;
     private ProfileMetaballView.BlurBitmapHolder currentFrame = null;
 
-    private boolean usingRenderNode = Build.VERSION.SDK_INT >= 31;
+    private boolean usingRenderNode = true;
     private RenderNode blurNode;
     private final float renderNodeTop;
     private final float renderNodeSize;
@@ -241,9 +241,9 @@ public class ProfileMetaballView extends View {
             currentFrame = null;
         }
         if (blurNode != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            
                 blurNode.discardDisplayList();
-            }
+            
             blurNode = null;
         }
         alpha = 0;
@@ -329,7 +329,7 @@ public class ProfileMetaballView extends View {
         }
 
         if (!isBackward) {
-            if (usingRenderNode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (usingRenderNode) {
                 if (canvas.isHardwareAccelerated()) {
                     initRenderNode();
                     drawWithRenderNode();
@@ -365,9 +365,9 @@ public class ProfileMetaballView extends View {
 
         boolean hasBlurDisplay = blurNode != null;
         if (hasBlurDisplay) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            
                 hasBlurDisplay = blurNode.hasDisplayList();
-            }
+            
         }
         boolean hasImage = hasBlurDisplay || bitmapShader != null;
 
@@ -437,10 +437,10 @@ public class ProfileMetaballView extends View {
                     float scale = dp(1) * contentScaleRN;
                     canvas.translate(cx - vr + insetScaledRN, insetScaledRN + vy - renderNodeTop * contentScaleRN);
                     canvas.scale(scale, scale);
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    
                         blurNode.setAlpha(alphaFraction);
                         canvas.drawRenderNode(blurNode);
-                    }
+                    
                     canvas.restore();
                 } else {
                     synchronized (lock) {

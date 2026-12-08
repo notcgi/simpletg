@@ -391,14 +391,14 @@ public class WebInstantView {
                     if (streamLoaded) {
                         MHTML.Entry entry = mhtml != null ? mhtml.entries.get(0) : null;
                         if (entry == null) {
-                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return new WebResourceResponse(mime, "UTF-8", null);
+                            
                             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null);
                         }
                         try {
                             requestStream = entry.getInputStream();
                         } catch (IOException e) {
                             FileLog.e(e);
-                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return new WebResourceResponse(mime, "UTF-8", null);
+                            
                             return new WebResourceResponse("text/plain", "utf-8", 503, "Server error", null, null);
                         }
                     } else {
@@ -408,19 +408,19 @@ public class WebInstantView {
                 } else {
                     MHTML.Entry entry = mhtml != null ? mhtml.entriesByLocation.get(url) : null;
                     if (entry == null) {
-                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return new WebResourceResponse(mime, "UTF-8", null);
+                        
                         return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null);
                     }
                     mime = entry.getType();
                     if (!"text/html".equalsIgnoreCase(mime) && !"text/css".equalsIgnoreCase(mime)) {
-                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return new WebResourceResponse(mime, "UTF-8", null);
+                        
                         return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null);
                     }
                     try {
                         requestStream = entry.getInputStream();
                     } catch (IOException e) {
                         FileLog.e(e);
-                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return new WebResourceResponse(mime, "UTF-8", null);
+                        
                         return new WebResourceResponse("text/plain", "utf-8", 503, "Server error", null, null);
                     }
                 }

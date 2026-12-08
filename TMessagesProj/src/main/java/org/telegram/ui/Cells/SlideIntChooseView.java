@@ -298,12 +298,12 @@ public class SlideIntChooseView extends FrameLayout {
             MeasureSpec.makeMeasureSpec(dp(75), MeasureSpec.EXACTLY)
         );
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             setSystemGestureExclusionRects(Arrays.asList(
                 new Rect(0, 0, dp(80), getMeasuredHeight()),
                 new Rect(getMeasuredWidth() - dp(80), 0, getMeasuredWidth(), getMeasuredHeight())
             ));
-        }
+        
     }
 
     public static int[] cut(int[] steps, int max) {

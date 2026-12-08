@@ -240,7 +240,7 @@ public class CaptionContainerView extends FrameLayout {
                     if (blurredBackgroundDrawable == null) {
                         int leftBottomRadius = 0;
                         int rightBottomRadius = 0;
-                        if (Build.VERSION.SDK_INT >= 31) {
+                        
                             final WindowInsets insets = getRootWindowInsets();
                             if (insets != null) {
                                 final RoundedCorner bottomLeft = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT);
@@ -248,7 +248,7 @@ public class CaptionContainerView extends FrameLayout {
                                 leftBottomRadius = bottomLeft == null ? 0 : bottomLeft.getRadius();
                                 rightBottomRadius = bottomRight == null ? 0 : bottomRight.getRadius();
                             }
-                        }
+                        
 
                         blurredBackgroundDrawable = factoryForMentions.create(view)
                             .setColorProvider(BlurredBackgroundProviderImpl.photoViewer(resourcesProvider));

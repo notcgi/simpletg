@@ -162,9 +162,9 @@ public class EditEmojiTextCell extends FrameLayout {
                 if (menu.findItem(R.id.menu_bold) != null) {
                     return;
                 }
-                if (Build.VERSION.SDK_INT >= 23) {
+                
                     menu.removeItem(android.R.id.shareText);
-                }
+                
                 int order = 6;
                 menu.add(R.id.menu_groupbolditalic, R.id.menu_spoiler, order++, LocaleController.getString(R.string.Spoiler));
                 SpannableStringBuilder stringBuilder = new SpannableStringBuilder(getString(R.string.Bold));

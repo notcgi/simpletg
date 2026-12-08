@@ -291,7 +291,7 @@ public class GroupCallRenderersContainer extends FrameLayout {
                 if (PipUtils.checkAnyPipPermissions(groupCallActivity.getParentActivity())) {
                     RTMPStreamPipOverlay.show(groupCallActivity.getParentActivity());
                     groupCallActivity.dismiss();
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                } else {
                     AlertsCreator.createDrawOverlayPermissionDialog(groupCallActivity.getParentActivity(), null, true).show();
                 }
                 return;
@@ -1419,17 +1419,13 @@ public class GroupCallRenderersContainer extends FrameLayout {
                         spannableStringBuilder.append(", ");
                     }
                     if (user != null) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        
                             spannableStringBuilder.append(UserObject.getFirstName(user), new TypefaceSpan(AndroidUtilities.bold()), 0);
-                        } else {
-                            spannableStringBuilder.append(UserObject.getFirstName(user));
-                        }
+                        
                     } else {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        
                             spannableStringBuilder.append(chat.title, new TypefaceSpan(AndroidUtilities.bold()), 0);
-                        } else {
-                            spannableStringBuilder.append(chat.title);
-                        }
+                        
                     }
                 }
                 speakingIndex++;

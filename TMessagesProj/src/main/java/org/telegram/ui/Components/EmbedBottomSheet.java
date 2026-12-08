@@ -1016,7 +1016,7 @@ public class EmbedBottomSheet extends BottomSheet {
         if (parentActivity == null) {
             return false;
         }
-        if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(parentActivity)) {
+        if (Settings.canDrawOverlays(parentActivity)) {
             return true;
         } else {
             AlertsCreator.createDrawOverlayPermissionDialog(parentActivity, null);

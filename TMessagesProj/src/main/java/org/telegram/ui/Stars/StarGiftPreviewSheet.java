@@ -187,7 +187,7 @@ public class StarGiftPreviewSheet extends BottomSheetWithRecyclerListView {
         glassSourceFallback = new BlurredBackgroundSourceColor();
         glassSourceFallback.setColor(getBackgroundColor());
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SharedConfig.chatBlurEnabled()) {
+        if (SharedConfig.chatBlurEnabled()) {
             scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
             glassSourceRenderNode = new BlurredBackgroundSourceRenderNode(glassSourceFallback);
             glassSourceRenderNode.setOnDrawablesRelativePositionChangeListener(this::invalidateMergedVisibleBlurredPositionsAndSourcesPositions);
@@ -229,7 +229,7 @@ public class StarGiftPreviewSheet extends BottomSheetWithRecyclerListView {
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 super.onScrolled(recyclerView, dx, dy);
                 updateTranslationHeader();
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableViewNoiseSuppressor != null) {
+                if (scrollableViewNoiseSuppressor != null) {
                     scrollableViewNoiseSuppressor.onScrolled(dx, dy);
                     invalidateMergedVisibleBlurredPositionsAndSources(BLUR_INVALIDATE_FLAG_SCROLL);
                 }
@@ -810,7 +810,7 @@ public class StarGiftPreviewSheet extends BottomSheetWithRecyclerListView {
         final int width = container.getWidth();
         final int height = container.getHeight();
 
-        if (Build.VERSION.SDK_INT >= 31 && canvas.isHardwareAccelerated() && scrollableViewNoiseSuppressor != null) {
+        if (canvas.isHardwareAccelerated() && scrollableViewNoiseSuppressor != null) {
             if (glassSourceRenderNode != null && !glassSourceRenderNode.inRecording()) {
                 if (glassSourceRenderNode.needUpdateDisplayList(width, height) /*|| glassSourcesInvalidated*/) {
                     final Canvas c = glassSourceRenderNode.beginRecording(width, height);
@@ -831,7 +831,7 @@ public class StarGiftPreviewSheet extends BottomSheetWithRecyclerListView {
     }
 
     private void invalidateMergedVisibleBlurredPositionsAndSources(int flags) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
+        if (scrollableViewNoiseSuppressor == null) {
             return;
         }
 
@@ -839,7 +839,7 @@ public class StarGiftPreviewSheet extends BottomSheetWithRecyclerListView {
     }
 
     private void invalidateMergedVisibleBlurredPositionsAndSourcesImpl(int flags) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
+        if (scrollableViewNoiseSuppressor == null) {
             return;
         }
 

@@ -3048,10 +3048,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
     }
 
     private void saveToMusic(MessageObject messageObject) {
-        if (Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && parentActivity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-            parentActivity.requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 4);
-            return;
-        }
+        
         String fileName = FileLoader.getDocumentFileName(messageObject.getDocument());
         if (TextUtils.isEmpty(fileName)) {
             fileName = messageObject.getFileName();
@@ -3087,16 +3084,14 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             if (f.exists()) {
                 Intent intent = new Intent(Intent.ACTION_SEND);
                 intent.setType(messageObject.getMimeType());
-                if (Build.VERSION.SDK_INT >= 24) {
+                
                     try {
                         intent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(ApplicationLoader.applicationContext, ApplicationLoader.getApplicationId() + ".provider", f));
                         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     } catch (Exception ignore) {
                         intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(f));
                     }
-                } else {
-                    intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(f));
-                }
+                
 
                 parentActivity.startActivityForResult(Intent.createChooser(intent, LocaleController.getString(R.string.ShareFile)), 500);
             } else {

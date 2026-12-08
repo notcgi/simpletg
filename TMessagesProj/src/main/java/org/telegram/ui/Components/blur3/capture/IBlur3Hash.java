@@ -11,11 +11,9 @@ public interface IBlur3Hash {
     void unsupported();
 
     default void add(View v) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             add(v.getUniqueDrawingId());
-        } else {
-            unsupported();
-        }
+        
     }
 
     default void addF(float value) {

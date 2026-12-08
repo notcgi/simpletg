@@ -135,7 +135,7 @@ public class VoIPPreNotificationService { // } extends Service implements AudioM
 //    public static VoIPPreNotificationService instance;
 
     private static Notification makeNotification(Context context, int account, long user_id, long call_id, boolean video) {
-        if (Build.VERSION.SDK_INT < 33) return null;
+        
 
         final TLRPC.User user = MessagesController.getInstance(account).getUser(user_id);
 
@@ -206,10 +206,7 @@ public class VoIPPreNotificationService { // } extends Service implements AudioM
         endIntent.setAction(context.getPackageName() + ".DECLINE_CALL");
         endIntent.putExtra("call_id", call_id);
         CharSequence endTitle = LocaleController.getString(R.string.VoipDeclineCall);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            endTitle = new SpannableString(endTitle);
-            ((SpannableString) endTitle).setSpan(new ForegroundColorSpan(0xFFF44336), 0, endTitle.length(), 0);
-        }
+        
         final PendingIntent endPendingIntent =
             PendingIntent.getBroadcast(
                 context,
@@ -222,10 +219,7 @@ public class VoIPPreNotificationService { // } extends Service implements AudioM
         answerIntent.setAction(context.getPackageName() + ".ANSWER_CALL");
         answerIntent.putExtra("call_id", call_id);
         CharSequence answerTitle = LocaleController.getString(R.string.VoipAnswerCall);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            answerTitle = new SpannableString(answerTitle);
-            ((SpannableString) answerTitle).setSpan(new ForegroundColorSpan(0xFF00AA00), 0, answerTitle.length(), 0);
-        }
+        
         final PendingIntent answerPendingIntent =
             PendingIntent.getActivity(
                 context,
@@ -235,10 +229,10 @@ public class VoIPPreNotificationService { // } extends Service implements AudioM
             );
 
         builder.setPriority(Notification.PRIORITY_MAX);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+        
             builder.setShowWhen(false);
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
+        
             builder.setColor(0xff2ca5e0);
             builder.setVibrate(new long[0]);
             builder.setCategory(Notification.CATEGORY_CALL);
@@ -246,7 +240,7 @@ public class VoIPPreNotificationService { // } extends Service implements AudioM
             if (user != null && !TextUtils.isEmpty(user.phone)) {
                 builder.addPerson("tel:" + user.phone);
             }
-        }
+        
 
         final Intent hideIntent = new Intent(ApplicationLoader.applicationContext, VoIPActionsReceiver.class);
         hideIntent.setAction(context.getPackageName() + ".HIDE_CALL");
@@ -351,15 +345,13 @@ public class VoIPPreNotificationService { // } extends Service implements AudioM
                         duration *= 2;
                     }
                     long[] pattern = new long[]{0, duration, 500};
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    
                         vibrator.vibrate(
                                 VibrationEffect.createWaveform(pattern, 0),
                                 new VibrationAttributes.Builder()
                                     .setUsage(VibrationAttributes.USAGE_RINGTONE) // required for background apps
                                     .build());
-                    } else {
-                        vibrator.vibrate(pattern, 0);
-                    }
+                    
                 }
             }
         }
@@ -438,7 +430,7 @@ public class VoIPPreNotificationService { // } extends Service implements AudioM
             }
             return;
         }
-        if (Build.VERSION.SDK_INT >= 19 && XiaomiUtilities.isMIUI() && !XiaomiUtilities.isCustomPermissionGranted(XiaomiUtilities.OP_SHOW_WHEN_LOCKED)) {
+        if (XiaomiUtilities.isMIUI() && !XiaomiUtilities.isCustomPermissionGranted(XiaomiUtilities.OP_SHOW_WHEN_LOCKED)) {
             if (((KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE)).inKeyguardRestrictedInputMode()) {
                 if (BuildVars.LOGS_ENABLED) {
                     FileLog.e("MIUI: no permission to show when locked but the screen is locked. ¯\\_(ツ)_/¯");
@@ -483,11 +475,9 @@ public class VoIPPreNotificationService { // } extends Service implements AudioM
         final int account = pendingVoIP.getIntExtra("account", UserConfig.selectedAccount);
         pendingVoIP.putExtra("openFragment", true);
         pendingVoIP.putExtra("accept", false);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        
             context.startForegroundService(pendingVoIP);
-        } else {
-            context.startService(pendingVoIP);
-        }
+        
         pendingVoIP = null;
         dismiss(context, true);
         return true;
@@ -522,11 +512,9 @@ public class VoIPPreNotificationService { // } extends Service implements AudioM
                 }
                 return;
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            
                 context.startForegroundService(pendingVoIP);
-            } else {
-                context.startService(pendingVoIP);
-            }
+            
             pendingVoIP = null;
         }
         dismiss(context, true);

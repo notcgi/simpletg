@@ -67,48 +67,7 @@ public class FeaturesPageView extends BaseListPageView {
 
         MessagesController messagesController = MessagesController.getInstance(UserConfig.selectedAccount);
         SparseIntArray order = null;
-        if (false && type == FEATURES_STORIES) {
-            itemsTmp.add(new Item(VIEW_TYPE_ITEM, R.drawable.msg_stories_order,
-                    LocaleController.getString(R.string.PremiumStoriesPriority),
-                    LocaleController.getString(R.string.PremiumStoriesPriorityDescription),
-                    PremiumPreviewFragment.PREMIUM_FEATURE_STORIES_PRIORITY_ORDER
-            ));
-            itemsTmp.add(new Item(VIEW_TYPE_ITEM, R.drawable.msg_stories_stealth,
-                    LocaleController.getString(R.string.PremiumStoriesStealth),
-                    LocaleController.getString(R.string.PremiumStoriesStealthDescription),
-                    PremiumPreviewFragment.PREMIUM_FEATURE_STORIES_STEALTH_MODE
-            ));
-            itemsTmp.add(new Item(VIEW_TYPE_ITEM, R.drawable.menu_quality_hd,
-                    LocaleController.getString(R.string.PremiumStoriesQuality),
-                    LocaleController.getString(R.string.PremiumStoriesQualityDescription),
-                    PremiumPreviewFragment.PREMIUM_FEATURE_STORIES_QUALITY
-            ));
-            itemsTmp.add(new Item(VIEW_TYPE_ITEM, R.drawable.msg_stories_views,
-                    LocaleController.getString(R.string.PremiumStoriesViews),
-                    LocaleController.getString(R.string.PremiumStoriesViewsDescription),
-                    PremiumPreviewFragment.PREMIUM_FEATURE_STORIES_VIEWS_HISTORY
-            ));
-            itemsTmp.add(new Item(VIEW_TYPE_ITEM, R.drawable.msg_stories_timer,
-                    LocaleController.getString(R.string.PremiumStoriesExpiration),
-                    LocaleController.getString(R.string.PremiumStoriesExpirationDescription),
-                    PremiumPreviewFragment.PREMIUM_FEATURE_STORIES_EXPIRATION_DURATION
-            ));
-            itemsTmp.add(new Item(VIEW_TYPE_ITEM, R.drawable.msg_stories_save,
-                    LocaleController.getString(R.string.PremiumStoriesSaveToGallery),
-                    LocaleController.getString(R.string.PremiumStoriesSaveToGalleryDescription),
-                    PremiumPreviewFragment.PREMIUM_FEATURE_STORIES_SAVE_TO_GALLERY
-            ));
-            itemsTmp.add(new Item(VIEW_TYPE_ITEM, R.drawable.msg_stories_caption,
-                    LocaleController.getString(R.string.PremiumStoriesCaption),
-                    LocaleController.getString(R.string.PremiumStoriesCaptionDescription),
-                    PremiumPreviewFragment.PREMIUM_FEATURE_STORIES_CAPTION
-            ));
-            itemsTmp.add(new Item(VIEW_TYPE_ITEM, R.drawable.msg_stories_link,
-                    LocaleController.getString(R.string.PremiumStoriesFormatting),
-                    LocaleController.getString(R.string.PremiumStoriesFormattingDescription),
-                    PremiumPreviewFragment.PREMIUM_FEATURE_STORIES_LINKS_AND_FORMATTING
-            ));
-        } else if (type == FEATURES_BUSINESS) {
+        if (type == FEATURES_BUSINESS) {
             order = messagesController.businessFeaturesTypesToPosition;
             itemsTmp.add(new Item(VIEW_TYPE_ITEM, R.drawable.menu_premium_location,
                     LocaleController.getString(R.string.PremiumBusinessLocation),
@@ -263,35 +222,7 @@ public class FeaturesPageView extends BaseListPageView {
 
         public HeaderView(Context context) {
             super(context);
-            if (false && type == FEATURES_STORIES) {
-                height = dp(150);
-
-                imageView = new BackupImageView(context);
-                imageView.setRoundRadius((int) (dp(65) / 2f));
-                addView(imageView, LayoutHelper.createFrame(65, 65, Gravity.CENTER_HORIZONTAL, 0, 32, 0, 0));
-
-                TLRPC.User user = UserConfig.getInstance(UserConfig.selectedAccount).getCurrentUser();
-                AvatarDrawable avatarDrawable = new AvatarDrawable();
-                avatarDrawable.setInfo(user);
-                imageView.getImageReceiver().setForUserOrChat(user, avatarDrawable);
-
-                TextView textView = new TextView(context);
-                textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
-                textView.setTypeface(AndroidUtilities.bold());
-                textView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
-                textView.setText(LocaleController.getString(R.string.UpgradedStories));
-                addView(textView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 111, 0, 0));
-
-                gradientTools.isLinear = true;
-                gradientTools.isDiagonal = true;
-                gradientTools.setColors(
-                        Theme.getColor(Theme.key_premiumGradient2),
-                        Theme.getColor(Theme.key_premiumGradient1)
-                );
-                gradientTools.paint.setStyle(Paint.Style.STROKE);
-                gradientTools.paint.setStrokeCap(Paint.Cap.ROUND);
-                gradientTools.paint.setStrokeWidth(AndroidUtilities.dpf2(3.3f));
-            } else if (type == FEATURES_BUSINESS) {
+            if (type == FEATURES_BUSINESS) {
                 starParticlesView = new StarParticlesView(context) {
                     @Override
                     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -365,22 +296,7 @@ public class FeaturesPageView extends BaseListPageView {
 
         @Override
         protected void dispatchDraw(Canvas canvas) {
-            if (false && type == FEATURES_STORIES) {
-                imageView.getHitRect(AndroidUtilities.rectTmp2);
-                AndroidUtilities.rectTmp.set(AndroidUtilities.rectTmp2);
-                AndroidUtilities.rectTmp.inset(-dp(5), -dp(5));
-                gradientTools.setBounds(AndroidUtilities.rectTmp);
-                int storiesCount = 7;
-                float step = 360 / (float) storiesCount;
-                int gapLen = 5;
-                for (int i = 0; i < storiesCount; i++) {
-                    float startAngle = step * i - 90;
-                    float endAngle = startAngle + step;
-                    startAngle += gapLen;
-                    endAngle -= gapLen;
-                    canvas.drawArc(AndroidUtilities.rectTmp, startAngle, (endAngle - startAngle), false, gradientTools.paint);
-                }
-            }
+            
             super.dispatchDraw(canvas);
         }
 

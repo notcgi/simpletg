@@ -585,9 +585,9 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
                     containerLayout.addView(frameLayout, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 60, Gravity.CENTER_HORIZONTAL));
                     containerLayout.setClipChildren(false);
                     TextView textView = new TextView(context);
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    
                         textView.setLetterSpacing(0.025f);
-                    }
+                    
                     textView.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
                     textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
                     containerLayout.addView(textView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 24, 80, 24, 0));

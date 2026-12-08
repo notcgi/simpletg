@@ -822,11 +822,9 @@ public class GroupCallPip implements NotificationCenter.NotificationCenterDelega
         windowLayoutParams.format = PixelFormat.TRANSLUCENT;
 
         if (AndroidUtilities.checkInlinePermissions(context)) {
-            if (Build.VERSION.SDK_INT >= 26) {
+            
                 windowLayoutParams.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
-            } else {
-                windowLayoutParams.type = WindowManager.LayoutParams.TYPE_SYSTEM_ALERT;
-            }
+            
         } else {
             windowLayoutParams.type = WindowManager.LayoutParams.LAST_APPLICATION_WINDOW;
         }
@@ -1046,7 +1044,7 @@ public class GroupCallPip implements NotificationCenter.NotificationCenterDelega
     }
 
     public static boolean checkInlinePermissions() {
-        if (Build.VERSION.SDK_INT < 23 || ApplicationLoader.canDrawOverlays) {
+        if (ApplicationLoader.canDrawOverlays) {
             return true;
         }
         return false;

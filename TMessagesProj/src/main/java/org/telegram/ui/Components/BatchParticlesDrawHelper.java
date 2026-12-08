@@ -13,7 +13,7 @@ public class BatchParticlesDrawHelper {
 
     @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.Q)
     public static boolean isAvailable() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
+        return true;
     }
 
     public static void draw(Canvas canvas, BatchParticlesBuffer buffer, int vertexCount, Paint paint) {
@@ -32,9 +32,9 @@ public class BatchParticlesDrawHelper {
 
     public static Paint createBatchParticlesPaint(Bitmap bitmap) {
         final BitmapShader bitmapShader = new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        
             bitmapShader.setFilterMode(BitmapShader.FILTER_MODE_LINEAR);
-        }
+        
 
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setShader(bitmapShader);

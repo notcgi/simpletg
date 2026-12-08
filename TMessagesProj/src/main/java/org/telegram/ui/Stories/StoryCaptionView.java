@@ -809,7 +809,7 @@ public class StoryCaptionView extends NestedScrollView implements ItemOptions.Sc
         public void setPressed(boolean pressed, float x, float y) {
             bounce.setPressed(pressed);
             ripple.setState(pressed ? new int[] {android.R.attr.state_pressed, android.R.attr.state_enabled} : new int[] {});
-            if (pressed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (pressed) {
                 ripple.setHotspot(x, y);
             }
         }
@@ -1495,15 +1495,13 @@ public class StoryCaptionView extends NestedScrollView implements ItemOptions.Sc
         }
 
         private StaticLayout makeTextLayout(TextPaint textPaint, CharSequence string, int width) {
-            if (Build.VERSION.SDK_INT >= 24) {
+            
                 return StaticLayout.Builder.obtain(string, 0, string.length(), textPaint, width)
                         .setBreakStrategy(StaticLayout.BREAK_STRATEGY_SIMPLE)
                         .setHyphenationFrequency(StaticLayout.HYPHENATION_FREQUENCY_NONE)
                         .setAlignment(LocaleController.isRTL ? StaticLayoutEx.ALIGN_RIGHT() : StaticLayoutEx.ALIGN_LEFT())
                         .build();
-            } else {
-                return new StaticLayout(string, textPaint, width, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
-            }
+            
         }
 
         public Paint getPaint() {

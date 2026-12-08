@@ -33,7 +33,7 @@ public class StaticLayoutEx {
     }
 
     public static StaticLayout createStaticLayout2(CharSequence source, TextPaint paint, int width, Layout.Alignment align, float spacingmult, float spacingadd, boolean includepad, TextUtils.TruncateAt ellipsize, int ellipsisWidth, int maxLines) {
-        if (Build.VERSION.SDK_INT >= 23) {
+        
             StaticLayout.Builder builder = StaticLayout.Builder.obtain(source, 0, source.length(), paint, ellipsisWidth)
                     .setAlignment(align)
                     .setLineSpacing(spacingadd, spacingmult)
@@ -44,9 +44,7 @@ public class StaticLayoutEx {
                     .setBreakStrategy(StaticLayout.BREAK_STRATEGY_HIGH_QUALITY)
                     .setHyphenationFrequency(StaticLayout.HYPHENATION_FREQUENCY_NONE);
             return builder.build();
-        } else {
-            return createStaticLayout(source, paint, width, align, spacingmult, spacingadd, includepad, ellipsize, ellipsisWidth, maxLines, true);
-        }
+        
     }
 
     public static StaticLayout createStaticLayout(CharSequence source, TextPaint paint, int width, Layout.Alignment align, float spacingmult, float spacingadd, boolean includepad, TextUtils.TruncateAt ellipsize, int ellipsisWidth, int maxLines) {
@@ -64,7 +62,7 @@ public class StaticLayoutEx {
                 return new StaticLayout(text, 0, text.length(), paint, outerWidth, align, spacingMult, spacingAdd, includePad);
             } else {
                 StaticLayout layout;
-                if (Build.VERSION.SDK_INT >= 23) {
+                
                     StaticLayout.Builder builder = StaticLayout.Builder.obtain(source, 0, source.length(), paint, outerWidth)
                             .setAlignment(align)
                             .setLineSpacing(spacingAdd, spacingMult)
@@ -95,9 +93,7 @@ public class StaticLayoutEx {
                             .setHyphenationFrequency(StaticLayout.HYPHENATION_FREQUENCY_NONE);
                         layout = builder.build();
                     }
-                } else {
-                    layout = new StaticLayout(source, paint, outerWidth, align, spacingMult, spacingAdd, includePad);
-                }
+                
                 if (layout.getLineCount() <= maxLines) {
                     return layout;
                 } else {
@@ -115,8 +111,8 @@ public class StaticLayoutEx {
                     }
                     SpannableStringBuilder stringBuilder = new SpannableStringBuilder(source.subSequence(0, Math.max(0, off - 3)));
                     stringBuilder.append("\u2026");
-                    if (Build.VERSION.SDK_INT >= 23) {
-                        StaticLayout.Builder builder = StaticLayout.Builder.obtain(stringBuilder, 0, stringBuilder.length(), paint, outerWidth)
+                    
+                        StaticLayout.Builder builder2 = StaticLayout.Builder.obtain(stringBuilder, 0, stringBuilder.length(), paint, outerWidth)
                                 .setAlignment(align)
                                 .setLineSpacing(spacingAdd, spacingMult)
                                 .setIncludePad(includePad)
@@ -125,10 +121,8 @@ public class StaticLayoutEx {
                                 .setMaxLines(maxLines)
                                 .setBreakStrategy(canContainUrl ? StaticLayout.BREAK_STRATEGY_HIGH_QUALITY : StaticLayout.BREAK_STRATEGY_SIMPLE)
                                 .setHyphenationFrequency(StaticLayout.HYPHENATION_FREQUENCY_NONE);
-                        return builder.build();
-                    } else {
-                        return new StaticLayout(stringBuilder, paint, outerWidth, align, spacingMult, spacingAdd, includePad);
-                    }
+                        return builder2.build();
+                    
                 }
             }
         } catch (Exception e) {

@@ -142,7 +142,7 @@ public class HeaderCell extends FrameLayout {
     }
 
     public void setBoostViaGifsText(TLRPC.Chat currentChat) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
             setOutlineProvider(new ViewOutlineProvider() {
                 @Override
                 public void getOutline(View view, Outline outline) {
@@ -151,7 +151,7 @@ public class HeaderCell extends FrameLayout {
                 }
             });
             setClipToOutline(true);
-        }
+        
         MarginLayoutParams lp = (MarginLayoutParams) getLayoutParams();
         lp.topMargin = -AndroidUtilities.dp(6);
         setLayoutParams(lp);

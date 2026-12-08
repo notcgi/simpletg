@@ -210,14 +210,9 @@ public class HeaderCell extends FrameLayout {
     @Override
     public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
         super.onInitializeAccessibilityNodeInfo(info);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        
             info.setHeading(true);
-        } else {
-            AccessibilityNodeInfo.CollectionItemInfo collection = info.getCollectionItemInfo();
-            if (collection != null) {
-                info.setCollectionItemInfo(AccessibilityNodeInfo.CollectionItemInfo.obtain(collection.getRowIndex(), collection.getRowSpan(), collection.getColumnIndex(), collection.getColumnSpan(), true));
-            }
-        }
+        
         info.setEnabled(true);
     }
 

@@ -94,7 +94,7 @@ import java.util.TimerTask;
 import me.vkryl.android.animator.FactorAnimator;
 
 public class InviteContactsActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, View.OnClickListener, FactorAnimator.Target, WindowAnimatedInsetsProvider.Listener {
-    private final int ADDITIONAL_LIST_HEIGHT_DP = Build.VERSION.SDK_INT >= 31 ? 48 : 0;
+    private final int ADDITIONAL_LIST_HEIGHT_DP =48;
 
     private static final int ANIMATOR_ID_SELECTED_CONTAINER_HEIGHT = 3;
     private final FactorAnimator animatorSelectorContainerHeight = new FactorAnimator(ANIMATOR_ID_SELECTED_CONTAINER_HEIGHT,
@@ -290,13 +290,10 @@ public class InviteContactsActivity extends BaseFragment implements Notification
     public InviteContactsActivity() {
         super();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        
             scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
             iBlur3SourceGlassFrosted = new BlurredBackgroundSourceRenderNode(null);
-        } else {
-            scrollableViewNoiseSuppressor = null;
-            iBlur3SourceGlassFrosted = null;
-        }
+        
     }
 
     @Override
@@ -370,7 +367,7 @@ public class InviteContactsActivity extends BaseFragment implements Notification
         fragmentView = contentView = new FrameLayout(context) {
             @Override
             protected void dispatchDraw(@NonNull Canvas canvas) {
-                if (Build.VERSION.SDK_INT >= 31 && scrollableViewNoiseSuppressor != null) {
+                if (scrollableViewNoiseSuppressor != null) {
                     blur3_InvalidateBlur();
                     final int width = getMeasuredWidth();
                     final int height = getMeasuredHeight();
@@ -525,7 +522,7 @@ public class InviteContactsActivity extends BaseFragment implements Notification
 //                final boolean shadowVisible = !(firstVisibleItem == 0 && firstViewTop >= listView.getPaddingTop());
 //                headerShadowView.setShadowVisible(shadowVisible, true);
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableViewNoiseSuppressor != null) {
+                if (scrollableViewNoiseSuppressor != null) {
                     scrollableViewNoiseSuppressor.onScrolled(dx, dy);
                     blur3_InvalidateBlur();
                 }
@@ -1143,7 +1140,7 @@ public class InviteContactsActivity extends BaseFragment implements Notification
     }
 
     private void blur3_InvalidateBlur() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
+        if (scrollableViewNoiseSuppressor == null) {
             return;
         }
 

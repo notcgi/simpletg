@@ -17,16 +17,16 @@ public final class PlatformMediaCodecs {
         String mime = format.getString(MediaFormat.KEY_MIME);
         ArrayList<MediaCodecInfo> candidates = new ArrayList<>();
         for (MediaCodecInfo codec : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
-            if (codec.isEncoder() || Build.VERSION.SDK_INT >= 29 && codec.isAlias()) continue;
+            if (codec.isEncoder() || codec.isAlias()) continue;
             try {
                 if (codec.getCapabilitiesForType(mime).isFormatSupported(format)) candidates.add(codec);
             } catch (IllegalArgumentException ignored) {
                 // This codec does not advertise the requested MIME type.
             }
         }
-        if (Build.VERSION.SDK_INT >= 29) {
+        
             candidates.sort((a, b) -> Boolean.compare(b.isHardwareAccelerated(), a.isHardwareAccelerated()));
-        }
+        
         IOException failure = new IOException("No platform decoder for " + mime);
         for (MediaCodecInfo codec : candidates) {
             try {

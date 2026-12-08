@@ -234,7 +234,7 @@ public class CustomEmojiReactionsWindow {
                 containerView.invalidate();
             }
         };
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
             selectAnimatedEmojiDialog.setOutlineProvider(new ViewOutlineProvider() {
                 final Rect rect = new Rect();
                 final RectF rectTmp = new RectF();
@@ -250,7 +250,7 @@ public class CustomEmojiReactionsWindow {
                 }
             });
             selectAnimatedEmojiDialog.setClipToOutline(true);
-        }
+        
         if (reactionsContainerLayout != null) {
             selectAnimatedEmojiDialog.setPaused(reactionsContainerLayout.paused, reactionsContainerLayout.pausedExceptSelected);
         }
@@ -453,9 +453,9 @@ public class CustomEmojiReactionsWindow {
             reactionsContainerLayout.setCustomEmojiEnterProgress(Utilities.clamp(enterTransitionProgress, 1f, 0));
             invalidatePath = true;
             containerView.invalidate();
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            
                 selectAnimatedEmojiDialog.invalidateOutline();
-            }
+            
             if (cascadeAnimation) {
                 updateCascadeEnter(enterTransitionProgress, enter);
             }
@@ -470,9 +470,9 @@ public class CustomEmojiReactionsWindow {
                 updateContainersAlpha();
                 updateContentPosition();
                 checkAnimationEnd(enter);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                
                     selectAnimatedEmojiDialog.invalidateOutline();
-                }
+                
                 enterTransitionProgress = enter ? 1f : 0f;
                 if (enter) {
                     enterTransitionFinished = true;
@@ -1093,7 +1093,7 @@ public class CustomEmojiReactionsWindow {
                 canvas.restoreToCount(restoreCount);
             }
 
-            boolean beforeLollipop = Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP;
+            boolean beforeLollipop = false;
             if (beforeLollipop) {
                 if (invalidatePath) {
                     invalidatePath = false;

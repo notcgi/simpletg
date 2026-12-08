@@ -1499,10 +1499,10 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
                     items.add(ItemInner.asSetting(2, getString("PopupNotification", R.string.PopupNotification), getPopupOption()));
                 }
 
-                if (Build.VERSION.SDK_INT >= 21) {
+                
                     priorityRow = items.size();
                     items.add(ItemInner.asSetting(4, getString("NotificationsImportance", R.string.NotificationsImportance), getPriorityOption()));
-                }
+                
 
                 items.add(ItemInner.asExpand(getString(R.string.NotifyLessOptions), false));
             } else {

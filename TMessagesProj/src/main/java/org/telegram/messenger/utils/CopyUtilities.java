@@ -40,11 +40,9 @@ public class CopyUtilities {
     public static Spannable fromHTML(String html) {
         Spanned spanned;
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            
                 spanned = Html.fromHtml("<inject>" + html + "</inject>", Html.FROM_HTML_MODE_COMPACT, null, new HTMLTagAttributesHandler(new HTMLTagHandler()));
-            } else {
-                spanned = Html.fromHtml("<inject>" + html + "</inject>", null, new HTMLTagAttributesHandler(new HTMLTagHandler()));
-            }
+            
         } catch (Exception e) {
             FileLog.e("Html.fromHtml", e);
             return null;

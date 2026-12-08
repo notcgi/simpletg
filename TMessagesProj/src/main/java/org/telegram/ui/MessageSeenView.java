@@ -122,11 +122,9 @@ public class MessageSeenView extends FrameLayout {
                         }
                         TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(peerId);
                         allPeers.add(new Pair<>(peerId, date));
-                        if (true || user == null) {
+                        
                             unknownUsers.add(peerId);
-                        } else {
-                            usersLocal.put(peerId, user);
-                        }
+                        
                     } else if (object instanceof Long) {
                         Long peerId = (Long) object;
                         if (finalFromId == peerId) {
@@ -135,19 +133,15 @@ public class MessageSeenView extends FrameLayout {
                         if (peerId > 0) {
                             TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(peerId);
                             allPeers.add(new Pair<>(peerId, 0));
-                            if (true || user == null) {
+                            
                                 unknownUsers.add(peerId);
-                            } else {
-                                usersLocal.put(peerId, user);
-                            }
+                            
                         } else {
                             TLRPC.Chat chat1 = MessagesController.getInstance(currentAccount).getChat(-peerId);
                             allPeers.add(new Pair<>(peerId, 0));
-                            if (true || chat1 == null) {
+                            
                                 unknownChats.add(peerId);
-                            } else {
-                                usersLocal.put(peerId, chat1);
-                            }
+                            
                         }
                     }
                 }

@@ -648,7 +648,7 @@ public class ConnectionsManager extends BaseController {
         String installer = "";
         try {
             Context context = ApplicationLoader.applicationContext;
-            if (Build.VERSION.SDK_INT >= 30) {
+            
                 InstallSourceInfo installSourceInfo = context.getPackageManager().getInstallSourceInfo(context.getPackageName());
                 if (installSourceInfo != null) {
                     installer = installSourceInfo.getInitiatingPackageName();
@@ -656,9 +656,7 @@ public class ConnectionsManager extends BaseController {
                         installer = installSourceInfo.getInstallingPackageName();
                     }
                 }
-            } else {
-                installer = context.getPackageManager().getInstallerPackageName(context.getPackageName());
-            }
+            
         } catch (Throwable ignore) {
 
         }
@@ -1051,9 +1049,7 @@ public class ConnectionsManager extends BaseController {
 
     @SuppressLint("NewApi")
     protected byte getIpStrategy() {
-        if (Build.VERSION.SDK_INT < 19) {
-            return USE_IPV4_ONLY;
-        }
+        
         if (BuildVars.LOGS_ENABLED) {
             try {
                 NetworkInterface networkInterface;

@@ -340,9 +340,9 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             addView(sizeBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 38, Gravity.LEFT | Gravity.TOP, 5, 5, 39, 0));
 
             messagesCell = new ThemePreviewMessagesCell(context, parentLayout, 0);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            
                 messagesCell.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-            }
+            
             addView(messagesCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 0, 53, 0, 0));
         }
 
@@ -706,9 +706,9 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             nightDisabledRow = rowCount++;  // TYPE_THEME_TYPE
             nightScheduledRow = rowCount++; // TYPE_THEME_TYPE
             nightAutomaticRow = rowCount++;
-            if (Build.VERSION.SDK_INT >= 29) {
+            
                 nightSystemDefaultRow = rowCount++;
-            }
+            
             nightTypeInfoRow = rowCount++;
             if (Theme.selectedAutoNightType == Theme.AUTO_NIGHT_TYPE_SCHEDULED) {
                 scheduleHeaderRow = rowCount++;
@@ -1637,7 +1637,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
 
     private void updateSunTime(Location lastKnownLocation, boolean forceUpdate) {
         LocationManager locationManager = (LocationManager) ApplicationLoader.applicationContext.getSystemService(Context.LOCATION_SERVICE);
-        if (Build.VERSION.SDK_INT >= 23) {
+        
             Activity activity = getParentActivity();
             if (activity != null) {
                 if (activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
@@ -1645,7 +1645,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                     return;
                 }
             }
-        }
+        
         if (getParentActivity() != null) {
             if (!getParentActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS)) {
                 return;
@@ -2125,16 +2125,14 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                         }
                         Intent intent = new Intent(Intent.ACTION_SEND);
                         intent.setType("text/xml");
-                        if (Build.VERSION.SDK_INT >= 24) {
+                        
                             try {
                                 intent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", finalFile));
                                 intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                             } catch (Exception ignore) {
                                 intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(finalFile));
                             }
-                        } else {
-                            intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(finalFile));
-                        }
+                        
                         startActivityForResult(Intent.createChooser(intent, getString("ShareFile", R.string.ShareFile)), 500);
                     } catch (Exception e) {
                         FileLog.e(e);
@@ -2396,9 +2394,9 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                             return super.onInterceptTouchEvent(e);
                         }
                     };
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                    
                         messagesCell.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-                    }
+                    
                     view = messagesCell;
                     break;
                 case TYPE_DEFAULT_THEMES_PREVIEW:

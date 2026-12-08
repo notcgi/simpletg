@@ -209,18 +209,16 @@ public class VoIPPiPView implements VoIPService.StateListener, IPipSourceDelegat
         windowLayoutParams.format = PixelFormat.TRANSLUCENT;
 
         if (AndroidUtilities.checkInlinePermissions(context)) {
-            if (Build.VERSION.SDK_INT >= 26) {
+            
                 windowLayoutParams.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
-            } else {
-                windowLayoutParams.type = WindowManager.LayoutParams.TYPE_SYSTEM_ALERT;
-            }
+            
         } else {
             windowLayoutParams.type = WindowManager.LayoutParams.LAST_APPLICATION_WINDOW;
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
             windowLayoutParams.flags |= WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS;
-        }
+        
 
         windowLayoutParams.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED |
@@ -634,7 +632,7 @@ public class VoIPPiPView implements VoIPService.StateListener, IPipSourceDelegat
             super(context);
 
             touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            
                 setOutlineProvider(new ViewOutlineProvider() {
                     @TargetApi(Build.VERSION_CODES.LOLLIPOP)
                     @Override
@@ -643,7 +641,7 @@ public class VoIPPiPView implements VoIPService.StateListener, IPipSourceDelegat
                     }
                 });
                 setClipToOutline(true);
-            }
+            
         }
 
         @Override
@@ -851,9 +849,9 @@ public class VoIPPiPView implements VoIPService.StateListener, IPipSourceDelegat
                         pipViewExpanded.floatingView.setScaleY(sc);
                         pipViewExpanded.floatingView.invalidate();
                         pipViewExpanded.windowView.invalidate();
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        
                             pipViewExpanded.floatingView.invalidateOutline();
-                        }
+                        
                     });
                     valueAnimator.addListener(new AnimatorListenerAdapter() {
                         @Override
@@ -891,9 +889,9 @@ public class VoIPPiPView implements VoIPService.StateListener, IPipSourceDelegat
                         expandedInstance.floatingView.setScaleX(sc);
                         expandedInstance.floatingView.setScaleY(sc);
                         expandedInstance.floatingView.invalidate();
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        
                             expandedInstance.floatingView.invalidateOutline();
-                        }
+                        
                         expandedInstance.windowView.invalidate();
                     }
                 });

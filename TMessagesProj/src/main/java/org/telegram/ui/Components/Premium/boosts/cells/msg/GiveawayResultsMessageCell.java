@@ -213,9 +213,9 @@ public class GiveawayResultsMessageCell {
                 Rect rect = clickRect[i];
                 if (rect.contains(x, y)) {
                     pressedPos = i;
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    
                         selectorDrawable.setHotspot(x, y);
-                    }
+                    
                     isButtonPressed = true;
                     setButtonPressed(true);
                     return true;

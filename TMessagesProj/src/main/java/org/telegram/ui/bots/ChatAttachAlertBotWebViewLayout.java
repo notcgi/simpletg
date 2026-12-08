@@ -729,9 +729,9 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
         private Object renderNode;
         public Object getRenderNode() {
             if (renderNode == null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                
                     renderNode = new RenderNode("WebViewSwipeContainer");
-                }
+                
             }
             return renderNode;
         }
@@ -1124,12 +1124,9 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
 
             MotionEvent rawEvent = MotionEvent.obtain(ev);
             int index = ev.getActionIndex();
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            
                 rawEvent.setLocation(ev.getRawX(index), ev.getRawY(index));
-            } else {
-                float offsetX = ev.getRawX() - ev.getX(), offsetY = ev.getRawY() - ev.getY();
-                rawEvent.setLocation(ev.getX(index) + offsetX, ev.getY(index) + offsetY);
-            }
+            
             boolean detector = gestureDetector.onTouchEvent(rawEvent);
             rawEvent.recycle();
 

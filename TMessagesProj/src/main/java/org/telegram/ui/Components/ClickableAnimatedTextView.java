@@ -85,9 +85,9 @@ public class ClickableAnimatedTextView extends AnimatedTextView {
         if (event.getAction() == MotionEvent.ACTION_DOWN && hit) {
             pressed = true;
             if (backgroundDrawable != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                
                     backgroundDrawable.setHotspot(event.getX(), event.getY());
-                }
+                
                 backgroundDrawable.setState(new int[]{android.R.attr.state_pressed, android.R.attr.state_enabled});
             }
             invalidate();

@@ -617,9 +617,9 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                 bottomInset = lastInsets.getSystemWindowInsetBottom();
                 leftInset = lastInsets.getSystemWindowInsetLeft();
                 rightInset = lastInsets.getSystemWindowInsetRight();
-                if (Build.VERSION.SDK_INT >= 29) {
+                
                     bottomInset += getAdditionalMandatoryOffsets();
-                }
+                
                 if (keyboardVisible && rect.bottom != 0 && rect.top != 0) {
                     bottomInset -= keyboardHeight;
                 }
@@ -632,9 +632,9 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             navigationBarHeight = 0;
             if (lastInsets != null && !occupyNavigationBar) {
                 int inset = (int) (lastInsets.getSystemWindowInsetBottom() * (1f - hideSystemVerticalInsetsProgress));
-                if (Build.VERSION.SDK_INT >= 29) {
+                
                     inset += getAdditionalMandatoryOffsets();
-                }
+                
                 if (!occupyNavigationBarWithoutKeyboard || inset > AndroidUtilities.navigationBarHeight + dp(10)) {
                     height -= inset;
                 }
@@ -690,9 +690,9 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                         t = 0;
                     } else if (!occupyNavigationBar) {
                         t -= lastInsets.getSystemWindowInsetBottom() * (1f - hideSystemVerticalInsetsProgress) - (drawNavigationBar ? 0 : getBottomInset());
-                        if (Build.VERSION.SDK_INT >= 29) {
+                        
                             t -= getAdditionalMandatoryOffsets();
-                        }
+                        
                     }
                 }
                 int l = ((right - left) - containerView.getMeasuredWidth()) / 2;
@@ -829,21 +829,19 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                     internalBackgroundPaint);
             }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            
                 if (navBarColorKey >= 0) {
                     backgroundPaint.setColor(getThemedColor(navBarColorKey));
                 } else {
                     backgroundPaint.setColor(navBarColor);
                 }
-            } else {
-                backgroundPaint.setColor(0xff000000);
-            }
+            
             if (drawDoubleNavigationBar && !shouldOverlayCameraViewOverNavBar()) {
                 drawNavigationBar(canvas, 1f);
             }
             if (backgroundPaint.getAlpha() < 255 && drawNavigationBar) {
                 float translation = 0;
-                if (scrollNavBar || Build.VERSION.SDK_INT >= 29 && getAdditionalMandatoryOffsets() > 0) {
+                if (scrollNavBar || getAdditionalMandatoryOffsets() > 0) {
                     float dist = containerView.getMeasuredHeight() - containerView.getTranslationY();
                     translation = Math.max(0, getBottomInset() - dist);
                 }
@@ -895,7 +893,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             boolean restore = false;
             if (backgroundPaint.getAlpha() < 255 && drawNavigationBar) {
                 float translation = 0;
-                if (scrollNavBar || Build.VERSION.SDK_INT >= 29 && getAdditionalMandatoryOffsets() > 0) {
+                if (scrollNavBar || getAdditionalMandatoryOffsets() > 0) {
                     float dist = containerView.getMeasuredHeight() - containerView.getTranslationY();
                     translation = Math.max(0, getBottomInset() - dist);
                 }
@@ -916,22 +914,20 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
         }
 
         public void drawNavigationBar(Canvas canvas, float alpha) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            
                 if (navBarColorKey >= 0) {
                     backgroundPaint.setColor(getThemedColor(navBarColorKey));
                 } else {
                     backgroundPaint.setColor(navBarColor);
                 }
-            } else {
-                backgroundPaint.setColor(0xff000000);
-            }
+            
             if (transitionFromRight && containerView.getVisibility() != View.VISIBLE) {
                 return;
             }
             if ((drawNavigationBar && bottomInset != 0) || currentPanTranslationY != 0) {
                 float translation = 0;
                 int navBarHeight = drawNavigationBar ? getBottomInset() : 0;
-                if (scrollNavBar || Build.VERSION.SDK_INT >= 29 && getAdditionalMandatoryOffsets() > 0) {
+                if (scrollNavBar || getAdditionalMandatoryOffsets() > 0) {
                     if (drawDoubleNavigationBar) {
                         translation = Math.max(0, Math.min(navBarHeight - currentPanTranslationY, containerView.getTranslationY()));
                     } else {
@@ -1209,14 +1205,12 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             drawDoubleNavigationBar = false;
         }
 
-        if (Build.VERSION.SDK_INT >= 30) {
+        
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
             if (edgeToEdge != EdgeToEdge.NONE) {
                 focusableSoftInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
             }
-        } else {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        }
+        
         ViewConfiguration vc = ViewConfiguration.get(context);
         touchSlop = vc.getScaledTouchSlop();
 
@@ -1275,18 +1269,14 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             container.setFitsSystemWindows(true);
             container.setOnApplyWindowInsetsListener((v, insets) -> {
                 processLegacyContainerInsets(insets);
-                if (Build.VERSION.SDK_INT >= 30) {
+                
                     return WindowInsets.CONSUMED;
-                } else {
-                    return insets.consumeSystemWindowInsets();
-                }
+                
             });
         }
-        if (Build.VERSION.SDK_INT >= 30) {
+        
             container.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
-        } else {
-            container.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
-        }
+        
 
         backDrawable.setAlpha(0);
 
@@ -1359,7 +1349,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             setContentView(container, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
 
-        if (useLightStatusBar && Build.VERSION.SDK_INT >= 23) {
+        if (useLightStatusBar) {
             int color = Theme.getColor(Theme.key_actionBarDefault, null, true);
             if (color == 0xffffffff) {
                 int flags = container.getSystemUiVisibility();
@@ -1367,7 +1357,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                 container.setSystemUiVisibility(flags);
             }
         }
-        if (useLightNavBar && Build.VERSION.SDK_INT >= 26) {
+        if (useLightNavBar) {
             AndroidUtilities.setLightNavigationBar(this, false);
         }
 
@@ -1501,9 +1491,9 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                 container.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_FULLSCREEN);
             }
             params.height = ViewGroup.LayoutParams.MATCH_PARENT;
-            if (Build.VERSION.SDK_INT >= 28) {
+            
                 params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-            }
+            
             window.setAttributes(params);
         }
     }
@@ -1515,7 +1505,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
 
     public void setUseLightStatusBar(boolean value) {
         useLightStatusBar = value;
-        if (Build.VERSION.SDK_INT >= 23) {
+        
             int color = Theme.getColor(Theme.key_actionBarDefault, null, true);
             int flags = container.getSystemUiVisibility();
             if (useLightStatusBar && color == 0xffffffff) {
@@ -1524,7 +1514,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                 flags &=~ View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
             }
             container.setSystemUiVisibility(flags);
-        }
+        
         if (attachedFragment != null) {
             LaunchActivity.instance.checkSystemBarColors(true, true, true);
         }
@@ -2348,7 +2338,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
     public int getLeftInset() {
         if (lastInsets != null) {
             float inset;
-            if (AVOID_SYSTEM_CUTOUT_FULLSCREEN && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && lastInsets.getDisplayCutout() != null) {
+            if (AVOID_SYSTEM_CUTOUT_FULLSCREEN && lastInsets.getDisplayCutout() != null) {
                 inset = lastInsets.getDisplayCutout().getSafeInsetLeft() + (lastInsets.getSystemWindowInsetLeft() - lastInsets.getDisplayCutout().getSafeInsetLeft()) * (1f - hideSystemVerticalInsetsProgress);
             } else {
                 inset = lastInsets.getSystemWindowInsetLeft() * (1f - hideSystemVerticalInsetsProgress);
@@ -2361,7 +2351,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
     public int getRightInset() {
         if (lastInsets != null) {
             float inset;
-            if (AVOID_SYSTEM_CUTOUT_FULLSCREEN && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && lastInsets.getDisplayCutout() != null) {
+            if (AVOID_SYSTEM_CUTOUT_FULLSCREEN && lastInsets.getDisplayCutout() != null) {
                 inset = lastInsets.getDisplayCutout().getSafeInsetRight() + (lastInsets.getSystemWindowInsetRight() - lastInsets.getDisplayCutout().getSafeInsetRight()) * (1f - hideSystemVerticalInsetsProgress);
             } else {
                 inset = lastInsets.getSystemWindowInsetRight() * (1f - hideSystemVerticalInsetsProgress);

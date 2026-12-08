@@ -278,7 +278,7 @@ public class LiveStoryPipOverlay implements NotificationCenter.NotificationCente
                 pipHeight = (int) (getSuggestedHeight() * scaleFactor);
                 AndroidUtilities.runOnUIThread(()->{
                     contentFrameLayout.invalidate();
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2 && contentFrameLayout.isInLayout()) {
+                    if (contentFrameLayout.isInLayout()) {
                         return;
                     }
                     contentFrameLayout.requestLayout();
@@ -352,12 +352,12 @@ public class LiveStoryPipOverlay implements NotificationCenter.NotificationCente
                 AndroidUtilities.updateViewLayout(windowManager, contentView, windowLayoutParams);
             }
         });
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+        
             scaleGestureDetector.setQuickScaleEnabled(false);
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
+        
             scaleGestureDetector.setStylusScaleEnabled(false);
-        }
+        
         gestureDetector = new GestureDetectorCompat(context, new GestureDetector.SimpleOnGestureListener() {
             private float startPipX, startPipY;
 
@@ -492,14 +492,9 @@ public class LiveStoryPipOverlay implements NotificationCenter.NotificationCente
 
             @Override
             public void draw(Canvas canvas) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                
                     super.draw(canvas);
-                } else {
-                    canvas.save();
-                    canvas.clipPath(path);
-                    super.draw(canvas);
-                    canvas.restore();
-                }
+                
             }
 
             @Override
@@ -537,7 +532,7 @@ public class LiveStoryPipOverlay implements NotificationCenter.NotificationCente
             }
         };
         contentView.addView(contentFrameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
             contentFrameLayout.setOutlineProvider(new ViewOutlineProvider() {
                 @Override
                 public void getOutline(View view, Outline outline) {
@@ -545,7 +540,7 @@ public class LiveStoryPipOverlay implements NotificationCenter.NotificationCente
                 }
             });
             contentFrameLayout.setClipToOutline(true);
-        }
+        
         contentFrameLayout.setBackgroundColor(Theme.getColor(Theme.key_voipgroup_actionBar));
 
         avatarImageView = new BackupImageView(context);

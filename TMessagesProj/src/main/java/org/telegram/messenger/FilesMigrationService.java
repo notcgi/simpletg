@@ -83,7 +83,7 @@ public class FilesMigrationService extends Service {
 
     public void migrateOldFolder() {
         File path = Environment.getExternalStorageDirectory();
-        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(SharedConfig.storageCacheDir)) {
+        if (!TextUtils.isEmpty(SharedConfig.storageCacheDir)) {
             ArrayList<File> dirs = AndroidUtilities.getRootDirs();
             if (dirs != null) {
                 for (int a = 0, N = dirs.size(); a < N; a++) {
@@ -190,7 +190,7 @@ public class FilesMigrationService extends Service {
         if (!Environment.isExternalStorageLegacy() || sharedPreferences.getBoolean("migration_to_scoped_storage_finished", false) || sharedPreferences.getInt("migration_to_scoped_storage_count", 0) >= 5 || wasShown || filesMigrationBottomSheet != null || isRunning) {
             return;
         }
-        if (Build.VERSION.SDK_INT >= 30) {
+        
             File path = Environment.getExternalStorageDirectory();
             if (!TextUtils.isEmpty(SharedConfig.storageCacheDir)) {
                 ArrayList<File> dirs = AndroidUtilities.getRootDirs();
@@ -206,7 +206,7 @@ public class FilesMigrationService extends Service {
             }
             File oldDirectory = new File(path, "Telegram");
             hasOldFolder = oldDirectory.exists();
-        }
+        
         if (hasOldFolder) {
             filesMigrationBottomSheet = new FilesMigrationBottomSheet(fragment);
             filesMigrationBottomSheet.show();
@@ -285,24 +285,21 @@ public class FilesMigrationService extends Service {
             Activity activity = fragment.getParentActivity();
             boolean canWrite = activity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
             boolean canRead = (
-                Build.VERSION.SDK_INT >= 33 && (
+                true && (
                     activity.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED &&
                     activity.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED &&
                     activity.checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED
-                ) ||
-                Build.VERSION.SDK_INT < 33 && activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+                ) && activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
             );
 
             if (!canRead || !canWrite) {
                 ArrayList<String> permissions = new ArrayList<>();
                 if (!canRead) {
-                    if (Build.VERSION.SDK_INT >= 33) {
+                    
                         permissions.add(Manifest.permission.READ_MEDIA_IMAGES);
                         permissions.add(Manifest.permission.READ_MEDIA_VIDEO);
                         permissions.add(Manifest.permission.READ_MEDIA_AUDIO);
-                    } else {
-                        permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE);
-                    }
+                    
                 }
                 if (!canWrite) {
                     permissions.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);

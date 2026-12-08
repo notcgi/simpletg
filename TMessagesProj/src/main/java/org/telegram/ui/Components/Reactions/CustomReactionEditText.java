@@ -51,9 +51,9 @@ public class CustomReactionEditText extends EditTextCaption {
         });
         setBackground(null);
         setIncludeFontPadding(true);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
             setShowSoftInputOnFocus(false);
-        }
+        
         setSingleLine(false);
         setMaxLines(50);
         InputFilter[] inputFilters = new InputFilter[1];
@@ -69,9 +69,9 @@ public class CustomReactionEditText extends EditTextCaption {
         setHintTextColor(getThemedColor(Theme.key_chat_messagePanelHint));
         setCursorColor(getThemedColor(Theme.key_chat_messagePanelCursor));
         setHandlesColor(getThemedColor(Theme.key_chat_TextSelectionCursor));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        
             setFallbackLineSpacing(false);
-        }
+        
         setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
                 removeReactionsSpan(true);

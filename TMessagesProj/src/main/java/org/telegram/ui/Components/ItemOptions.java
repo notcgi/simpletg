@@ -965,7 +965,7 @@ public class ItemOptions {
     public ItemOptions setScrimViewBackground(Drawable drawable) {
         this.scrimViewBackground = drawable;
         this.scrimViewBackgroundShadowColor = 0;
-        if (drawable instanceof ShapeDrawable && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (drawable instanceof ShapeDrawable) {
             scrimViewBackgroundShadowColor = ((ShapeDrawable) drawable).getPaint().getShadowLayerColor();
         }
         return this;
@@ -2122,7 +2122,7 @@ public class ItemOptions {
                         );
                     }
                     scrimViewBackground.setAlpha((int) (0xFF * dimProgress));
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && scrimViewBackground instanceof ShapeDrawable) {
+                    if (scrimViewBackground instanceof ShapeDrawable) {
                         final Paint paint = ((ShapeDrawable) scrimViewBackground).getPaint();
                         paint.setShadowLayer(
                             paint.getShadowLayerRadius(),

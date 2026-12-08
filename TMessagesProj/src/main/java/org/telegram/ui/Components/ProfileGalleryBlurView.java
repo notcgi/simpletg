@@ -33,7 +33,7 @@ import org.telegram.ui.ProfileActivity;
 
 public class ProfileGalleryBlurView extends View {
 
-    private boolean usingRenderNode = Build.VERSION.SDK_INT >= 31;
+    private boolean usingRenderNode = true;
     private final Object lock = new Object();
 
     private final ProfileMetaballView.BlurBitmapHolder[] nextFrame = new ProfileMetaballView.BlurBitmapHolder[3];
@@ -211,7 +211,7 @@ public class ProfileGalleryBlurView extends View {
         }
         isBluring = false;
         profileBlurQueue.cancelRunnable(blurTask);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             if (blurNode != null) {
                 blurNode.discardDisplayList();
                 blurNode = null;
@@ -220,7 +220,7 @@ public class ProfileGalleryBlurView extends View {
                 actionsBlurNode.discardDisplayList();
                 actionsBlurNode = null;
             }
-        }
+        
         actionsView = null;
         suggestionView = null;
         musicView = null;
@@ -429,7 +429,7 @@ public class ProfileGalleryBlurView extends View {
             return;
         }
 
-        if (usingRenderNode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (usingRenderNode) {
             if (canvas.isHardwareAccelerated()) {
                 if (avatarImageView == null && getVisibility() == View.VISIBLE && getAlpha() > 0f) {
                     drawRenderNode(canvas, width);

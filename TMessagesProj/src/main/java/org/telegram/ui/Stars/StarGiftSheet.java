@@ -1863,14 +1863,14 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         private int lastBlurRx = 0;
         private void setBlurring(int rx) {
             if (lastBlurRx == rx) return;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            
 //                if (rx < 1) {
 //                    lastBlurRx = rx;
 //                    setRenderEffect(null);
 //                } else {
 //                    setRenderEffect(RenderEffect.createBlurEffect(lastBlurRx = rx, 0, Shader.TileMode.CLAMP));
 //                }
-            }
+            
         }
 
         public boolean hasBackgrounds() {

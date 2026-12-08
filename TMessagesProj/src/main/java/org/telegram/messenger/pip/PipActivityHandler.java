@@ -102,11 +102,9 @@ class PipActivityHandler implements IPipActivityHandler {
         isActivityStarted = true;
 
         IntentFilter filter = new IntentFilter(PipActions.ACTION);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        
             activity.registerReceiver(broadcastReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            activity.registerReceiver(broadcastReceiver, filter);
-        }
+        
     }
 
     @Override
@@ -175,7 +173,7 @@ class PipActivityHandler implements IPipActivityHandler {
 
     @Override
     public void onPictureInPictureUiStateChanged(@NonNull PictureInPictureUiState pipState) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                 Log.i(PipUtils.TAG, "[Activity] onPictureInPictureUiStateChanged " + pipState.isStashed() + " " + pipState.isTransitioningToPip());
                 if (pipState.isTransitioningToPip() && hasContentForPictureInPictureMode()) {
@@ -194,7 +192,7 @@ class PipActivityHandler implements IPipActivityHandler {
                     dispatchStashEndPip();
                 }
             }
-        }
+        
     }
 
 
@@ -217,12 +215,12 @@ class PipActivityHandler implements IPipActivityHandler {
             return;
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        
             if (pictureInPictureParams != null && hasContentForPictureInPictureMode()) {
                 dispatchStartEnterPip();
                 activity.enterPictureInPictureMode(pictureInPictureParams);
             }
-        }
+        
     }
 
 

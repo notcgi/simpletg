@@ -1082,7 +1082,7 @@ public class ImageLoader {
                         notCreateStream = true;
                     }
                 }
-                if (Build.VERSION.SDK_INT >= 28 && !fistFrame && !pframe) {
+                if (!fistFrame && !pframe) {
                     try {
                         SystemAnimatedImageDrawable gif = SystemAnimatedImageDrawable.decodeGif(cacheImage.finalFilePath);
                         if (gif != null) {
@@ -2330,11 +2330,9 @@ public class ImageLoader {
         filter.addAction(Intent.ACTION_MEDIA_UNMOUNTED);
         filter.addDataScheme("file");
         try {
-            if (Build.VERSION.SDK_INT >= 33) {
+            
                 ApplicationLoader.applicationContext.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
-            } else {
-                ApplicationLoader.applicationContext.registerReceiver(receiver, filter);
-            }
+            
         } catch (Throwable ignore) {
 
         }
@@ -2454,7 +2452,7 @@ public class ImageLoader {
                 FileLog.d("external storage = " + path);
 
                 File publicMediaDir = null;
-                if (Build.VERSION.SDK_INT >= 30) {
+                
                     File newPath;
                     try {
                         if (ApplicationLoader.applicationContext.getExternalMediaDirs().length > 0) {
@@ -2467,16 +2465,7 @@ public class ImageLoader {
                     }
                     newPath = ApplicationLoader.applicationContext.getExternalFilesDir(null);
                     telegramPath = new File(newPath, "Telegram");
-                } else {
-                    boolean isSdCard = !TextUtils.isEmpty(SharedConfig.storageCacheDir) && path.getAbsolutePath().startsWith(SharedConfig.storageCacheDir);
-                    if (!isSdCard) {
-                        if (!(path.exists() ? path.isDirectory() : path.mkdirs()) || !path.canWrite()) {
-                            FileLog.d("can't write to this directory = " + path + " use files dir");
-                            path = ApplicationLoader.applicationContext.getExternalFilesDir(null);
-                        }
-                    }
-                    telegramPath = new File(path, "Telegram");
-                }
+                
                 telegramPath.mkdirs();
 
                 if (!telegramPath.isDirectory()) {
@@ -3929,7 +3918,7 @@ public class ImageLoader {
             String imageFilePath = null;
             if (uri.getScheme().contains("file")) {
                 path = uri.getPath();
-            } else if (Build.VERSION.SDK_INT < 30 || !"content".equals(uri.getScheme())) {
+            } else if (!"content".equals(uri.getScheme())) {
                 try {
                     path = AndroidUtilities.getPath(uri);
                 } catch (Throwable e) {

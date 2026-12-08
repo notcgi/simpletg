@@ -553,7 +553,7 @@ public class BottomSheetTabsOverlay extends View {
             public void onAnimationEnd(Animator animation) {
                 View view = tab.webView != null ? tab.webView : tab.view2;
                 if (view != null && tab.previewBitmap == null && tab.viewWidth > 0 && tab.viewHeight > 0) {
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                    
                         renderHardwareViewToBitmap(view, -tab.viewScroll, b -> {
                             tab.previewBitmap = b;
                             sheet.getWindowView().setDrawingFromOverlay(false);
@@ -562,12 +562,7 @@ public class BottomSheetTabsOverlay extends View {
                         dismissingSheet = null;
                         invalidate();
                         return;
-                    } else {
-                        tab.previewBitmap = Bitmap.createBitmap(tab.viewWidth, tab.viewHeight, Bitmap.Config.RGB_565);
-                        Canvas canvas = new Canvas(tab.previewBitmap);
-                        canvas.translate(0, -tab.viewScroll);
-                        view.draw(canvas);
-                    }
+                    
                 }
                 sheet.getWindowView().setDrawingFromOverlay(false);
                 sheet.release();
@@ -1253,7 +1248,7 @@ public class BottomSheetTabsOverlay extends View {
             canvas.save();
             canvas.translate(bounds.left, bounds.top + dp(50) * tabScaleY + tabTranslateY);
             canvas.scale(1f, lerp(1f, 1.25f, expandProgress * (1f - openingProgress)));
-            if (tabData != null && tabData.previewNode != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && ((RenderNode) tabData.previewNode).hasDisplayList()) {
+            if (tabData != null && tabData.previewNode != null && ((RenderNode) tabData.previewNode).hasDisplayList()) {
                 RenderNode node = (RenderNode) tabData.previewNode;
                 final float s2 = bounds.width() / node.getWidth();
                 canvas.scale(s2, s2);

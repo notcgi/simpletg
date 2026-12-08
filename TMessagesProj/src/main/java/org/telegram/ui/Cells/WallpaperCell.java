@@ -103,9 +103,9 @@ public class WallpaperCell extends FrameLayout {
 
         @Override
         public boolean onTouchEvent(MotionEvent event) {
-            if (Build.VERSION.SDK_INT >= 21) {
+            
                 selector.drawableHotspotChanged(event.getX(), event.getY());
-            }
+            
             return super.onTouchEvent(event);
         }
 
@@ -135,9 +135,9 @@ public class WallpaperCell extends FrameLayout {
                         MotionBackgroundDrawable motionBackgroundDrawable = new MotionBackgroundDrawable(wallPaper.settings.background_color, wallPaper.settings.second_background_color, wallPaper.settings.third_background_color, wallPaper.settings.fourth_background_color, true);
                         if (wallPaper.settings.intensity >= 0 || !Theme.getActiveTheme().isDark()) {
                             imageView.setBackground(motionBackgroundDrawable);
-                            if (Build.VERSION.SDK_INT >= 29) {
+                            
                                 imageView.getImageReceiver().setBlendMode(BlendMode.SOFT_LIGHT);
-                            }
+                            
                         } else {
                             imageView.getImageReceiver().setGradientBitmap(motionBackgroundDrawable.getBitmap());
                         }
@@ -146,7 +146,7 @@ public class WallpaperCell extends FrameLayout {
                         imageView.setBackgroundColor(Theme.getWallpaperColor(wallPaper.settings.background_color));
                         patternColor = AndroidUtilities.getPatternColor(wallPaper.settings.background_color);
                     }
-                    if (Build.VERSION.SDK_INT < 29 || wallPaper.settings.third_background_color == 0) {
+                    if (wallPaper.settings.third_background_color == 0) {
                         imageView.getImageReceiver().setColorFilter(new PorterDuffColorFilter(AndroidUtilities.getPatternColor(patternColor), PorterDuff.Mode.SRC_IN));
                     }
                     if (image != null) {
@@ -170,9 +170,9 @@ public class WallpaperCell extends FrameLayout {
                         MotionBackgroundDrawable motionBackgroundDrawable = new MotionBackgroundDrawable(wallPaper.color, wallPaper.gradientColor1, wallPaper.gradientColor2, wallPaper.gradientColor3, true);
                         if (wallPaper.intensity >= 0) {
                             imageView.setBackground(new MotionBackgroundDrawable(wallPaper.color, wallPaper.gradientColor1, wallPaper.gradientColor2, wallPaper.gradientColor3, true));
-                            if (Build.VERSION.SDK_INT >= 29) {
+                            
                                 imageView.getImageReceiver().setBlendMode(BlendMode.SOFT_LIGHT);
-                            }
+                            
                         } else {
                             imageView.getImageReceiver().setGradientBitmap(motionBackgroundDrawable.getBitmap());
                         }
@@ -193,7 +193,7 @@ public class WallpaperCell extends FrameLayout {
                         long size = thumb != null ? thumb.size : wallPaper.pattern.document.size;
                         imageView.setImage(ImageLocation.getForDocument(thumb, wallPaper.pattern.document), imageFilter, null, null, "jpg", size, 1, wallPaper.pattern);
                         imageView.getImageReceiver().setAlpha(Math.abs(wallPaper.intensity));
-                        if (Build.VERSION.SDK_INT < 29 || wallPaper.gradientColor2 == 0) {
+                        if (wallPaper.gradientColor2 == 0) {
                             imageView.getImageReceiver().setColorFilter(new PorterDuffColorFilter(AndroidUtilities.getPatternColor(patternColor), PorterDuff.Mode.SRC_IN));
                         }
                     }

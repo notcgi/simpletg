@@ -223,11 +223,9 @@ public class AudioDecoder {
                 int inBufferId = decoder.dequeueInputBuffer(TIMEOUT_USEC);
                 if (inBufferId >= 0) {
                     ByteBuffer buffer;
-                    if (Build.VERSION.SDK_INT >= 21) {
+                    
                         buffer = decoder.getInputBuffer(inBufferId);
-                    } else {
-                        buffer = decoder.getInputBuffers()[inBufferId];
-                    }
+                    
                     int sampleSize = extractor.readSampleData(buffer, 0);
 
                     if (sampleSize >= 0 && extractor.getSampleTime() <= endTimeUs) {
@@ -250,11 +248,9 @@ public class AudioDecoder {
             int outputBufferIndex = decoder.dequeueOutputBuffer(outputBufferInfo, TIMEOUT_USEC);
 
             if (outputBufferIndex >= 0) {
-                if (Build.VERSION.SDK_INT >= 21) {
+                
                     data.byteBuffer = decoder.getOutputBuffer(outputBufferIndex);
-                } else {
-                    data.byteBuffer = decoder.getOutputBuffers()[outputBufferIndex];
-                }
+                
                 data.index = outputBufferIndex;
                 data.size = outputBufferInfo.size;
                 data.presentationTimeUs = outputBufferInfo.presentationTimeUs;

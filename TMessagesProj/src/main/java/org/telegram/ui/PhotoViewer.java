@@ -355,7 +355,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     private final static float ZOOM_SCALE = 0.1f;
     private final static int MARK_DEFERRED_IMAGE_LOADING = 1;
 
-    private boolean ALLOW_USE_SURFACE = Build.VERSION.SDK_INT >= 30;
+    private boolean ALLOW_USE_SURFACE = true;
 
     private int classGuid;
     private PhotoViewerProvider placeProvider;
@@ -3292,7 +3292,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         private ArrayList<Rect> exclusionRects;
 
         public void updateExclusionRects() {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            
                 if (exclusionRects == null) {
                     exclusionRects = new ArrayList<>();
                 }
@@ -3307,7 +3307,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 }
                 setSystemGestureExclusionRects(exclusionRects);
                 invalidate();
-            }
+            
         }
 
         @Override
@@ -3441,7 +3441,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     private static final Property<VideoPlayerControlFrameLayout, Float> VPC_PROGRESS;
 
     static {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        
             VPC_PROGRESS = new FloatProperty<VideoPlayerControlFrameLayout>("progress") {
                 @Override
                 public void setValue(VideoPlayerControlFrameLayout object, float value) {
@@ -3453,19 +3453,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     return object.getProgress();
                 }
             };
-        } else {
-            VPC_PROGRESS = new Property<VideoPlayerControlFrameLayout, Float>(Float.class, "progress") {
-                @Override
-                public void set(VideoPlayerControlFrameLayout object, Float value) {
-                    object.setProgress(value);
-                }
-
-                @Override
-                public Float get(VideoPlayerControlFrameLayout object) {
-                    return object.getProgress();
-                }
-            };
-        }
+        
     }
 
     private class VideoPlayerControlFrameLayout extends FrameLayout {
@@ -4584,16 +4572,14 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                         intent.setType("image/jpeg");
                     }
                 }
-                if (Build.VERSION.SDK_INT >= 24) {
+                
                     try {
                         intent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(parentActivity, ApplicationLoader.getApplicationId() + ".provider", f));
                         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     } catch (Exception ignore) {
                         intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(f));
                     }
-                } else {
-                    intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(f));
-                }
+                
 
                 parentActivity.startActivityForResult(Intent.createChooser(intent, getString("ShareFile", R.string.ShareFile)), 500);
             } else {
@@ -4720,13 +4706,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
             @Override
             public BlurredBackgroundDrawable createDrawable() {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                
                     BlurredBackgroundDrawableRenderNode d = new BlurredBackgroundDrawableRenderNode(this);
                     iBlur3BlurredDrawables.add(d);
                     return d;
-                } else {
-                    return new BlurredBackgroundDrawableSource(this);
-                }
+                
             }
 
             @Override
@@ -4841,10 +4825,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     }
                     closePhoto(true, false);
                 } else if (id == gallery_menu_save) {
-                    if (Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && parentActivity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                        parentActivity.requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 4);
-                        return;
-                    }
+                    
 
                     ArrayList<MessageObject> msgs = new ArrayList<>(1);
                     MessageObject.GroupedMessages group = parentChatActivity != null ? parentChatActivity.getGroup(currentMessageObject.getGroupId()) : null;
@@ -7590,7 +7571,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     }
 
     public void invalidateAllGlassAttachedViews() {
-        if (iBlur3BlurredDrawables != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (iBlur3BlurredDrawables != null) {
             for (BlurredBackgroundDrawableRenderNode d : iBlur3BlurredDrawables) {
                 d.invalidateDisplayList();
             }
@@ -8438,7 +8419,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         if (parentActivity == null) {
             return false;
         }
-        if (Build.VERSION.SDK_INT < 23 || PipUtils.checkAnyPipPermissions(parentActivity)) {
+        if (PipUtils.checkAnyPipPermissions(parentActivity)) {
             return true;
         } else {
             AlertsCreator.createDrawOverlayPermissionDialog(parentActivity, null, true).show();
@@ -13602,9 +13583,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         if (blurManager != null) {
             blurManager.resetBitmap();
         }
-        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP) {
+        
             actionBar.setElevation(0);
-        }
+        
         for (int a = 0; a < 2; a++) {
             imagesByIds[a].clear();
             imagesByIdsTemp[a].clear();
@@ -15761,9 +15742,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
         if (animated) {
             withTransition = true;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 TransitionManager.endTransitions(needCaptionLayout ? pickerView : captionScrollView);
-            }
+            
             if (needCaptionLayout) {
                 final TransitionSet transitionSet = new TransitionSet();
                 transitionSet.setOrdering(TransitionSet.ORDERING_TOGETHER);
@@ -17021,7 +17002,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             wm.addView(windowView, windowLayoutParams);
             onShowView();
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            
                 final OnBackInvokedDispatcher dispatcher = windowView.findOnBackInvokedDispatcher();
                 if (dispatcher != null) {
                     dispatcher.registerOnBackInvokedCallback(
@@ -17037,7 +17018,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                         }
                     );
                 }
-            }
+            
         } catch (Exception e) {
             FileLog.e(e);
             return false;
@@ -21179,7 +21160,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
     public boolean BLUR_RENDERNODE() {
         return !textureViewSkipRender
-            && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             && SharedConfig.useNewBlur
             && SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH
             && !AndroidUtilities.makingGlobalBlurBitmap;
@@ -22592,9 +22572,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 final AudioManager audioManager = (AudioManager) activityContext.getSystemService(Context.AUDIO_SERVICE);
                 int maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
                 int minVolume = 0;
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                
                     minVolume = audioManager.getStreamMinVolume(AudioManager.STREAM_MUSIC);
-                }
+                
                 int newVolume = minVolume + (int) ((maxVolume - minVolume) * CastSync.getVolume());
                 if (newVolume != audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)) {
                     audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, newVolume, AudioManager.FLAG_SHOW_UI);
@@ -22661,11 +22641,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             return videoTextureView.getBitmap();
         }
         if (usedSurfaceView) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            
                 Bitmap bitmap = Bitmaps.createBitmap(videoSurfaceView.getWidth(), videoSurfaceView.getHeight(), Bitmap.Config.ARGB_8888);
                 AndroidUtilities.getBitmapFromSurface(videoSurfaceView, bitmap);
                 return bitmap;
-            }
+            
         }
         return null;
     }

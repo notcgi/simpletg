@@ -1816,7 +1816,7 @@ public class EmojiView extends FrameLayout implements
             @Override
             public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                 updateEmojiTabsPosition();
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableViewNoiseSuppressor != null) {
+                if (scrollableViewNoiseSuppressor != null) {
                     scrollableViewNoiseSuppressor.onScrolled(dx, dy);
                     invalidateBlurCaptures();
                 }
@@ -2071,7 +2071,7 @@ public class EmojiView extends FrameLayout implements
                     @Override
                     public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                         super.onScrolled(recyclerView, dx, dy);
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableViewNoiseSuppressor != null) {
+                        if (scrollableViewNoiseSuppressor != null) {
                             scrollableViewNoiseSuppressor.onScrolled(dx, dy);
                             invalidateBlurCaptures();
                         }
@@ -2253,7 +2253,7 @@ public class EmojiView extends FrameLayout implements
                 @Override
                 public void onScrolled(int dx, int dy) {
                     super.onScrolled(dx, dy);
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableViewNoiseSuppressor != null) {
+                    if (scrollableViewNoiseSuppressor != null) {
                         scrollableViewNoiseSuppressor.onScrolled(dx, dy);
                         invalidateBlurCaptures();
                     }
@@ -2843,18 +2843,13 @@ public class EmojiView extends FrameLayout implements
         setAllow(needStickers, needGif, false);
 
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        
             blurredBackgroundSourceRenderNode = new BlurredBackgroundSourceRenderNode(null);
             blurredBackgroundDrawableFactory = new BlurredBackgroundDrawableViewFactory(blurredBackgroundSourceRenderNode);
             blurredBackgroundDrawableFactory.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS));
 
             scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
-        } else {
-            blurredBackgroundSourceRenderNode = null;
-            blurredBackgroundDrawableFactory = new BlurredBackgroundDrawableViewFactory(blurredBackgroundSourceColor);
-
-            scrollableViewNoiseSuppressor = null;
-        }
+        
 
         ViewPositionWatcher viewPositionWatcher = new ViewPositionWatcher(this);
         if (typeTabs != null) {
@@ -4521,7 +4516,7 @@ public class EmojiView extends FrameLayout implements
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blurredBackgroundSourceRenderNode != null && scrollableViewNoiseSuppressor != null) {
+        if (blurredBackgroundSourceRenderNode != null && scrollableViewNoiseSuppressor != null) {
             invalidateBlurCaptures();
 
             final RecordingCanvas c = blurredBackgroundSourceRenderNode.beginRecording(getMeasuredWidth(), getMeasuredHeight());
@@ -4537,7 +4532,7 @@ public class EmojiView extends FrameLayout implements
     }
 
     private void invalidateBlurCaptures() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableViewNoiseSuppressor != null) {
+        if (scrollableViewNoiseSuppressor != null) {
             ViewPositionWatcher.computeRectInParent(typeTabs, this, blurredRectF);
             blurredRectF.inset(
                 LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) ? 0 : -dp(48),

@@ -216,9 +216,9 @@ public class EditTextBoldCursor extends EditTextEffects {
 
     public EditTextBoldCursor(Context context) {
         super(context);
-        if (Build.VERSION.SDK_INT >= 26) {
+        
             setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        }
+        
         init();
     }
 
@@ -335,11 +335,11 @@ public class EditTextBoldCursor extends EditTextEffects {
         activeLinePaint = new Paint();
         errorPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         errorPaint.setTextSize(dp(11));
-        if (Build.VERSION.SDK_INT >= 26) {
+        
             setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        }
+        
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             cursorDrawable = new ShapeDrawable() {
 
                 @Override
@@ -365,7 +365,7 @@ public class EditTextBoldCursor extends EditTextEffects {
             gradientDrawable = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xff54a1db, 0xff54a1db});
 
             setTextCursorDrawable(cursorDrawable);
-        }
+        
 
 
         try {
@@ -399,9 +399,9 @@ public class EditTextBoldCursor extends EditTextEffects {
         if (cursorDrawable == null) {
             try {
                 gradientDrawable = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xff54a1db, 0xff54a1db});
-                if (Build.VERSION.SDK_INT >= 29) {
+                
                     setTextCursorDrawable(gradientDrawable);
-                }
+                
                 editor = mEditor.get(this);
             } catch (Throwable ignore) {
 
@@ -1140,26 +1140,21 @@ public class EditTextBoldCursor extends EditTextEffects {
             FileLog.e(e);
         }
         attachedToWindow = getRootView();
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            Choreographer60FpsContent.getInstance().addFrameCallback(invalidateCallback, 2);
-        }
+        
     }
 
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         attachedToWindow = null;
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            Choreographer60FpsContent.getInstance().removeFrameCallback(invalidateCallback);
-        }
+        
     }
 
     private static final String BLINK_CLASS = "android.widget.Editor$Blink";
 
     @Override
     public boolean postDelayed(Runnable action, long delayMillis) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                && action != null && delayMillis == 500
+        if (action != null && delayMillis == 500
                 && BLINK_CLASS.equals(action.getClass().getName())
                 && Looper.myLooper() == Looper.getMainLooper()) {
             Choreographer60FpsContent.getInstance().addFrameCallbackOnce(action, 2);
@@ -1184,7 +1179,7 @@ public class EditTextBoldCursor extends EditTextEffects {
 
     @Override
     public ActionMode startActionMode(ActionMode.Callback callback) {
-        if (Build.VERSION.SDK_INT >= 23 && (windowView != null || attachedToWindow != null)) {
+        if ((windowView != null || attachedToWindow != null)) {
             if (floatingActionMode != null) {
                 floatingActionMode.finish();
             }
@@ -1224,7 +1219,7 @@ public class EditTextBoldCursor extends EditTextEffects {
 
     @Override
     public ActionMode startActionMode(ActionMode.Callback callback, int type) {
-        if (Build.VERSION.SDK_INT >= 23 && (windowView != null || attachedToWindow != null)) {
+        if ((windowView != null || attachedToWindow != null)) {
             return startActionMode(callback);
         } else {
             return super.startActionMode(callback, type);
@@ -1298,7 +1293,7 @@ public class EditTextBoldCursor extends EditTextEffects {
     }
 
     public void setHandlesColor(int color) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || XiaomiUtilities.isMIUI()) {
+        if (XiaomiUtilities.isMIUI()) {
             return;
         }
         if (mHandlesColor != color) {

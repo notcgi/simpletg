@@ -559,7 +559,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
             userLocation.setLatitude(messageObject.messageOwner.media.geo.lat);
             userLocation.setLongitude(messageObject.messageOwner.media.geo._long);
         }
-        locationDenied = Build.VERSION.SDK_INT >= 23 && getParentActivity() != null && getParentActivity().checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED;
+        locationDenied = getParentActivity() != null && getParentActivity().checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED;
 
         actionBar.setBackgroundColor(getThemedColor(Theme.key_dialogBackground));
         actionBar.setTitleColor(getThemedColor(Theme.key_dialogTextBlack));
@@ -797,7 +797,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         layoutParams1.bottomMargin += layoutParams.height - padding.top;
         mapViewClip.addView(locationButton, layoutParams1);
         locationButton.setOnClickListener(v -> {
-            if (Build.VERSION.SDK_INT >= 23) {
+            
                 Activity activity = getParentActivity();
                 if (activity != null) {
                     if (activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
@@ -805,7 +805,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
                         return;
                     }
                 }
-            }
+            
             if (!checkGpsEnabled() && locationType != 3) {
                 return;
             }
@@ -1788,7 +1788,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         if (delegate == null || disablePermissionCheck() || getParentActivity() == null || myLocation == null || !checkGpsEnabled()) {
             return;
         }
-        if (checkBackgroundPermission && Build.VERSION.SDK_INT >= 29) {
+        if (checkBackgroundPermission) {
             Activity activity = getParentActivity();
             if (activity != null) {
                 askWithRadius = proximityRadius;
@@ -2992,7 +2992,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         fixLayoutInternal(true);
         if (disablePermissionCheck()) {
             checkPermission = false;
-        } else if (checkPermission && Build.VERSION.SDK_INT >= 23) {
+        } else if (checkPermission) {
             Activity activity = getParentActivity();
             if (activity != null) {
                 checkPermission = false;

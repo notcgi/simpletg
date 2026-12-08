@@ -338,7 +338,7 @@ public class SMSStatsActivity extends GradientHeaderActivity implements Notifica
         }
         if (state == SMSJobController.STATE_JOINED) {
             final int simsCount = SMSJobController.getInstance(currentAccount).simsCount();
-            if (simsCount > 1 || simsCount == 1 && Build.VERSION.SDK_INT < 22) {
+            if (simsCount > 1) {
                 items.add(Item.asButton(BUTTON_SIM, org.telegram.messenger.R.drawable.menu_storage_path, LocaleController.getString(R.string.SmsActiveSim)));
             }
         }
@@ -590,7 +590,7 @@ public class SMSStatsActivity extends GradientHeaderActivity implements Notifica
                 underTitleView
             );
         } else if (state == SMSJobController.STATE_ASKING_PERMISSION) {
-            if (getParentActivity() != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && (
+            if (getParentActivity() != null && (
                 getParentActivity().checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED &&
                 getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED &&
                 getParentActivity().checkSelfPermission(Manifest.permission.READ_PHONE_NUMBERS) == PackageManager.PERMISSION_GRANTED

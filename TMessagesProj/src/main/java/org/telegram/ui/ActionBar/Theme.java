@@ -4342,7 +4342,7 @@ public class Theme {
 
     @SuppressLint("PrivateApi")
     private static Drawable getStateDrawable(Drawable drawable, int index) {
-        if (Build.VERSION.SDK_INT >= 29 && drawable instanceof StateListDrawable) {
+        if (drawable instanceof StateListDrawable) {
             return ((StateListDrawable) drawable).getStateDrawable(index);
         } else {
             if (StateListDrawable_getStateDrawableMethod == null) {
@@ -4829,7 +4829,7 @@ public class Theme {
             return new ColorDrawable(Color.TRANSPARENT);
         }
         Drawable maskDrawable = null;
-        if ((maskType == RIPPLE_MASK_CIRCLE_20DP || maskType == 5) && Build.VERSION.SDK_INT >= 23) {
+        if ((maskType == RIPPLE_MASK_CIRCLE_20DP || maskType == 5)) {
             maskDrawable = null;
         } else if (
             maskType == RIPPLE_MASK_CIRCLE_20DP ||
@@ -4892,13 +4892,13 @@ public class Theme {
             new int[]{ color }
         );
         RippleDrawable rippleDrawable = new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
-        if (Build.VERSION.SDK_INT >= 23) {
+        
             if (maskType == RIPPLE_MASK_CIRCLE_20DP) {
                 rippleDrawable.setRadius(radius <= 0 ? dp(20) : radius);
             } else if (maskType == RIPPLE_MASK_CIRCLE_AUTO) {
                 rippleDrawable.setRadius(RippleDrawable.RADIUS_AUTO);
             }
-        }
+        
         return rippleDrawable;
     }
 
@@ -8535,9 +8535,9 @@ public class Theme {
             if (serviceBitmap != newBitmap) {
                 serviceBitmap = newBitmap;
                 serviceBitmapShader = new BitmapShader(serviceBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                
                     serviceBitmapShader.setFilterMode(BitmapShader.FILTER_MODE_LINEAR);
-                }
+                
                 if (serviceBitmapMatrix == null) {
                     serviceBitmapMatrix = new Matrix();
                 }
@@ -8976,13 +8976,13 @@ public class Theme {
                 || key == key_chat_wallpaper_gradient_to3 || key == key_chat_wallpaper_gradient_rotation) {
             reloadWallpaper(true);
         } else if (key == key_actionBarDefault) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needCheckSystemBarColors);
-            }
+            
         } else if (key == key_windowBackgroundGray) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needCheckSystemBarColors);
-            }
+            
         }
     }
 

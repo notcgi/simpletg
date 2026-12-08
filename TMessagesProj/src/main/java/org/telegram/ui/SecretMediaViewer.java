@@ -837,11 +837,9 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
             if (oldInsets == null || !oldInsets.toString().equals(insets.toString())) {
                 windowView.requestLayout();
             }
-            if (Build.VERSION.SDK_INT >= 30) {
+            
                 return WindowInsets.CONSUMED;
-            } else {
-                return insets.consumeSystemWindowInsets();
-            }
+            
         });
         containerView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
 
@@ -1051,9 +1049,9 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
 
         if (animated) {
             withTransition = true;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 TransitionManager.endTransitions(captionScrollView);
-            }
+            
             final TransitionSet transition = new TransitionSet()
                     .addTransition(new Fade(Fade.OUT) {
                         @Override

@@ -3686,7 +3686,7 @@ public class MessageObject {
             TextUtils.equals(translateController.getDialogTranslateTo(getDialogId()), messageOwner.translatedSummaryLanguage)
         ) {
             if (summarized && translated) {
-                return replyUpdated || false;
+                return replyUpdated;
             }
             summarized = true;
             translated = true;
@@ -3700,7 +3700,7 @@ public class MessageObject {
             summarizedText != null
         ) {
             if (summarized && !translated) {
-                return replyUpdated || false;
+                return replyUpdated;
             }
             summarized = true;
             translated = false;
@@ -3716,7 +3716,7 @@ public class MessageObject {
             TextUtils.equals(translateController.getDialogTranslateTo(getDialogId()), messageOwner.translatedToLanguage)
         ) {
             if (translated && !summarized) {
-                return replyUpdated || false;
+                return replyUpdated;
             }
             translated = true;
             summarized = false;
@@ -3738,7 +3738,7 @@ public class MessageObject {
             }
             return replyUpdated || true;
         }
-        return replyUpdated || false;
+        return replyUpdated;
     }
 
     public void applyNewText() {
@@ -6891,7 +6891,7 @@ public class MessageObject {
     public static boolean canPreviewDocument(TLRPC.Document document) {
         if (document != null && document.mime_type != null) {
             String mime = document.mime_type;
-            if (isDocumentHasThumb(document) && (mime.equalsIgnoreCase("image/png") || mime.equalsIgnoreCase("image/jpg") || mime.equalsIgnoreCase("image/jpeg")) || (Build.VERSION.SDK_INT >= 26 && (mime.equalsIgnoreCase("image/heic")))) {
+            if (isDocumentHasThumb(document) && (mime.equalsIgnoreCase("image/png") || mime.equalsIgnoreCase("image/jpg") || mime.equalsIgnoreCase("image/jpeg")) || ((mime.equalsIgnoreCase("image/heic")))) {
                 for (int a = 0; a < document.attributes.size(); a++) {
                     TLRPC.DocumentAttribute attribute = document.attributes.get(a);
                     if (attribute instanceof TLRPC.TL_documentAttributeImageSize) {
@@ -7538,15 +7538,13 @@ public class MessageObject {
         }
         int width = AndroidUtilities.displaySize.x - dp(this.needDrawAvatar() ? 147 : 95);
         StaticLayout captionLayout;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        
             captionLayout = StaticLayout.Builder.obtain(voiceTranscription, 0, voiceTranscription.length(), Theme.chat_msgTextPaint, width)
                     .setBreakStrategy(StaticLayout.BREAK_STRATEGY_HIGH_QUALITY)
                     .setHyphenationFrequency(StaticLayout.HYPHENATION_FREQUENCY_NONE)
                     .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                     .build();
-        } else {
-            captionLayout = new StaticLayout(voiceTranscription, Theme.chat_msgTextPaint, width, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
-        }
+        
         return captionLayout.getHeight();
     }
 
@@ -8583,7 +8581,7 @@ public class MessageObject {
 
     public static StaticLayout makeStaticLayout(CharSequence text_, TextPaint paint, int width, float lineSpacingMult, float lineSpacingAdd, boolean dontIncludePad, Layout.Alignment alignment) {
         if (width <= 0) width = 1;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        
             final CharSequence text = /* Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ?
                 PrecomputedText.create(text_, new PrecomputedText.Params.Builder(paint).build()) :*/ text_;
 
@@ -8596,9 +8594,9 @@ public class MessageObject {
             if (dontIncludePad) {
                 builder.setIncludePad(false);
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            
                 builder.setUseLineSpacingFromFallbacks(false);
-            }
+            
             StaticLayout layout = builder.build();
 
             boolean realWidthLarger = false;
@@ -8617,16 +8615,14 @@ public class MessageObject {
                 if (dontIncludePad) {
                     builder.setIncludePad(false);
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                
                     builder.setUseLineSpacingFromFallbacks(false);
-                }
+                
                 layout = builder.build();
             }
 
             return layout;
-        } else {
-            return new StaticLayout(text_, paint, width, alignment, lineSpacingMult, lineSpacingAdd, false);
-        }
+        
     }
 
     public TL_iv.RichMessage getDisplayRichMessage() {
@@ -8772,7 +8768,7 @@ public class MessageObject {
         int linesPreBlock = totalAnimatedEmojiCount >= 50 ? LINES_PER_BLOCK_WITH_EMOJI : LINES_PER_BLOCK;
 
         int blocksCount;
-        boolean singleLayout = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && totalAnimatedEmojiCount < 50;
+        boolean singleLayout = totalAnimatedEmojiCount < 50;
         if (singleLayout) {
             blocksCount = 1;
         } else {
@@ -9247,7 +9243,7 @@ public class MessageObject {
             int linesPreBlock = LINES_PER_BLOCK;
 
             int blocksCount;
-            boolean singleLayout = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N;
+            boolean singleLayout = true;
             if (singleLayout) {
                 blocksCount = 1;
             } else {

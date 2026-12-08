@@ -132,7 +132,7 @@ public class BlurredBackgroundSourceRenderNode implements BlurredBackgroundSourc
         if (!noClip) {
             canvas.clipRect(left, top, right, bottom);
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && scrollableNoiseSuppressor != null) {
+        if (scrollableNoiseSuppressor != null) {
             scrollableNoiseSuppressor.drawInline(canvas, scrollableNoiseSuppressorIndex);
         } else {
             canvas.drawRenderNode(renderNode);

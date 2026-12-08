@@ -78,7 +78,7 @@ import javax.crypto.spec.GCMParameterSpec;
 public class BotStorage {
 
     public static boolean isSecuredSupported() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.M;
+        return true;
     }
 
     public static File getDir() {
@@ -152,9 +152,7 @@ public class BotStorage {
     }
 
     private SecretKey getSecretKey() throws KeyStoreException, CertificateException, IOException, NoSuchAlgorithmException, UnrecoverableKeyException, NoSuchProviderException, InvalidAlgorithmParameterException {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            throw new RuntimeException("UNSUPPORTED");
-        }
+        
 
         final KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
         keyStore.load(null);

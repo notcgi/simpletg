@@ -1081,23 +1081,19 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
     public void runHaptic() {
         long[] vibrationWaveFormDurationPattern = {0, 1};
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+        
             final Vibrator vibrator = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
             VibrationEffect vibrationEffect = VibrationEffect.createWaveform(vibrationWaveFormDurationPattern, -1);
             vibrator.cancel();
             vibrator.vibrate(vibrationEffect);
-        } else {
-            try {
-                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-            } catch (Exception ignored) {}
-        }
+        
     }
 
     private Object renderNode;
     private Object blurRenderNode;
 
     public Object getBlurRenderNode() {
-        if (renderNode == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (renderNode == null) {
             renderNode = new RenderNode("CameraViewRenderNode");
             blurRenderNode = new RenderNode("CameraViewRenderNodeBlur");
             ((RenderNode) blurRenderNode).setRenderEffect(RenderEffect.createBlurEffect(dp(32), dp(32), Shader.TileMode.DECAL));

@@ -179,7 +179,7 @@ public class ChatInputViewsContainer extends FrameLayout {
         if (underKeyboardBackgroundDrawable != null) {
             int leftBottomRadius = 0;
             int rightBottomRadius = 0;
-            if (Build.VERSION.SDK_INT >= 31) {
+            
                 final WindowInsets insets = getRootWindowInsets();
                 if (insets != null) {
                     final RoundedCorner bottomLeft = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT);
@@ -187,7 +187,7 @@ public class ChatInputViewsContainer extends FrameLayout {
                     leftBottomRadius = bottomLeft == null ? 0 : bottomLeft.getRadius();
                     rightBottomRadius = bottomRight == null ? 0 : bottomRight.getRadius();
                 }
-            }
+            
             underKeyboardBackgroundDrawable.setRadius(dp(INPUT_KEYBOARD_RADIUS), dp(INPUT_KEYBOARD_RADIUS), rightBottomRadius, leftBottomRadius, true);
         }
     }

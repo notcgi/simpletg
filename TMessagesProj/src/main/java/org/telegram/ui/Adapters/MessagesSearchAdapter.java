@@ -369,22 +369,10 @@ public class MessagesSearchAdapter extends RecyclerListView.SelectionAdapter imp
             for (int i = 0; i < list.messageObjects.size() && actualCount < 3; ++i) {
                 MessageObject msg = list.messageObjects.get(i);
                 final long dialogId = msg.storyItem.dialogId;
-                if (!TextUtils.isEmpty(list.username) || true) {
+                
                     avatarsDrawable.setObject(actualCount, list.currentAccount, msg.storyItem);
                     actualCount++;
-                } else if (dialogId >= 0) {
-                    TLRPC.User user = MessagesController.getInstance(list.currentAccount).getUser(dialogId);
-                    if (user != null) {
-                        avatarsDrawable.setObject(actualCount, list.currentAccount, user);
-                        actualCount++;
-                    }
-                } else {
-                    TLRPC.Chat chat = MessagesController.getInstance(list.currentAccount).getChat(-dialogId);
-                    if (chat != null) {
-                        avatarsDrawable.setObject(actualCount, list.currentAccount, chat);
-                        actualCount++;
-                    }
-                }
+                
             }
             avatarsDrawable.setCount(actualCount);
             avatarsDrawable.commitTransition(false);

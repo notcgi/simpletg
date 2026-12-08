@@ -295,7 +295,7 @@ public class AdjustPanLayoutHelper {
             parentForListener = resizableView;
             resizableView.getViewTreeObserver().addOnPreDrawListener(onPreDrawListener);
         }
-        if (useInsetsAnimator && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        if (useInsetsAnimator) {
             setupNewCallback();
         }
     }
@@ -335,7 +335,7 @@ public class AdjustPanLayoutHelper {
             parentForListener.getViewTreeObserver().removeOnPreDrawListener(onPreDrawListener);
             parentForListener = null;
         }
-        if (parent != null && useInsetsAnimator && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        if (parent != null && useInsetsAnimator) {
             parent.setWindowInsetsAnimationCallback(null);
         }
     }

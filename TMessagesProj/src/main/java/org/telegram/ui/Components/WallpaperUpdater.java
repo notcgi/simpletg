@@ -79,13 +79,11 @@ public class WallpaperUpdater {
                         Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
                         File image = AndroidUtilities.generatePicturePath();
                         if (image != null) {
-                            if (Build.VERSION.SDK_INT >= 24) {
+                            
                                 takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, FileProvider.getUriForFile(parentActivity, ApplicationLoader.getApplicationId() + ".provider", image));
                                 takePictureIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                                 takePictureIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                            } else {
-                                takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(image));
-                            }
+                            
                             currentPicturePath = image.getAbsolutePath();
                         }
                         parentActivity.startActivityForResult(takePictureIntent, 10);
@@ -112,17 +110,12 @@ public class WallpaperUpdater {
         if (parentFragment != null) {
             final Activity activity = parentFragment.getParentActivity();
             if (activity != null) {
-                if (Build.VERSION.SDK_INT >= 33) {
+                
                     if (activity.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) {
                         activity.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_IMAGES}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
                         return;
                     }
-                } else if (Build.VERSION.SDK_INT >= 23) {
-                    if (activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                        activity.requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
-                        return;
-                    }
-                }
+                
             }
             PhotoAlbumPickerActivity fragment = new PhotoAlbumPickerActivity(PhotoAlbumPickerActivity.SELECT_TYPE_WALLPAPER, false, false, null);
             fragment.setAllowSearchImages(false);

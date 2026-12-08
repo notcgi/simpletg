@@ -321,9 +321,9 @@ public class CastSync {
         int currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
         int maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
         int minVolume = 0;
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        
             minVolume = audioManager.getStreamMinVolume(AudioManager.STREAM_MUSIC);
-        }
+        
 
         return Utilities.clamp01((float) (currentVolume - minVolume) / (maxVolume - minVolume));
     }

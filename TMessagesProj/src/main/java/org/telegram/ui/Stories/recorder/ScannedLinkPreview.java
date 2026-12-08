@@ -184,7 +184,7 @@ public class ScannedLinkPreview extends View {
         clipBounds.set(bounds);
         AndroidUtilities.scaleRect(clipBounds, scale);
         clipBounds.offset(0, ty);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && blurRenderNode != null && blurView != null) {
+        if (blurRenderNode != null && blurView != null) {
             final RenderNode node = (RenderNode) blurRenderNode;
             clipPath.rewind();
             clipPath.addRoundRect(clipBounds, dp(12), dp(12), Path.Direction.CW);

@@ -91,7 +91,6 @@ public class ViewOutlineProviderImpl {
         final ViewOutlineProvider outlineProvider = view.getOutlineProvider();
         if (
                 canvas.isHardwareAccelerated() ||
-                        Build.VERSION.SDK_INT < Build.VERSION_CODES.N ||
                         !view.getClipToOutline() ||
                         outlineProvider == null
         ) {

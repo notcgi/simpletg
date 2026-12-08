@@ -78,11 +78,9 @@ public class StickerCutOutBtn extends ButtonWithCounterView {
 
     @Override
     public void setVisibility(int visibility) {
-        if (Build.VERSION.SDK_INT < 24) {
-            super.setVisibility(View.GONE);
-        } else {
+        
             super.setVisibility(visibility);
-        }
+        
     }
 
     public void setCutOutState(boolean animated) {

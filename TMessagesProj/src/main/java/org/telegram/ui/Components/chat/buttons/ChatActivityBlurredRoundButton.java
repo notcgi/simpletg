@@ -101,11 +101,9 @@ public class ChatActivityBlurredRoundButton extends FrameLayout implements Facto
             return;
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             imageView.setColorFilter(new BlendModeColorFilter(color, BlendMode.SRC_IN));
-        } else {
-            imageView.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
-        }
+        
     }
 
     @Override

@@ -479,7 +479,7 @@ public class MediaCodecVideoConvertor {
 
                             boolean hasHDR = false;
                             int colorTransfer = 0, colorStandard = 0, colorRange = 0;
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            
                                 if (videoFormat.containsKey(MediaFormat.KEY_COLOR_TRANSFER)) {
                                     colorTransfer = videoFormat.getInteger(MediaFormat.KEY_COLOR_TRANSFER);
                                 }
@@ -492,14 +492,9 @@ public class MediaCodecVideoConvertor {
                                 if ((colorTransfer == MediaFormat.COLOR_TRANSFER_ST2084 || colorTransfer == MediaFormat.COLOR_TRANSFER_HLG) && colorStandard == MediaFormat.COLOR_STANDARD_BT2020) {
                                     hasHDR = true;
                                 }
-                            }
+                            
 
-                            if (Build.VERSION.SDK_INT < 23 && Math.min(h, w) <= 480 && !isAvatar) {
-                                if (bitrate > 921600) {
-                                    bitrate = 921600;
-                                }
-                                outputFormat.setInteger(MediaFormat.KEY_BIT_RATE, bitrate);
-                            }
+                            
 
                             selectedEncoderName = encoder.getName();
                             canBeBrokenEncoder = "c2.qti.avc.encoder".equalsIgnoreCase(selectedEncoderName);
@@ -514,13 +509,13 @@ public class MediaCodecVideoConvertor {
                                 hdrInfo.colorTransfer = colorTransfer;
                                 hdrInfo.colorStandard = colorStandard;
                                 hdrInfo.colorRange = colorRange;
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                                
                                     outputFormat.setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO);
-                                }
+                                
                             }
 
                             outputSurface = new OutputSurface(savedFilterState, null, paintPath, blurPath, mediaEntities, cropState, resultWidth, resultHeight, originalWidth, originalHeight, rotationValue, framerate, false, gradientTopColor, gradientBottomColor, hdrInfo, convertVideoParams);
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && hdrInfo != null && hdrInfo.getHDRType() != 0) {
+                            if (hdrInfo != null && hdrInfo.getHDRType() != 0) {
                                 outputSurface.changeFragmentShader(
                                         hdrFragmentShader(originalWidth, originalHeight, resultWidth, resultHeight, true, hdrInfo, 8, rotationValue == 90 || rotationValue == 270),
                                         hdrFragmentShader(originalWidth, originalHeight, resultWidth, resultHeight, false, hdrInfo, 8, rotationValue == 90 || rotationValue == 270),
@@ -639,13 +634,13 @@ public class MediaCodecVideoConvertor {
                                             }
                                         }
                                     } else if (copyAudioBuffer && audioIndex != -1 && index == audioIndex) {
-                                        if (Build.VERSION.SDK_INT >= 28) {
+                                        
                                             long size = extractor.getSampleSize();
                                             if (size > maxBufferSize) {
                                                 maxBufferSize = (int) (size + 1024);
                                                 audioBuffer = ByteBuffer.allocateDirect(maxBufferSize);
                                             }
-                                        }
+                                        
                                         info.size = extractor.readSampleData(audioBuffer, 0);
                                         if (info.size >= 0) {
                                             info.presentationTimeUs = extractor.getSampleTime();
@@ -987,7 +982,7 @@ public class MediaCodecVideoConvertor {
 
     private MediaCodec createEncoderForMimeType() throws IOException {
         MediaCodec encoder = null;//MediaCodec.createEncoderByType(outputMimeType);
-        if (outputMimeType.equals("video/hevc") && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+        if (outputMimeType.equals("video/hevc")) {
             String encoderName = SharedConfig.findGoodHevcEncoder();
             if (encoderName != null) {
                 encoder = MediaCodec.createByCodecName(encoderName);
@@ -1182,13 +1177,13 @@ public class MediaCodecVideoConvertor {
                 checkConversionCanceled();
                 boolean eof = false;
                 int muxerTrackIndex;
-                if (Build.VERSION.SDK_INT >= 28) {
+                
                     long size = extractor.getSampleSize();
                     if (size > maxBufferSize) {
                         maxBufferSize = (int) (size + 1024);
                         buffer = ByteBuffer.allocateDirect(maxBufferSize);
                     }
-                }
+                
                 info.size = extractor.readSampleData(buffer, 0);
                 int index = extractor.getSampleTrackIndex();
                 if (index == videoTrackIndex) {

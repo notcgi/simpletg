@@ -249,10 +249,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
 
         @Override
         public boolean hasOverlappingRendering() {
-            if (Build.VERSION.SDK_INT >= 28) {
+            
                 return true;
-            }
-            return false;
         }
 
         @Override
@@ -1108,7 +1106,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             bottomSheetTabsClip.clip(canvas, withShadow, isKeyboardVisible, getWidth(), (int) getY() + getHeight(), 1.0f);
             withShadow = false;
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !isSheet && (translationX != 0 || overrideWidthOffset != -1)) {
+        if (!isSheet && (translationX != 0 || overrideWidthOffset != -1)) {
             if (child == containerView) {
                 final WindowInsets insets = getRootWindowInsets();
                 if (insets != null) {
@@ -1190,7 +1188,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     } else {
                         additionalHeight = 0;
                     }
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || isSheet) {
+                    if (isSheet) {
                         layerShadowDrawable.setBounds(
                                 translationX - layerShadowDrawable.getIntrinsicWidth(),
                                 child.getTop(),
@@ -1670,12 +1668,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
 
     @Override
     public void onBackPressed() {
-        // Preview dismissal must also work while its opening animation is pending.
-        if (isInPreviewMode()) {
-            finishPreviewFragment();
-            return;
-        }
-        if (startedTracking || checkTransitionAnimation() || fragmentsStack.isEmpty()) {
+        if (transitionAnimationPreviewMode || startedTracking || checkTransitionAnimation() || fragmentsStack.isEmpty()) {
             return;
         }
         if (GroupCallPip.onBackPressed()) {
@@ -1747,14 +1740,6 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     @Override
     public boolean checkTransitionAnimation() {
         if (transitionAnimationPreviewMode) {
-            // Do not let an interrupted preview opening permanently bypass recovery.
-            if (transitionAnimationInProgress && transitionAnimationStartTime < System.currentTimeMillis() - 1500) {
-                if (delayedOpenAnimationRunnable != null) {
-                    AndroidUtilities.cancelRunOnUIThread(delayedOpenAnimationRunnable);
-                    delayedOpenAnimationRunnable = null;
-                }
-                onAnimationEndCheck(true);
-            }
             return false;
         }
         if (transitionAnimationInProgress && (transitionAnimationStartTime < System.currentTimeMillis() - 1500 || inPreviewMode)) {
@@ -2007,7 +1992,11 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         if (parentActivity.getCurrentFocus() != null && fragment.hideKeyboardOnShow() && !preview) {
             AndroidUtilities.hideKeyboard(parentActivity.getCurrentFocus());
         }
-        boolean needAnimation = SharedConfig.animationsEnabled() && (preview || !forceWithoutAnimation);
+        // Preview transitions must not be gated by animationsEnabled(): the
+        // no-animation branches below remove/hide the underlying fragment,
+        // which breaks preview dismissal (blurredView tap-outside, restore
+        // on close). Upstream likewise always animates previews.
+        boolean needAnimation = preview || !forceWithoutAnimation && SharedConfig.animationsEnabled();
 
         final BaseFragment currentFragment = !fragmentsStack.isEmpty() ? fragmentsStack.get(fragmentsStack.size() - 1) : null;
 
@@ -2110,11 +2099,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
 
                             path.rewind();
                             path.addRoundRect(0, 0, view.getWidth(), view.getHeight(), radii, Path.Direction.CW);
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            
                                 outline.setPath(path);
-                            } else {
-                                outline.setConvexPath(path);
-                            }
+                            
                         }
                     });
                 } else {
@@ -2125,10 +2112,10 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             }
             fragmentView.setClipToOutline(true);
             fragmentView.setElevation(dp(4));
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            
                  fragmentView.setOutlineSpotShadowColor(0xB0000000);
                  fragmentView.setOutlineAmbientShadowColor(0xB0000000);
-            }
+            
             if (previewBackgroundDrawable == null) {
                 previewBackgroundDrawable = new ColorDrawable(0x2e000000);
             }
@@ -2557,12 +2544,6 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             AndroidUtilities.cancelRunOnUIThread(delayedOpenAnimationRunnable);
             delayedOpenAnimationRunnable = null;
         }
-        if (transitionAnimationPreviewMode) {
-            // Finish opening first so closeLastFragment sees a stable stack and
-            // pending keyboard/animation callbacks cannot reopen the preview.
-            onAnimationEndCheck(true);
-        }
-        previewOutsideTouch = false;
         closeLastFragment(true);
     }
 
@@ -2582,7 +2563,10 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             AndroidUtilities.hideKeyboard(parentActivity.getCurrentFocus());
         }
         setInnerTranslationX(0);
-        boolean needAnimation = !forceNoAnimation && SharedConfig.animationsEnabled() && (inPreviewMode || transitionAnimationPreviewMode || animated);
+        // Same as in presentFragment: closing a preview must take the
+        // animated branch, otherwise the underlying fragment (removed and
+        // hidden by the no-animation open branch) is never restored.
+        boolean needAnimation = !forceNoAnimation && (inPreviewMode || transitionAnimationPreviewMode || animated && SharedConfig.animationsEnabled());
         final BaseFragment currentFragment = fragmentsStack.get(fragmentsStack.size() - 1);
         BaseFragment previousFragment = null;
         if (fragmentsStack.size() > 1) {
@@ -2708,16 +2692,6 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 }
                 onFragmentStackChanged("closeLastFragment");
             } else {
-                if (inPreviewMode || transitionAnimationPreviewMode) {
-                    if (previewMenu != null) {
-                        AndroidUtilities.removeFromParent(previewMenu);
-                    }
-                    containerViewBack.setScaleX(1.0f);
-                    containerViewBack.setScaleY(1.0f);
-                    inPreviewMode = false;
-                    transitionAnimationPreviewMode = false;
-                    previewMenu = null;
-                }
                 closeLastFragmentInternalRemoveOld(currentFragment);
                 currentFragment.onTransitionAnimationEnd(false, true);
                 previousFragment.onTransitionAnimationEnd(true, true);
@@ -3453,46 +3427,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         return Math.max(0, usableViewHeight - (rect.bottom - rect.top));
     }
 
-    private boolean previewOutsideTouch;
-    private float previewOutsideDownX;
-    private float previewOutsideDownY;
-    private boolean isInsidePreviewView(View view, MotionEvent event) {
-        return isInsidePreviewView(view, event.getRawX(), event.getRawY());
-    }
-
-    private boolean isInsidePreviewView(View view, float rawX, float rawY) {
-        Rect bounds = new Rect();
-        return view != null && view.getGlobalVisibleRect(bounds)
-                && bounds.contains((int) rawX, (int) rawY);
-    }
-
-    private boolean isOutsidePreview(float rawX, float rawY) {
-        return isInPreviewMode()
-                && !isInsidePreviewView(getLastFragment() == null ? null : getLastFragment().getFragmentView(), rawX, rawY)
-                && !isInsidePreviewView(previewMenu, rawX, rawY);
-    }
-
     private boolean tabsEvents;
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
-            previewOutsideDownX = ev.getRawX();
-            previewOutsideDownY = ev.getRawY();
-            previewOutsideTouch = isOutsidePreview(ev.getRawX(), ev.getRawY());
-        }
-        if (previewOutsideTouch) {
-            if (ev.getActionMasked() == MotionEvent.ACTION_UP) {
-                previewOutsideTouch = false;
-                // Re-check with the DOWN coordinates: the preview bounds may
-                // still have been animating (scale) at ACTION_DOWN time.
-                if (isOutsidePreview(previewOutsideDownX, previewOutsideDownY)) {
-                    finishPreviewFragment();
-                }
-            } else if (ev.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-                previewOutsideTouch = false;
-            }
-            return true;
-        }
         final boolean tabs = ev.getY() > getHeight() - getBottomTabsHeight(true) - systemAndDisplayInsets.bottom;
 
         BaseFragment.AttachedSheet lastSheet = null;

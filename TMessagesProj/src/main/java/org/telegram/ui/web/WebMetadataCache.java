@@ -86,11 +86,9 @@ public class WebMetadataCache {
                     stream.writeByteArray(faviconBytes);
                 } else {
                     ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    
                         favicon.compress(Bitmap.CompressFormat.WEBP_LOSSY, 80, byteArrayOutputStream);
-                    } else {
-                        favicon.compress(Bitmap.CompressFormat.WEBP, 80, byteArrayOutputStream);
-                    }
+                    
                     stream.writeByteArray(faviconBytes = byteArrayOutputStream.toByteArray());
                     try {
                         byteArrayOutputStream.close();

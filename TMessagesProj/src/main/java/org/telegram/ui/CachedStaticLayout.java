@@ -32,8 +32,8 @@ public class CachedStaticLayout {
     private RenderNode renderNode;
 
     public void draw(Canvas canvas) {
-        if (!disabled && canvas.isHardwareAccelerated() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && canvas.quickReject(0, 0, layout.getWidth(), layout.getHeight())) {
+        if (!disabled && canvas.isHardwareAccelerated()) {
+            if (canvas.quickReject(0, 0, layout.getWidth(), layout.getHeight())) {
                 return;
             }
             if (hasChanges() || renderNode == null || !renderNode.hasDisplayList()) {

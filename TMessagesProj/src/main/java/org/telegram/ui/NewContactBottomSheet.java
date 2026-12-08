@@ -1161,7 +1161,7 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
                         break;
                     }
                 }
-                if (!foundCountry && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                if (!foundCountry) {
                     final Context ctx = ApplicationLoader.applicationContext;
                     final String regionCode = (ctx != null) ? ctx.getSystemService(TelephonyManager.class).
                             getSimCountryIso().toUpperCase(Locale.US) : Locale.getDefault().getCountry();
@@ -1444,7 +1444,7 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
         }
 
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+            
                 // Try to get from SubscriptionManager
                 SubscriptionManager subscriptionManager =
                         (SubscriptionManager) context.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE);
@@ -1462,7 +1462,7 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
                         }
                     }
                 }
-            }
+            
 
             // Fallback to TelephonyManager
             TelephonyManager telephonyManager =

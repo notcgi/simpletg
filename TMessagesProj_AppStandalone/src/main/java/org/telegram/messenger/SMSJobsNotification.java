@@ -54,11 +54,9 @@ public class SMSJobsNotification extends Service {
             if (showNotification) {
                 service[currentAccount] = new Intent(ApplicationLoader.applicationContext, SMSJobsNotification.class);
                 service[currentAccount].putExtra("account", currentAccount);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                
                     ApplicationLoader.applicationContext.startForegroundService(service[currentAccount]);
-                } else {
-                    ApplicationLoader.applicationContext.startService(service[currentAccount]);
-                }
+                
             } else {
                 if (service[currentAccount] != null) {
                     ApplicationLoader.applicationContext.stopService(service[currentAccount]);

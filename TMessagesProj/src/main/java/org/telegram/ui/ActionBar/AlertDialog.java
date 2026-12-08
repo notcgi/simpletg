@@ -1319,9 +1319,9 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             params.flags &= ~WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM;
             params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
         }
-        if (Build.VERSION.SDK_INT >= 28) {
+        
             params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
-        }
+        
 
         if (blurredBackground) {
             if (supportsNativeBlur()) {

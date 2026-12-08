@@ -849,18 +849,13 @@ public class EmojiTabsStrip extends ScrollableHorizontalScrollView {
                 setBackground(Theme.createRadSelectorDrawable(selectorColor(), 8, 8));
             }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 lottieDrawable = new RLottieDrawable(lottieId, AndroidUtilities.dp(24), AndroidUtilities.dp(24), false, null);
                 lottieDrawable.setBounds(AndroidUtilities.dp(3), AndroidUtilities.dp(3), AndroidUtilities.dp(27), AndroidUtilities.dp(27));
                 lottieDrawable.setMasterParent(this);
                 lottieDrawable.setAllowDecodeSingleFrame(true);
                 lottieDrawable.start();
-            } else {
-                imageView = new BackupImageView(context);
-                imageView.applyAttach = false;
-                imageView.setImageDrawable(context.getResources().getDrawable(drawableId).mutate());
-                addView(imageView);
-            }
+            
             updateColor();
         }
 

@@ -209,9 +209,9 @@ public abstract class PrivateVideoPreviewDialog extends FrameLayout implements V
         positiveButton.setGravity(Gravity.CENTER);
         positiveButton.setTypeface(AndroidUtilities.bold());
         positiveButton.setText(LocaleController.getString(R.string.VoipShareVideo));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             positiveButton.setForeground(Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(6), Color.TRANSPARENT, ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_voipgroup_nameText), (int) (255 * 0.3f))));
-        }
+        
         positiveButton.setPadding(0, AndroidUtilities.dp(12), 0, AndroidUtilities.dp(12));
         positiveButton.setOnClickListener(view -> {
             if (isDismissed) {

@@ -347,9 +347,9 @@ public class BotButtons extends FrameLayout {
             pressedButton = getHitButton(event.getX(), event.getY());
             if (pressedButton != null) {
                 pressedButton.bounce.setPressed(true);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                
                     pressedButton.ripple.setHotspot(event.getX(), event.getY());
-                }
+                
                 pressedButton.ripple.setState(new int[] { android.R.attr.state_pressed, android.R.attr.state_enabled });
             }
         } else if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {

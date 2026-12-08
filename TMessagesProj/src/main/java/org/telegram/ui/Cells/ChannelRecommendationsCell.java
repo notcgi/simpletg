@@ -513,16 +513,14 @@ public class ChannelRecommendationsCell {
         private void checkNameText(int width) {
             if (nameText != null && nameText.getWidth() == width)
                 return;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 nameText = StaticLayout.Builder.obtain(name, 0, name.length(), nameTextPaint, width)
                         .setMaxLines(2)
                         .setEllipsize(TextUtils.TruncateAt.END)
                         .setBreakStrategy(LineBreaker.BREAK_STRATEGY_SIMPLE)
                         .setAlignment(Layout.Alignment.ALIGN_CENTER)
                         .build();
-            } else {
-                nameText = StaticLayoutEx.createStaticLayout(name, nameTextPaint, width, Layout.Alignment.ALIGN_CENTER, 1f, 0f, false, TextUtils.TruncateAt.END, width - dp(16), 2, false);
-            }
+            
         }
 
         public ChannelBlock(int currentAccount, ChatMessageCell cell, TLObject chat) {

@@ -85,21 +85,17 @@ public class TextPaintView extends EntityView {
         editText.setTextColor(swatch.color);
         editText.setTypeface(null, Typeface.BOLD);
         editText.setHorizontallyScrolling(false);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        
             editText.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
-        } else {
-            editText.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-        }
+        
         editText.setFocusableInTouchMode(true);
         editText.setInputType(EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES);
         editText.setSingleLine(false);
         addView(editText, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP));
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             editText.setBreakStrategy(LineBreaker.BREAK_STRATEGY_SIMPLE);
-        } else if (Build.VERSION.SDK_INT >= 23) {
-            editText.setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE);
-        }
+        
 
         setSwatch(swatch);
         setType(type);
@@ -186,7 +182,7 @@ public class TextPaintView extends EntityView {
         }
 
         editText.setGravity(gravity);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+        
             int textAlign;
             switch (getAlign()) {
                 default:
@@ -201,7 +197,7 @@ public class TextPaintView extends EntityView {
                     break;
             }
             editText.setTextAlignment(textAlign);
-        }
+        
     }
 
     public int getBaseFontSize() {

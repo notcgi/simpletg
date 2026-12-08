@@ -2228,9 +2228,9 @@ public class FilterCreateActivity extends BaseFragment {
                 textPaint.setTextSize(dp(fontSize < 0 ? 10 : fontSize));
                 textPaint.setStyle(Paint.Style.FILL_AND_STROKE);
                 textPaint.setStrokeWidth(dpf2(0.2f));
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                
                     textPaint.setLetterSpacing(.03f);
-                }
+                
             } else {
                 bgPaint.setStyle(Paint.Style.FILL);
                 textPaint.setTextSize(dp(fontSize < 0 ? 12 : fontSize));

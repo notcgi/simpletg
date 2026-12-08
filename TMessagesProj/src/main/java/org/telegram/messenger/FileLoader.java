@@ -266,15 +266,7 @@ public class FileLoader extends BaseController {
         if (dir == null && type != FileLoader.MEDIA_DIR_CACHE) {
             dir = mediaDirs.get(FileLoader.MEDIA_DIR_CACHE);
         }
-        if (BuildVars.NO_SCOPED_STORAGE) {
-            try {
-                if (dir != null && !dir.isDirectory()) {
-                    dir.mkdirs();
-                }
-            } catch (Exception e) {
-                //don't prompt
-            }
-        }
+        
         return dir;
     }
 
@@ -1096,9 +1088,7 @@ public class FileLoader extends BaseController {
     }
 
     private boolean canSaveToPublicStorage(Object parentObject) {
-        if (BuildVars.NO_SCOPED_STORAGE) {
-            return false;
-        }
+        
         FilePathDatabase.FileMeta metadata = getFileMetadataFromParent(currentAccount, parentObject);
         MessageObject messageObject = null;
         if (metadata != null) {

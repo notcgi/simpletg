@@ -107,28 +107,15 @@ public class DownloadButton extends ImageView {
     }
 
     private void onClick() {
-        if (Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && getContext().checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-            final Activity activity = AndroidUtilities.findActivity(getContext());
-            if (activity != null) {
-                activity.requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 113);
-            }
-            return;
-        }
+        
         if (downloading || currentEntry == null) {
             return;
         }
         if (savedToGalleryUri != null) {
-            if (Build.VERSION.SDK_INT >= 30) {
+            
                 getContext().getContentResolver().delete(savedToGalleryUri, null);
                 savedToGalleryUri = null;
-            } else if (Build.VERSION.SDK_INT < 29) {
-                try {
-                    new File(savedToGalleryUri.toString()).delete();
-                } catch (Exception e) {
-                    FileLog.e(e);
-                }
-                savedToGalleryUri = null;
-            }
+            
         }
 
         downloading = true;

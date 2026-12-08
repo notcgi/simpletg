@@ -82,7 +82,7 @@ public class PatternCell extends BackupImageView implements DownloadController.F
 
         TAG = DownloadController.getInstance(currentAccount).generateObserverTag();
 
-        if (Build.VERSION.SDK_INT >= 21) {
+        
             setOutlineProvider(new ViewOutlineProvider() {
                 @Override
                 public void getOutline(View view, Outline outline) {
@@ -90,7 +90,7 @@ public class PatternCell extends BackupImageView implements DownloadController.F
                 }
             });
             setClipToOutline(true);
-        }
+        
     }
 
     public void setPattern(TLRPC.TL_wallPaper wallPaper) {
@@ -207,11 +207,9 @@ public class PatternCell extends BackupImageView implements DownloadController.F
                         imageReceiver.setGradientBitmap(backgroundDrawable.getBitmap());
                     } else {
                         imageReceiver.setGradientBitmap(null);
-                        if (Build.VERSION.SDK_INT >= 29) {
+                        
                             imageReceiver.setBlendMode(BlendMode.SOFT_LIGHT);
-                        } else {
-                            imageReceiver.setColorFilter(new PorterDuffColorFilter(delegate.getPatternColor(), PorterDuff.Mode.SRC_IN));
-                        }
+                        
                     }
                 } else {
                     final Rect r = BackgroundGradientDrawable.getGradientPoints(currentGradientAngle, getMeasuredWidth(), getMeasuredHeight());

@@ -136,12 +136,10 @@ public class BotBiometry {
             String token = null;
             if (result != null) {
                 try {
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-                        token = encrypted_token;
-                    } else {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    
+                        
                             cryptoObject = makeCryptoObject(true);
-                        }
+                        
                         if (cryptoObject != null) {
                             if (!TextUtils.isEmpty(encrypted_token)) {
                                 token = new String(cryptoObject.getCipher().doFinal(Utilities.hexToBytes(encrypted_token)), StandardCharsets.UTF_8);
@@ -153,7 +151,7 @@ public class BotBiometry {
                                 throw new RuntimeException("No cryptoObject found");
                             }
                         }
-                    }
+                    
                 } catch (Exception e) {
                     FileLog.e(e);
                     result = null;
@@ -171,13 +169,10 @@ public class BotBiometry {
                     if (TextUtils.isEmpty(token)) {
                         encrypted_token = null;
                         iv = null;
-                    } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-                        encrypted_token = token;
-                        iv = null;
                     } else {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        
                             cryptoObject = makeCryptoObject(false);
-                        }
+                        
                         if (cryptoObject != null) {
                             encrypted_token = Utilities.bytesToHex(cryptoObject.getCipher().doFinal(token.getBytes(StandardCharsets.UTF_8)));
                             iv = Utilities.bytesToHex(cryptoObject.getCipher().getIV());
@@ -233,7 +228,7 @@ public class BotBiometry {
 
     private BiometricPrompt.CryptoObject makeCryptoObject(boolean decrypt) {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            
                 Cipher cipher = getCipher();
                 SecretKey secretKey = getSecretKey();
                 if (decrypt) {
@@ -242,7 +237,7 @@ public class BotBiometry {
                     cipher.init(Cipher.ENCRYPT_MODE, secretKey);
                 }
                 return new BiometricPrompt.CryptoObject(cipher);
-            }
+            
         } catch (Exception e) {
             FileLog.e(e);
         }
@@ -274,12 +269,10 @@ public class BotBiometry {
             promptInfoBuilder.setDescription(text);
         }
         final BiometricPrompt.PromptInfo promptInfo = promptInfoBuilder.build();
-        if (cryptoObject != null && !decrypt && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        if (cryptoObject != null && !decrypt) {
             try {
                 if (TextUtils.isEmpty(token)) {
                     encrypted_token = null;
-                } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-                    encrypted_token = token;
                 } else {
                     encrypted_token = Utilities.bytesToHex(cryptoObject.getCipher().doFinal(token.getBytes(StandardCharsets.UTF_8)));
                     iv = Utilities.bytesToHex(cryptoObject.getCipher().getIV());
@@ -292,13 +285,11 @@ public class BotBiometry {
             }
             cryptoObject = makeCryptoObject(decrypt);
         }
-        final BiometricPrompt.CryptoObject capturedCryptoObject = (cryptoObject != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) ? cryptoObject : null;
+        final BiometricPrompt.CryptoObject capturedCryptoObject = (cryptoObject != null && false) ? cryptoObject : null;
         this.callback = (success, result) -> whenDone.run(success, result, capturedCryptoObject);
-        if (cryptoObject != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            prompt.authenticate(promptInfo, cryptoObject);
-        } else {
+        
             prompt.authenticate(promptInfo);
-        }
+        
     }
 
     private static KeyStore keyStore;
@@ -319,12 +310,12 @@ public class BotBiometry {
             keygenBuilder.setBlockModes(KeyProperties.BLOCK_MODE_CBC);
             keygenBuilder.setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_PKCS7);
             keygenBuilder.setUserAuthenticationRequired(true);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            
                 keygenBuilder.setUserAuthenticationParameters(60, KeyProperties.AUTH_BIOMETRIC_STRONG);
-            }
-            if (Build.VERSION.SDK_INT >= 24) {
+            
+            
                 keygenBuilder.setInvalidatedByBiometricEnrollment(true);
-            }
+            
             KeyGenerator keyGenerator = KeyGenerator.getInstance(
                     KeyProperties.KEY_ALGORITHM_AES,
                     "AndroidKeyStore"

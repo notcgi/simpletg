@@ -149,9 +149,9 @@ public class ChatAttachAlertRichLayout extends ChatAttachAlert.AttachAlertLayout
 
         setFocusable(true);
         setFocusableInTouchMode(true);
-        if (Build.VERSION.SDK_INT >= 26) {
+        
             setDefaultFocusHighlightEnabled(false);
-        }
+        
         setBackground(null);
         setForeground(null);
 

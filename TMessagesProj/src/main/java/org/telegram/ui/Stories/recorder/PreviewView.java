@@ -657,7 +657,7 @@ public class PreviewView extends FrameLayout {
                     if (resultedBitmap[0] == null && entry.thumbPath != null && entry.thumbPath.startsWith("vthumb://")) {
                         imageId = Long.parseLong(entry.thumbPath.substring(9));
 
-                        if (resultedBitmap[0] == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        if (resultedBitmap[0] == null) {
                             try {
                                 Uri uri;
                                 if (entry.isVideo) {

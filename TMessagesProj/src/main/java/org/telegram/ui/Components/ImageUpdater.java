@@ -454,9 +454,7 @@ public class ImageUpdater implements NotificationCenter.NotificationCenterDelega
         chatAttachAlert.setOpenWithFrontFaceCamera(openWithFrontfaceCamera);
         chatAttachAlert.setMaxSelectedPhotos(1, false);
         chatAttachAlert.getPhotoLayout().loadGalleryPhotos();
-        if (Build.VERSION.SDK_INT == 21 || Build.VERSION.SDK_INT == 22) {
-            AndroidUtilities.hideKeyboard(parentFragment.getFragmentView().findFocus());
-        }
+        
         chatAttachAlert.init();
         chatAttachAlert.setOnHideListener(onDismissListener);
         if (type != 0) {
@@ -652,20 +650,18 @@ public class ImageUpdater implements NotificationCenter.NotificationCenterDelega
             return;
         }
         try {
-            if (Build.VERSION.SDK_INT >= 23 && parentFragment.getParentActivity().checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            if (parentFragment.getParentActivity().checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                 parentFragment.getParentActivity().requestPermissions(new String[]{Manifest.permission.CAMERA}, BasePermissionsActivity.REQUEST_CODE_OPEN_CAMERA);
                 return;
             }
             Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
             File image = AndroidUtilities.generatePicturePath();
             if (image != null) {
-                if (Build.VERSION.SDK_INT >= 24) {
+                
                     takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, FileProvider.getUriForFile(parentFragment.getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", image));
                     takePictureIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                     takePictureIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                } else {
-                    takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(image));
-                }
+                
                 currentPicturePath = image.getAbsolutePath();
             }
             parentFragment.startActivityForResult(takePictureIntent, 13);
@@ -679,20 +675,18 @@ public class ImageUpdater implements NotificationCenter.NotificationCenterDelega
             return;
         }
         try {
-            if (Build.VERSION.SDK_INT >= 23 && parentFragment.getParentActivity().checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            if (parentFragment.getParentActivity().checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                 parentFragment.getParentActivity().requestPermissions(new String[]{Manifest.permission.CAMERA}, 19);
                 return;
             }
             Intent takeVideoIntent = new Intent(MediaStore.ACTION_VIDEO_CAPTURE);
             File video = AndroidUtilities.generateVideoPath();
             if (video != null) {
-                if (Build.VERSION.SDK_INT >= 24) {
+                
                     takeVideoIntent.putExtra(MediaStore.EXTRA_OUTPUT, FileProvider.getUriForFile(parentFragment.getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", video));
                     takeVideoIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                     takeVideoIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                } else if (Build.VERSION.SDK_INT >= 18) {
-                    takeVideoIntent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(video));
-                }
+                
                 takeVideoIntent.putExtra("android.intent.extras.CAMERA_FACING", 1);
                 takeVideoIntent.putExtra("android.intent.extras.LENS_FACING_FRONT", 1);
                 takeVideoIntent.putExtra("android.intent.extra.USE_FRONT_CAMERA", true);
@@ -721,12 +715,12 @@ public class ImageUpdater implements NotificationCenter.NotificationCenterDelega
             return;
         }
         final Activity activity = parentFragment.getParentActivity();
-        if (Build.VERSION.SDK_INT >= 33 && activity != null) {
+        if (activity != null) {
             if (activity.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED || activity.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED) {
                 activity.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE_FOR_AVATAR);
                 return;
             }
-        } else if (Build.VERSION.SDK_INT >= 23 && activity != null) {
+        } else if (activity != null) {
             if (activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                 activity.requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE_FOR_AVATAR);
                 return;

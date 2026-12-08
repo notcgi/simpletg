@@ -23,12 +23,10 @@ public class LongPressListenerWithMovingGesture implements View.OnTouchListener 
             if (view != null) {
                 view.setPressed(true);
                 view.setSelected(true);
-                if (Build.VERSION.SDK_INT >= 21) {
-                    if (Build.VERSION.SDK_INT == 21 && view.getBackground() != null) {
-                        view.getBackground().setVisible(true, false);
-                    }
+                
+                    
                     view.drawableHotspotChanged(e.getX(), e.getY());
-                }
+                
             }
             return true;
         }
@@ -38,9 +36,7 @@ public class LongPressListenerWithMovingGesture implements View.OnTouchListener 
             if (view != null) {
                 view.setPressed(false);
                 view.setSelected(false);
-                if (Build.VERSION.SDK_INT == 21 && view.getBackground() != null) {
-                    view.getBackground().setVisible(false, false);
-                }
+                
             }
             if (selectedMenuView != null && !subItemClicked) {
                 selectedMenuView.callOnClick();
@@ -119,18 +115,14 @@ public class LongPressListenerWithMovingGesture implements View.OnTouchListener 
                     if (!rect.contains((int) x, (int) y)) {
                         child.setPressed(false);
                         child.setSelected(false);
-                        if (Build.VERSION.SDK_INT == 21 && child.getBackground() != null) {
-                            child.getBackground().setVisible(false, false);
-                        }
+                        
                     } else {
                         child.setPressed(true);
                         child.setSelected(true);
-                        if (Build.VERSION.SDK_INT >= 21) {
-                            if (Build.VERSION.SDK_INT == 21 && child.getBackground() != null) {
-                                child.getBackground().setVisible(true, false);
-                            }
+                        
+                            
                             child.drawableHotspotChanged(x, y - child.getTop());
-                        }
+                        
                         selectedMenuView = child;
                     }
                 }

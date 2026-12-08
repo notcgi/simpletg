@@ -1831,7 +1831,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     private boolean scheduledInvalidate;
 
-    private final boolean ALPHA_PROPERTY_WORKAROUND = Build.VERSION.SDK_INT == 28;
+    private final boolean ALPHA_PROPERTY_WORKAROUND = false;
     private float alphaInternal = 1f;
 
     public final TransitionParams transitionParams = new TransitionParams();
@@ -6098,7 +6098,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             if (buttonState == -1) {
                 delegate.didPressImage(this, lastTouchX, lastTouchY, false);
             }
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        } else {
             // open message options then
             if (delegate != null) {
                 if (currentMessageObject.type == MessageObject.TYPE_PHONE_CALL) {
@@ -11919,7 +11919,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         pollInstantViewTouchesBottom = false;
         if (isBot && !drawInstantView) {
             height -= dp(10);
-        } else if (public_voters || multiple_choice || true) {
+        } else {
             pollInstantViewTouchesBottom = true;
             height += dp(13);
         }
@@ -18369,7 +18369,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     @Override
     public void onProvideStructure(ViewStructure structure) {
         super.onProvideStructure(structure);
-        if (allowAssistant && Build.VERSION.SDK_INT >= 23) {
+        if (allowAssistant) {
             if (currentMessageObject != null && currentMessageObject.messageText != null && currentMessageObject.messageText.length() > 0) {
                 structure.setText(currentMessageObject.messageText);
             } else if (currentMessageObject != null && currentMessageObject.caption != null && currentMessageObject.caption.length() > 0) {
@@ -19624,7 +19624,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                             stringFinalText = sb;
                         }
                         replyTextOffset = 0;
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        
                             StaticLayout.Builder slb = StaticLayout.Builder.obtain(stringFinalText, 0, stringFinalText.length(), textPaint, maxWidth)
                                 .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                                 .setIncludePad(false);
@@ -19638,9 +19638,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                             if (!currentMessageObject.replyTextRevealed) {
                                 currentMessageObject.replyTextEllipsized = replyTextLayout.getLineCount() > 0 && replyTextLayout.getEllipsisCount(replyTextLayout.getLineCount() - 1) > 0;
                             }
-                        } else {
-                            replyTextLayout = new StaticLayout(stringFinalText, 0, stringFinalText.length(), textPaint, maxWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false, TextUtils.TruncateAt.END, maxWidth);
-                        }
+                        
                         replyTextHeight = replyTextLayout.getHeight();
                         if (isSideMenued && !drawBackground || (!messageObject.isAnyKindOfSticker() && messageObject.type != MessageObject.TYPE_ROUND_VIDEO || messageObject.type == MessageObject.TYPE_EMOJIS)) {
                             namesOffset += Math.max(0, replyTextHeight - dp(3.66f) - Theme.chat_replyTextPaint.getTextSize());
@@ -27369,11 +27367,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     accessibilityTextFileSize = fileSize;
                 }
 
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-                    info.setContentDescription(accessibilityText.toString());
-                } else {
+                
                     info.setText(accessibilityText);
-                }
+                
 
                 info.setEnabled(true);
                 AccessibilityNodeInfo.CollectionItemInfo itemInfo = info.getCollectionItemInfo();
@@ -27431,29 +27427,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
 
                 int i;
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-                    if (isChat && currentUser != null && !currentMessageObject.isOut()) {
-                        info.addChild(ChatMessageCell.this, PROFILE);
-                    }
-                    if (currentMessageObject.messageText instanceof Spannable) {
-                        Spannable buffer = (Spannable) currentMessageObject.messageText;
-                        CharacterStyle[] links = buffer.getSpans(0, buffer.length(), ClickableSpan.class);
-                        i = 0;
-                        for (CharacterStyle link : links) {
-                            info.addChild(ChatMessageCell.this, LINK_IDS_START + i);
-                            i++;
-                        }
-                    }
-                    if (currentMessageObject.caption instanceof Spannable && captionLayout != null) {
-                        Spannable buffer = (Spannable) currentMessageObject.caption;
-                        CharacterStyle[] links = buffer.getSpans(0, buffer.length(), ClickableSpan.class);
-                        i = 0;
-                        for (CharacterStyle link : links) {
-                            info.addChild(ChatMessageCell.this, LINK_CAPTION_IDS_START + i);
-                            i++;
-                        }
-                    }
-                }
+                
                 i = 0;
                 for (BotButton button : botButtons) {
                     info.addChild(ChatMessageCell.this, BOT_BUTTONS_START + i);

@@ -356,34 +356,23 @@ public class SvgHelper {
                 float centerX = (1.0f - w) / 2;
                 placeholderGradient[index] = new LinearGradient(0, 0, gradientWidth, 0, new int[]{0x00000000, 0x00000000, color, 0x00000000, 0x00000000}, new float[]{0.0f, centerX - w / 2.0f, centerX, centerX + w / 2.0f, 1.0f}, Shader.TileMode.REPEAT);
                 Shader backgroundGradient;
-                if (Build.VERSION.SDK_INT >= 28) {
+                
                     backgroundGradient = new LinearGradient(0, 0, gradientWidth, 0, new int[]{color, color}, null, Shader.TileMode.REPEAT);
-                } else {
-                    if (backgroundBitmap[index] == null) {
-                        backgroundBitmap[index] = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
-                        backgroundCanvas[index] = new Canvas(backgroundBitmap[index]);
-                    }
-                    backgroundCanvas[index].drawColor(color);
-                    backgroundGradient = new BitmapShader(backgroundBitmap[index], Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
-                }
+                
                 placeholderMatrix[index] = new Matrix();
                 placeholderGradient[index].setLocalMatrix(placeholderMatrix[index]);
                 if (drawInBackground) {
                     if (backgroundPaint == null) {
                         backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
                     }
-                    if (Build.VERSION.SDK_INT <= 22) {
-                        backgroundPaint.setShader(backgroundGradient);
-                    } else {
+                    
                         backgroundPaint.setShader(new ComposeShader(placeholderGradient[index], backgroundGradient, PorterDuff.Mode.ADD));
-                    }
+                    
                 } else {
                     for (Paint paint : paints.values()) {
-                        if (Build.VERSION.SDK_INT <= 22) {
-                            paint.setShader(backgroundGradient);
-                        } else {
+                        
                             paint.setShader(new ComposeShader(placeholderGradient[index], backgroundGradient, PorterDuff.Mode.ADD));
-                        }
+                        
                     }
                 }
             }

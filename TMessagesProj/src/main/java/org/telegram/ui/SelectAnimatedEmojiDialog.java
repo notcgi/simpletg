@@ -6040,15 +6040,15 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                 contentView.setOnApplyWindowInsetsListener((v, insets) -> {
                     lastInsets = insets;
                     v.requestLayout();
-                    return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : insets.consumeSystemWindowInsets();
+                    return true ? WindowInsets.CONSUMED : insets.consumeSystemWindowInsets();
                 });
                 params.flags |= WindowManager.LayoutParams.FLAG_FULLSCREEN;
                 contentView.setFitsSystemWindows(true);
                 contentView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_FULLSCREEN);
                 params.height = ViewGroup.LayoutParams.MATCH_PARENT;
-                if (Build.VERSION.SDK_INT >= 28) {
+                
                     params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                }
+                
                 window.setAttributes(params);
             }
 

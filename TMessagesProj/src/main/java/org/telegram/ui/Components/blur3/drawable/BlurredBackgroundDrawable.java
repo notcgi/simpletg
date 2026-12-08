@@ -559,7 +559,7 @@ public abstract class BlurredBackgroundDrawable extends Drawable {
             drawSourceColor(canvas, (BlurredBackgroundSourceColor) source);
         } else if (source instanceof BlurredBackgroundSourceBitmap) {
             drawSourceBitmap(canvas, (BlurredBackgroundSourceBitmap) source);
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && source instanceof BlurredBackgroundSourceRenderNode) {
+        } else if (source instanceof BlurredBackgroundSourceRenderNode) {
             drawSourceRenderNode(canvas, (BlurredBackgroundSourceRenderNode) source);
         } else if (source instanceof BlurredBackgroundSourceWrapped) {
             drawSource(canvas, ((BlurredBackgroundSourceWrapped) source).getSource());

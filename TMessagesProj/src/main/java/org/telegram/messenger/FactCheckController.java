@@ -394,9 +394,9 @@ public class FactCheckController {
                 if (menu.findItem(R.id.menu_bold) != null) {
                     return;
                 }
-                if (Build.VERSION.SDK_INT >= 23) {
+                
                     menu.removeItem(android.R.id.shareText);
-                }
+                
                 int order = 6;
                 SpannableStringBuilder stringBuilder = new SpannableStringBuilder(getString(R.string.Bold));
                 stringBuilder.setSpan(new TypefaceSpan(AndroidUtilities.bold()), 0, stringBuilder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

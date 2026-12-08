@@ -52,7 +52,7 @@ public class FoundStickerPackButton extends ButtonWithCounterView implements Fac
             getThemedColor(Theme.key_text_RedBold),
             getThemedColor(Theme.key_featuredStickers_buttonText), factor));
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        
             if (isDark) {
                 setOutlineAmbientShadowColor(0x20FFFFFF);
                 setOutlineSpotShadowColor(0x20FFFFFF);
@@ -60,7 +60,7 @@ public class FoundStickerPackButton extends ButtonWithCounterView implements Fac
                 setOutlineAmbientShadowColor(0x60000000);
                 setOutlineSpotShadowColor(0x60000000);
             }
-        }
+        
     }
 
     private int getThemedColor(int key) {

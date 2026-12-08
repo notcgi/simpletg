@@ -94,11 +94,9 @@ public class OverlayActionBarLayoutDialog extends Dialog implements INavigationL
         super.onCreate(savedInstanceState);
 
         Window window = getWindow();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        
             window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        }
+        
         window.setWindowAnimations(R.style.DialogNoAnimation);
 
         WindowManager.LayoutParams params = window.getAttributes();
@@ -108,27 +106,27 @@ public class OverlayActionBarLayoutDialog extends Dialog implements INavigationL
         params.flags &= ~WindowManager.LayoutParams.FLAG_DIM_BEHIND;
         params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
         params.height = ViewGroup.LayoutParams.MATCH_PARENT;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        
             params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-        }
+        
         window.setAttributes(params);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        
             window.setStatusBarColor(Color.TRANSPARENT);
-        }
+        
 
         frameLayout.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
             frameLayout.setOnApplyWindowInsetsListener((v, insets) -> {
                 v.setPadding(0, 0, 0, insets.getSystemWindowInsetBottom());
                 return insets;
             });
-        }
+        
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        
             int color = Theme.getColor(Theme.key_windowBackgroundWhite, null, true);
             AndroidUtilities.setLightNavigationBar(this, ColorUtils.calculateLuminance(color) >= 0.9);
-        }
+        
     }
 
     public void addFragment(BaseFragment fragment) {

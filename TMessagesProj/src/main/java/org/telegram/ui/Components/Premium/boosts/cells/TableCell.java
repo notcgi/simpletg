@@ -158,9 +158,7 @@ public class TableCell extends FrameLayout {
                 roundRect.set(0, 0, getWidth(), getHeight());
                 roundPath.rewind();
                 roundPath.addRoundRect(roundRect, AndroidUtilities.dp(6), AndroidUtilities.dp(6), Path.Direction.CW);
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-                    canvas.clipPath(roundPath);
-                }
+                
                 super.dispatchDraw(canvas);
                 linePaint.setColor(ColorUtils.blendARGB(Theme.getColor(Theme.key_divider, resourcesProvider), Color.WHITE, 0.1f));
                 linePaint.setStrokeWidth(AndroidUtilities.dp(1));
@@ -187,7 +185,7 @@ public class TableCell extends FrameLayout {
             tableLayout.setColumnShrinkable(1, true);
         }
         addView(tableLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
             tableLayout.setOutlineProvider(new ViewOutlineProvider() {
                 @Override
                 public void getOutline(View view, Outline outline) {
@@ -195,7 +193,7 @@ public class TableCell extends FrameLayout {
                 }
             });
             tableLayout.setClipToOutline(true);
-        }
+        
         setPaddingRelative(AndroidUtilities.dp(14), AndroidUtilities.dp(18), AndroidUtilities.dp(14), 0);
     }
 

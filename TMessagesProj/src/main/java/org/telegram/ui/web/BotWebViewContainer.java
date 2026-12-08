@@ -477,9 +477,9 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
             settings.setDisplayZoomControls(false);
             settings.setUseWideViewPort(true);
             settings.setLoadWithOverviewMode(true);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            
                 settings.setSafeBrowsingEnabled(true);
-            }
+            
         }
         if (isVerifyingAge()) {
             settings.setMediaPlaybackRequiresUserGesture(false);
@@ -706,9 +706,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
     }
 
     private void runWithPermissions(String[] permissions, Consumer<Boolean> callback) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            callback.accept(true);
-        } else {
+        
             if (checkPermissions(permissions)) {
                 callback.accept(true);
             } else {
@@ -718,7 +716,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                     parentActivity.requestPermissions(permissions, REQUEST_CODE_WEB_PERMISSION);
                 }
             }
-        }
+        
     }
 
     public boolean isPageLoaded() {
@@ -1646,7 +1644,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                     lastQrText = jsonObject.optString("text");
                     hasQRPending = true;
 
-                    if (Build.VERSION.SDK_INT >= 23 && parentActivity.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                    if (parentActivity.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                         NotificationCenter.getGlobalInstance().addObserver(new NotificationCenter.NotificationCenterDelegate() {
                             @Override
                             public void didReceivedNotification(int id, int account, Object... args) {
@@ -2706,7 +2704,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
             }
             case "web_app_check_home_screen": {
                 notifyEvent(requestContext, "home_screen_checked", obj(
-                        "status", botUser != null && Build.VERSION.SDK_INT >= 26 ? (
+                        "status", botUser != null ? (
                                 MediaDataController.getInstance(currentAccount).isShortcutAdded(botUser.id, MediaDataController.SHORTCUT_TYPE_ATTACHED_BOT) ? "added" : "missed"
                         ) : "unsupported"
                 ));
@@ -3645,16 +3643,14 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                         if (fileName != null) {
                             intent.putExtra(Intent.EXTRA_TITLE, fileName);
                         }
-                        if (Build.VERSION.SDK_INT >= 24) {
+                        
                             try {
                                 intent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(launchActivity, ApplicationLoader.getApplicationId() + ".provider", finalFile));
                                 intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                             } catch (Exception ignore) {
                                 intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(finalFile));
                             }
-                        } else {
-                            intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(finalFile));
-                        }
+                        
                     } catch (Exception e) {
                         FileLog.e(e);
                     }
@@ -4226,11 +4222,9 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
 
                 @Override
                 public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    
                         d("onRenderProcessGone priority=" + (detail == null ? null : detail.rendererPriorityAtExit()) + " didCrash=" + (detail == null ? null : detail.didCrash()));
-                    } else {
-                        d("onRenderProcessGone");
-                    }
+                    
                     try {
                         if (!AndroidUtilities.isSafeToShow(getContext())) {
                             return true;
@@ -4407,7 +4401,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
 
                 @Override
                 public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    
                         d("onReceivedError: " + error.getErrorCode() + " " + error.getDescription());
                         if (botWebViewContainer != null && (request == null || request.isForMainFrame())) {
                             AndroidUtilities.cancelRunOnUIThread(resetErrorRunnable);
@@ -4421,27 +4415,14 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                             botWebViewContainer.onFaviconChanged(lastFavicon = null);
                             botWebViewContainer.onErrorShown(errorShown = true, error.getErrorCode(), error.getDescription() == null ? null : error.getDescription().toString());
                         }
-                    }
+                    
                     super.onReceivedError(view, request, error);
                 }
 
                 @Override
                 public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
                     d("onReceivedError: " + errorCode + " " + description + " url=" + failingUrl);
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-                        if (botWebViewContainer != null) {
-                            AndroidUtilities.cancelRunOnUIThread(resetErrorRunnable);
-                            lastSiteName = null;
-                            lastActionBarColorGot = false;
-                            lastBackgroundColorGot = false;
-                            lastFaviconGot = false;
-                            lastTitleGot = false;
-                            errorShownAt = getUrl();
-                            botWebViewContainer.onTitleChanged(lastTitle = null);
-                            botWebViewContainer.onFaviconChanged(lastFavicon = null);
-                            botWebViewContainer.onErrorShown(errorShown = true, errorCode, description);
-                        }
-                    }
+                    
                     super.onReceivedError(view, errorCode, description, failingUrl);
                 }
 
@@ -4667,11 +4648,9 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                         newWebView.setWebViewClient(new WebViewClient() {
                             @Override
                             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                
                                     d("newWebView.onRenderProcessGone priority=" + (detail == null ? null : detail.rendererPriorityAtExit()) + " didCrash=" + (detail == null ? null : detail.didCrash()));
-                                } else {
-                                    d("newWebView.onRenderProcessGone");
-                                }
+                                
                                 try {
                                     if (!AndroidUtilities.isSafeToShow(getContext())) {
                                         return true;

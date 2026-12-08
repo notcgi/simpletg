@@ -553,12 +553,10 @@ public class BoostRepository {
                 }
 
                 Comparator<String> comparator;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                
                     Collator collator = Collator.getInstance(LocaleController.getInstance().getCurrentLocale() != null ? LocaleController.getInstance().getCurrentLocale() : Locale.getDefault());
                     comparator = collator::compare;
-                } else {
-                    comparator = String::compareTo;
-                }
+                
                 Collections.sort(sortedLetters, comparator);
                 for (List<TLRPC.TL_help_country> arr : countriesMap.values()) {
                     Collections.sort(arr, (country, country2) -> comparator.compare(country.default_name, country2.default_name));
@@ -601,12 +599,10 @@ public class BoostRepository {
                 }
 
                 Comparator<String> comparator;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                
                     Collator collator = Collator.getInstance(LocaleController.getInstance().getCurrentLocale() != null ? LocaleController.getInstance().getCurrentLocale() : Locale.getDefault());
                     comparator = collator::compare;
-                } else {
-                    comparator = String::compareTo;
-                }
+                
                 Collections.sort(sortedLetters, comparator);
                 for (List<TLRPC.TL_help_country> arr : countriesMap.values()) {
                     Collections.sort(arr, (country, country2) -> comparator.compare(country.default_name, country2.default_name));

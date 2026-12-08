@@ -105,11 +105,9 @@ public class HttpGetFileTask extends AsyncTask<String, Void, File> {
                         file = null;
                     }
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                
                     totalSize = urlConnection.getContentLengthLong();
-                } else {
-                    totalSize = urlConnection.getContentLength();
-                }
+                
                 if (max_size > 0 && totalSize > max_size) {
                     in.close();
                     if (file != null) file = null;

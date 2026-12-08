@@ -2546,9 +2546,9 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
         SpannableStringBuilder ssb = new SpannableStringBuilder(AndroidUtilities.replaceArrows(text, false, dp(6), -dp(1.3f), 0.8f, iconRes));
         ssb.insert(0, "*");
         ssb.setSpan(new DialogCell.FixedWidthSpan(dp(18)), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             ssb.setSpan(new LineHeightSpan.Standard(dp(12)), 0, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
+        
         ssb.setSpan(new AlignmentSpan.Standard(Layout.Alignment.ALIGN_NORMAL), 0, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return ssb;
     }
@@ -3249,7 +3249,7 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
                 final boolean isDark = themeDelegate != null ? themeDelegate.isDark() : Theme.isCurrentThemeDark();
                 if (giftRibbonPaintFilter == null || giftRibbonPaintFilterDark != isDark) {
                     ColorMatrix colorMatrix = new ColorMatrix();
-                    if (backgroundPaint.getColorFilter() instanceof ColorMatrixColorFilter && Build.VERSION.SDK_INT >= 26) {
+                    if (backgroundPaint.getColorFilter() instanceof ColorMatrixColorFilter) {
                         ((ColorMatrixColorFilter) backgroundPaint.getColorFilter()).getColorMatrix(colorMatrix);
                     }
                     AndroidUtilities.adjustBrightnessColorMatrix(colorMatrix, isDark ? +.10f : -.08f);
@@ -3957,11 +3957,9 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
             }
             accessibilityText = sb;
         }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            info.setContentDescription(accessibilityText.toString());
-        } else {
+        
             info.setText(accessibilityText);
-        }
+        
         info.setEnabled(true);
     }
 

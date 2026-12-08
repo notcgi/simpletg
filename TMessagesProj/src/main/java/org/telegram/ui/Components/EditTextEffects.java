@@ -287,7 +287,7 @@ public class EditTextEffects extends EditText {
     private static Boolean allowHackingTextCanvasCache;
     public static boolean allowHackingTextCanvas() {
         if (allowHackingTextCanvasCache == null) {
-            allowHackingTextCanvasCache = Build.VERSION.SDK_INT > Build.VERSION_CODES.KITKAT_WATCH && (
+            allowHackingTextCanvasCache = (
                 Build.MANUFACTURER == null ||
                 !Build.MANUFACTURER.toLowerCase().contains("honor") &&
                 !Build.MANUFACTURER.toLowerCase().contains("huawei") &&

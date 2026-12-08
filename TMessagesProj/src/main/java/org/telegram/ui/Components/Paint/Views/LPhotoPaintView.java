@@ -843,9 +843,9 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
         onBrushSelected(Brush.BRUSHES_LIST.get(0));
         updateColors();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        
             setSystemGestureExclusionRects(Arrays.asList(new Rect(0, (int) (AndroidUtilities.displaySize.y * .35f), dp(100), (int) (AndroidUtilities.displaySize.y * .65))));
-        }
+        
     }
 
     private boolean drawShadow;
@@ -1109,7 +1109,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
         if ((child == renderView || child == renderInputView || child == entitiesView && entitiesView.getClipChildren() || child == selectionContainerView && selectionContainerView.getClipChildren()) && currentCropState != null) {
             canvas.save();
 
-            int status = (Build.VERSION.SDK_INT >= 21 && !inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
+            int status = (!inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
             int actionBarHeight = ActionBar.getCurrentActionBarHeight();
             int actionBarHeight2 = actionBarHeight + status;
 
@@ -1573,7 +1573,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
             emojiView.layout(childLeft, childTop, childLeft + emojiView.getMeasuredWidth(), childTop + emojiView.getMeasuredHeight());
         }
 
-        int status = (Build.VERSION.SDK_INT >= 21 && !inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
+        int status = (!inBubbleMode ? AndroidUtilities.statusBarHeight : 0);
         int actionBarHeight = ActionBar.getCurrentActionBarHeight();
         int actionBarHeight2 = actionBarHeight + status;
 
@@ -2550,7 +2550,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
         }
 
         textPaintView.getEditText().setGravity(gravity);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+        
             int textAlign;
             switch (align) {
                 default:
@@ -2565,7 +2565,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
                     break;
             }
             textPaintView.getEditText().setTextAlignment(textAlign);
-        }
+        
     }
 
     @Override

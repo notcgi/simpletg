@@ -451,10 +451,10 @@ public class AvatarPreviewer {
             avatarView.setClipToOutline(true);
             container.addView(avatarView, LayoutHelper.createFrame(0, 0, Gravity.CENTER_HORIZONTAL));
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            
                 avatarView.setOutlineSpotShadowColor(0x80000000);
                 avatarView.setOutlineAmbientShadowColor(0x80000000);
-            }
+            
 
             menu = new ActionBarPopupWindow.ActionBarPopupWindowLayout(context, R.drawable.popup_fixed_alert, resourcesProvider, 0);
             menu.setBackground(iBlur3Factory.create(menu)

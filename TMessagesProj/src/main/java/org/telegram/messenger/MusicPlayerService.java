@@ -65,8 +65,8 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
     private RemoteControlClient remoteControlClient;
     private AudioManager audioManager;
 
-    private static boolean supportBigNotifications = Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN;
-    private static boolean supportLockScreenControls = Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || !TextUtils.isEmpty(AndroidUtilities.getSystemProperty("ro.miui.ui.version.code"));
+    private static boolean supportBigNotifications = true;
+    private static boolean supportLockScreenControls = !TextUtils.isEmpty(AndroidUtilities.getSystemProperty("ro.miui.ui.version.code"));
 
     private MediaSessionCompat mediaSession;
     private PlaybackStateCompat.Builder playbackState;
@@ -111,7 +111,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
             }
         });
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
             mediaSession = new MediaSessionCompat(this, "telegramAudioPlayer");
             playbackState = new PlaybackStateCompat.Builder();
             albumArtPlaceholder = Bitmap.createBitmap(AndroidUtilities.dp(102), AndroidUtilities.dp(102), Bitmap.Config.ARGB_8888);
@@ -228,7 +228,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
             mediaSession.setActive(true);
             updateRepeatMode();
             updateShuffleMode();
-        }
+        
 
         registerReceiver(headsetPlugReceiver, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
 
@@ -430,7 +430,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
                 contentText = LocaleController.getString(R.string.AttachRound);
             }
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        
             boolean isPlaying = !MediaController.getInstance().isMessagePaused();
 
             PendingIntent pendingPrev = PendingIntent.getBroadcast(getApplicationContext(), 0, new Intent(NOTIFY_PREVIOUS).setComponent(new ComponentName(this, MusicPlayerReceiver.class)), fixIntentFlags(PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_CANCEL_CURRENT));
@@ -460,10 +460,10 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
                     .setCategory(Notification.CATEGORY_TRANSPORT)
                     .setPriority(Notification.PRIORITY_MAX)
                     .setStyle(mediaStyle);
-            if (Build.VERSION.SDK_INT >= 26) {
+            
                 NotificationsController.checkOtherNotificationsChannel();
                 bldr.setChannelId(NotificationsController.OTHER_NOTIFICATIONS_CHANNEL);
-            }
+            
             if (albumArt != null) {
                 bldr.setLargeIcon(albumArt);
             } else {
@@ -545,7 +545,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
 
             notification = bldr.build();
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            
                 if (!foregroundServiceIsStarted) {
                     foregroundServiceIsStarted = true;
                     startForeground(ID_NOTIFICATION, notification);
@@ -553,110 +553,9 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
                     NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
                     nm.notify(ID_NOTIFICATION, notification);
                 }
-            } else {
-                if (isPlaying) {
-                    startForeground(ID_NOTIFICATION, notification);
-                } else {
-                    stopForeground(false);
-                    NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                    nm.notify(ID_NOTIFICATION, notification);
-                }
-            }
+            
 
-        } else {
-            RemoteViews simpleContentView = new RemoteViews(getApplicationContext().getPackageName(), R.layout.player_small_notification);
-            RemoteViews expandedView = null;
-            if (supportBigNotifications) {
-                expandedView = new RemoteViews(getApplicationContext().getPackageName(), R.layout.player_big_notification);
-            }
-
-            notification = new NotificationCompat.Builder(getApplicationContext())
-                    .setSmallIcon(R.drawable.player)
-                    .setContentIntent(contentIntent)
-                    .setChannelId(NotificationsController.OTHER_NOTIFICATIONS_CHANNEL)
-                    .setContentTitle(contentTitle).build();
-
-            notification.contentView = simpleContentView;
-            if (supportBigNotifications) {
-                notification.bigContentView = expandedView;
-            }
-
-            setListeners(simpleContentView);
-            if (supportBigNotifications) {
-                setListeners(expandedView);
-            }
-
-            if (albumArt != null) {
-                notification.contentView.setImageViewBitmap(R.id.player_album_art, albumArt);
-                if (supportBigNotifications) {
-                    notification.bigContentView.setImageViewBitmap(R.id.player_album_art, albumArt);
-                }
-            } else {
-                notification.contentView.setImageViewResource(R.id.player_album_art, R.drawable.nocover_small);
-                if (supportBigNotifications) {
-                    notification.bigContentView.setImageViewResource(R.id.player_album_art, R.drawable.nocover_big);
-                }
-            }
-            if (MediaController.getInstance().isDownloadingCurrentMessage()) {
-                notification.contentView.setViewVisibility(R.id.player_pause, View.GONE);
-                notification.contentView.setViewVisibility(R.id.player_play, View.GONE);
-                notification.contentView.setViewVisibility(R.id.player_next, View.GONE);
-                notification.contentView.setViewVisibility(R.id.player_previous, View.GONE);
-                notification.contentView.setViewVisibility(R.id.player_progress_bar, View.VISIBLE);
-                if (supportBigNotifications) {
-                    notification.bigContentView.setViewVisibility(R.id.player_pause, View.GONE);
-                    notification.bigContentView.setViewVisibility(R.id.player_play, View.GONE);
-                    notification.bigContentView.setViewVisibility(R.id.player_next, View.GONE);
-                    notification.bigContentView.setViewVisibility(R.id.player_previous, View.GONE);
-                    notification.bigContentView.setViewVisibility(R.id.player_progress_bar, View.VISIBLE);
-                }
-            } else {
-                notification.contentView.setViewVisibility(R.id.player_progress_bar, View.GONE);
-                if (messageObject.isMusic()) {
-                    notification.contentView.setViewVisibility(R.id.player_next, View.VISIBLE);
-                    notification.contentView.setViewVisibility(R.id.player_previous, View.VISIBLE);
-                } else {
-                    notification.bigContentView.setViewVisibility(R.id.player_next, View.GONE);
-                    notification.bigContentView.setViewVisibility(R.id.player_previous, View.GONE);
-                }
-                if (supportBigNotifications) {
-                    if (messageObject.isMusic()) {
-                        notification.bigContentView.setViewVisibility(R.id.player_next, View.VISIBLE);
-                        notification.bigContentView.setViewVisibility(R.id.player_previous, View.VISIBLE);
-                    } else {
-                        notification.bigContentView.setViewVisibility(R.id.player_next, View.GONE);
-                        notification.bigContentView.setViewVisibility(R.id.player_previous, View.GONE);
-                    }
-                    notification.bigContentView.setViewVisibility(R.id.player_progress_bar, View.GONE);
-                }
-
-                if (MediaController.getInstance().isMessagePaused()) {
-                    notification.contentView.setViewVisibility(R.id.player_pause, View.GONE);
-                    notification.contentView.setViewVisibility(R.id.player_play, View.VISIBLE);
-                    if (supportBigNotifications) {
-                        notification.bigContentView.setViewVisibility(R.id.player_pause, View.GONE);
-                        notification.bigContentView.setViewVisibility(R.id.player_play, View.VISIBLE);
-                    }
-                } else {
-                    notification.contentView.setViewVisibility(R.id.player_pause, View.VISIBLE);
-                    notification.contentView.setViewVisibility(R.id.player_play, View.GONE);
-                    if (supportBigNotifications) {
-                        notification.bigContentView.setViewVisibility(R.id.player_pause, View.VISIBLE);
-                        notification.bigContentView.setViewVisibility(R.id.player_play, View.GONE);
-                    }
-                }
-            }
-
-            notification.contentView.setTextViewText(R.id.player_song_name, contentTitle);
-            notification.contentView.setTextViewText(R.id.player_author_name, contentText);
-            if (supportBigNotifications) {
-                notification.bigContentView.setTextViewText(R.id.player_song_name, contentTitle);
-                notification.bigContentView.setTextViewText(R.id.player_author_name, contentText);
-                notification.bigContentView.setTextViewText(R.id.player_album_title, audioInfo != null && !TextUtils.isEmpty(audioInfo.getAlbum()) ? audioInfo.getAlbum() : "");
-            }
-            notification.flags |= Notification.FLAG_ONGOING_EVENT;
-            startForeground(ID_NOTIFICATION, notification);
-        }
+        
 
         if (remoteControlClient != null) {
             int currentID = MediaController.getInstance().getPlayingMessageObject().getId();
@@ -690,13 +589,11 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
                         RemoteControlClient.MetadataEditor metadataEditor = remoteControlClient.editMetadata(false);
                         metadataEditor.putLong(MediaMetadataRetriever.METADATA_KEY_DURATION, MediaController.getInstance().getPlayingMessageObject().audioPlayerDuration * 1000L);
                         metadataEditor.apply();
-                        if (Build.VERSION.SDK_INT >= 18) {
+                        
                             remoteControlClient.setPlaybackState(MediaController.getInstance().isMessagePaused() ? RemoteControlClient.PLAYSTATE_PAUSED : RemoteControlClient.PLAYSTATE_PLAYING,
                                     Math.max(MediaController.getInstance().getPlayingMessageObject().audioProgressSec * 1000L, 100),
                                     MediaController.getInstance().isMessagePaused() ? 0f : 1f);
-                        } else {
-                            remoteControlClient.setPlaybackState(MediaController.getInstance().isMessagePaused() ? RemoteControlClient.PLAYSTATE_PAUSED : RemoteControlClient.PLAYSTATE_PLAYING);
-                        }
+                        
                     }
                 }, 1000);
             }
@@ -706,21 +603,17 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
                 RemoteControlClient.MetadataEditor metadataEditor = remoteControlClient.editMetadata(false);
                 metadataEditor.putLong(MediaMetadataRetriever.METADATA_KEY_DURATION, MediaController.getInstance().getPlayingMessageObject().audioPlayerDuration * 1000L);
                 metadataEditor.apply();
-                if (Build.VERSION.SDK_INT >= 18) {
+                
                     remoteControlClient.setPlaybackState(MediaController.getInstance().isMessagePaused() ? RemoteControlClient.PLAYSTATE_PAUSED : RemoteControlClient.PLAYSTATE_PLAYING,
                             Math.max(MediaController.getInstance().getPlayingMessageObject().audioProgressSec * 1000L, 100),
                             MediaController.getInstance().isMessagePaused() ? 0f : 1f);
-                } else {
-                    remoteControlClient.setPlaybackState(MediaController.getInstance().isMessagePaused() ? RemoteControlClient.PLAYSTATE_PAUSED : RemoteControlClient.PLAYSTATE_PLAYING);
-                }
+                
             }
         }
     }
 
     private void updatePlaybackState(long seekTo) {
-        if (Build.VERSION.SDK_INT < 21) {
-            return;
-        }
+        
         playbackState = new PlaybackStateCompat.Builder();
         boolean isPlaying = !MediaController.getInstance().isMessagePaused();
         if (MediaController.getInstance().isDownloadingCurrentMessage()) {
@@ -801,9 +694,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
     }
 
     private int fixIntentFlags(int flags) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && XiaomiUtilities.isMIUI()) {
-            return flags & ~(PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_MUTABLE);
-        }
+        
         return flags;
     }
 
@@ -846,7 +737,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
             }
             long progress = Math.round(messageObject.audioPlayerDuration * (float) args[1]) * 1000L;
             updatePlaybackState(progress);
-            if (remoteControlClient != null && Build.VERSION.SDK_INT >= 18) {
+            if (remoteControlClient != null) {
                 remoteControlClient.setPlaybackState(MediaController.getInstance().isMessagePaused() ? RemoteControlClient.PLAYSTATE_PAUSED : RemoteControlClient.PLAYSTATE_PLAYING,
                         progress,
                         MediaController.getInstance().isMessagePaused() ? 0f : 1f);

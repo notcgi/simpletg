@@ -579,7 +579,7 @@ public class MultipleStoriesSelector extends FrameLayout {
 
                     long imageId = Long.parseLong(entry.thumbPath.substring(9));
 
-                    if (bitmap == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    if (bitmap == null) {
                         try {
                             Uri uri;
                             if (entry.isVideo) {

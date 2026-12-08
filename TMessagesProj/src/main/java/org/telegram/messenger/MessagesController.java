@@ -8540,18 +8540,7 @@ public class MessagesController extends BaseController implements NotificationCe
         }
 
         public void addPhotoAtStart(TLRPC.Photo photo) {
-            if (true) {
-                return;
-            }
-            if (photo == null || !loaded && !fromCache) {
-                return;
-            }
-
-            removePhotoInternal(photo.id);
-            photos.add(0, photo);
-            saveCache();
-
-            getNotificationCenter().postNotificationName(NotificationCenter.dialogPhotosUpdate, this);
+            return;
         }
 
         public void removePhoto(long photoId) {
@@ -20454,14 +20443,12 @@ public class MessagesController extends BaseController implements NotificationCe
                             boolean callStateIsIdle = true;
                             try {
 
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                
                                     //TODO check
                                     if (ActivityCompat.checkSelfPermission(ApplicationLoader.applicationContext, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
                                         callStateIsIdle = tm.getCallStateForSubscription() == TelephonyManager.CALL_STATE_IDLE;
                                     }
-                                } else {
-                                    callStateIsIdle = tm.getCallState() == TelephonyManager.CALL_STATE_IDLE;
-                                }
+                                
                             } catch (Throwable e) {
                                 FileLog.e(e);
                             }
@@ -20503,14 +20490,10 @@ public class MessagesController extends BaseController implements NotificationCe
                             intent.putExtra("account", currentAccount);
                             intent.putExtra("notifications_disabled", notificationsDisabled);
                             try {
-                                if (Build.VERSION.SDK_INT >= 33) {
+                                
                                     intent.putExtra("accept", true);
                                     VoIPPreNotificationService.show(ApplicationLoader.applicationContext, intent, call);
-                                } else if (!notificationsDisabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                    ApplicationLoader.applicationContext.startForegroundService(intent);
-                                } else {
-                                    ApplicationLoader.applicationContext.startService(intent);
-                                }
+                                
                                 if (ApplicationLoader.mainInterfacePaused || !ApplicationLoader.isScreenOn) {
                                     ignoreSetOnline = true;
                                 }

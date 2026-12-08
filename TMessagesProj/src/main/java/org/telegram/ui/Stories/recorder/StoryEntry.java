@@ -1505,7 +1505,7 @@ public class StoryEntry {
             whenDetected.run(hdrInfo);
             return;
         }
-        if (!isVideo || Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+        if (!isVideo) {
             whenDetected.run(hdrInfo = new HDRInfo());
             return;
         }

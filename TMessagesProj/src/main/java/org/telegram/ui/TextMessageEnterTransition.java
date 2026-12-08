@@ -213,15 +213,13 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
         int n = chatActivityEnterView.getEditField().getLayout().getLineCount();
         int width = (int) (chatActivityEnterView.getEditField().getLayout().getWidth() / scaleFrom);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        
             layout = StaticLayout.Builder.obtain(text, 0, text.length(), textPaint, width)
                     .setBreakStrategy(StaticLayout.BREAK_STRATEGY_HIGH_QUALITY)
                     .setHyphenationFrequency(StaticLayout.HYPHENATION_FREQUENCY_NONE)
                     .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                     .build();
-        } else {
-            layout = new StaticLayout(text, textPaint, width, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
-        }
+        
         animatedEmojiStack = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_KEYBOARD, null, animatedEmojiStack, layout);
 
         ViewPositionWatcher.computeCoordinatesInParent(chatActivityEnterView.getEditField(), chatActivity.contentView, tmpPointF);
@@ -293,7 +291,7 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
                 }
             }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            
                 layout = StaticLayout.Builder.obtain(normalText, 0, normalText.length(), textPaint, width)
                         .setBreakStrategy(StaticLayout.BREAK_STRATEGY_HIGH_QUALITY)
                         .setHyphenationFrequency(StaticLayout.HYPHENATION_FREQUENCY_NONE)
@@ -305,10 +303,7 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
                         .setHyphenationFrequency(StaticLayout.HYPHENATION_FREQUENCY_NONE)
                         .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                         .build();
-            } else {
-                layout = new StaticLayout(normalText, textPaint, width, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0, false);
-                rtlLayout = new StaticLayout(rtlText, textPaint, width, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0, false);
-            }
+            
         }
 
         toXOffsetRtl = layout.getWidth() - messageView.getMessageObject().textLayoutBlocks.get(0).textLayout.getWidth();

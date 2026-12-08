@@ -444,7 +444,7 @@ public class BlurringShader {
             this.renderNodeView = view;
             this.renderNode = renderNode;
             this.renderNodeBackgroundColor = bgColor;
-            if (renderNode != null && Build.VERSION.SDK_INT >= 31) {
+            if (renderNode != null) {
                 RenderNode parent = (RenderNode) renderNode;
                 RenderNode node = new RenderNode("blurRenderNode");
                 node.setRenderEffect(RenderEffect.createBlurEffect(dp(35), dp(35), Shader.TileMode.CLAMP));
@@ -857,7 +857,7 @@ public class BlurringShader {
             drawRect(canvas, tx, ty, alpha, true);
         }
         public void drawRect(Canvas canvas, float tx, float ty, float alpha, boolean clip) {
-            if (manager.hasRenderNode() && Build.VERSION.SDK_INT >= 31) {
+            if (manager.hasRenderNode()) {
                 if (!canvas.isHardwareAccelerated()) {
                     canvas.drawColor(getBackgroundColor());
                     return;

@@ -260,7 +260,7 @@ public class BotCommandsMenuView extends View {
             final String command = newResult.get(position);
             final boolean ephemeral = newResultEphemeral.get(position);
 
-            if (ephemeral /*&& false*/) {
+            if (ephemeral /* && false*/) {
                 final ColoredImageSpan coloredImageSpan = new ColoredImageSpan(R.drawable.mini_ephemeral_hidden_14);
                 coloredImageSpan.setColorKey(Theme.key_windowBackgroundWhiteGrayText3);
                 coloredImageSpan.setTopOffset(1);
