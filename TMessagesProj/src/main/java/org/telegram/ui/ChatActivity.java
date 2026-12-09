@@ -459,6 +459,16 @@ public class ChatActivity extends BaseFragment implements
     private AlertDialog exportProgressDialog;
     private boolean exportingChat;
     private boolean exportCancelled;
+    private Uri exportUri;
+    private TLRPC.InputPeer exportPeer;
+    private ArrayList<ExportedMessage> exportMessages;
+    private HashMap<Long, TLRPC.User> exportUsers;
+    private HashMap<Long, TLRPC.Chat> exportChats;
+    private final ArrayList<ExportedMessage> exportVoiceQueue = new ArrayList<>();
+    private int exportVoiceIndex;
+    private int exportTranscriptionsActive;
+    private final HashMap<Long, ExportedMessage> exportPendingTranscriptions = new HashMap<>();
+    private boolean exportTranscriptionUnavailable;
     private ActionBarMenuItem.Item viewAsTopics;
     private ActionBarMenuItem.Item closeTopicItem;
     private ActionBarMenuItem.Item openForumItem;
@@ -23195,6 +23205,12 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
         } else if (id == NotificationCenter.voiceTranscriptionUpdate) {
+            if (args.length > 4 && args[1] != null && Boolean.TRUE.equals(args[4])) {
+                ExportedMessage pendingItem = exportPendingTranscriptions.remove((Long) args[1]);
+                if (pendingItem != null) {
+                    completeExportTranscription(pendingItem, (String) args[2]);
+                }
+            }
             if (chatAdapter != null) {
                 MessageObject messageObject = (MessageObject) args[0];
                 long transcriptionId = 0;
@@ -46085,7 +46101,7 @@ public class ChatActivity extends BaseFragment implements
         final long fromId;
         final int date;
         final int id;
-        final String text;
+        String text;
 
         ExportedMessage(long fromId, int date, int id, String text) {
             this.fromId = fromId;
@@ -46131,14 +46147,23 @@ public class ChatActivity extends BaseFragment implements
         if (currentEncryptedChat != null) {
             // Secret chats are not available via messages.getHistory, export the locally loaded messages.
             for (MessageObject messageObject : messages) {
-                if (messageObject == null || messageObject.messageOwner == null || TextUtils.isEmpty(messageObject.messageOwner.message)) {
+                if (messageObject == null || messageObject.messageOwner == null) {
                     continue;
+                }
+                String text = messageObject.messageOwner.message;
+                if (TextUtils.isEmpty(text)) {
+                    // Secret chats cannot be transcribed on the server, use the locally cached transcription if there is one.
+                    if (messageObject.isVoice() && messageObject.messageOwner.voiceTranscriptionFinal && !TextUtils.isEmpty(messageObject.messageOwner.voiceTranscription)) {
+                        text = messageObject.messageOwner.voiceTranscription;
+                    } else {
+                        continue;
+                    }
                 }
                 long fromId = messageObject.getFromChatId();
                 if (fromId == 0) {
                     fromId = messageObject.messageOwner.out ? getUserConfig().getClientUserId() : dialog_id;
                 }
-                exported.add(new ExportedMessage(fromId, messageObject.messageOwner.date, messageObject.messageOwner.id, messageObject.messageOwner.message));
+                exported.add(new ExportedMessage(fromId, messageObject.messageOwner.date, messageObject.messageOwner.id, text));
             }
             finishExportChatToJson(uri, exported, users, chats);
             return;
@@ -46149,10 +46174,10 @@ public class ChatActivity extends BaseFragment implements
             finishExportChatError();
             return;
         }
-        loadExportChatPage(peer, 0, uri, exported, users, chats);
+        loadExportChatPage(peer, 0, uri, exported, users, chats, new ArrayList<>());
     }
 
-    private void loadExportChatPage(TLRPC.InputPeer peer, int maxId, Uri uri, ArrayList<ExportedMessage> exported, HashMap<Long, TLRPC.User> users, HashMap<Long, TLRPC.Chat> chats) {
+    private void loadExportChatPage(TLRPC.InputPeer peer, int maxId, Uri uri, ArrayList<ExportedMessage> exported, HashMap<Long, TLRPC.User> users, HashMap<Long, TLRPC.Chat> chats, ArrayList<ExportedMessage> voiceQueue) {
         if (exportCancelled || getContext() == null) {
             abortExportChat();
             return;
@@ -46185,7 +46210,7 @@ public class ChatActivity extends BaseFragment implements
             }
             TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;
             if (res.messages.isEmpty()) {
-                finishExportChatToJson(uri, exported, users, chats);
+                startExportTranscriptions(uri, exported, users, chats, peer, voiceQueue);
                 return;
             }
             for (TLRPC.User user : res.users) {
@@ -46206,25 +46231,147 @@ public class ChatActivity extends BaseFragment implements
             }
             if (maxId != 0 && oldestId >= maxId) {
                 // No progress (server ignored max_id), avoid an endless loop.
-                finishExportChatToJson(uri, exported, users, chats);
+                startExportTranscriptions(uri, exported, users, chats, peer, voiceQueue);
                 return;
             }
             for (TLRPC.Message message : res.messages) {
-                if (TextUtils.isEmpty(message.message)) {
-                    continue;
-                }
                 long fromId = MessageObject.getPeerId(message.from_id);
                 if (fromId == 0) {
                     fromId = message.out ? getUserConfig().getClientUserId() : dialog_id;
                 }
-                exported.add(new ExportedMessage(fromId, message.date, message.id, message.message));
+                if (MessageObject.isVoiceMessage(message)) {
+                    if (!TextUtils.isEmpty(message.voiceTranscription) && message.voiceTranscriptionFinal) {
+                        exported.add(new ExportedMessage(fromId, message.date, message.id, message.voiceTranscription));
+                    } else if (canExportTranscribeVoice(message)) {
+                        // Text is filled in after transcription, the caption (if any) stays as a fallback.
+                        voiceQueue.add(new ExportedMessage(fromId, message.date, message.id, message.message));
+                    } else if (!TextUtils.isEmpty(message.message)) {
+                        exported.add(new ExportedMessage(fromId, message.date, message.id, message.message));
+                    }
+                } else if (!TextUtils.isEmpty(message.message)) {
+                    exported.add(new ExportedMessage(fromId, message.date, message.id, message.message));
+                }
             }
             if (res.messages.size() < limit || oldestId == Integer.MAX_VALUE) {
-                finishExportChatToJson(uri, exported, users, chats);
+                startExportTranscriptions(uri, exported, users, chats, peer, voiceQueue);
             } else {
-                loadExportChatPage(peer, oldestId, uri, exported, users, chats);
+                loadExportChatPage(peer, oldestId, uri, exported, users, chats, voiceQueue);
             }
         });
+    }
+
+    // Transcription is available for premium, for free in boosted megagroups and within the weekly trial, same as in TranscribeButton.
+    private boolean canExportTranscribeVoice(TLRPC.Message message) {
+        MessagesController messagesController = getMessagesController();
+        if (getUserConfig().isPremium()) {
+            return true;
+        }
+        if (currentChat != null && ChatObject.isMegagroup(currentChat) && currentChat.level >= messagesController.groupTranscribeLevelMin) {
+            return true;
+        }
+        if (messagesController.transcribeAudioTrialWeeklyNumber <= 0) {
+            return false;
+        }
+        double duration = 0;
+        TLRPC.Document document = MessageObject.getDocument(message);
+        if (document != null) {
+            for (int a = 0; a < document.attributes.size(); a++) {
+                TLRPC.DocumentAttribute attribute = document.attributes.get(a);
+                if (attribute instanceof TLRPC.TL_documentAttributeAudio) {
+                    duration = attribute.duration;
+                }
+            }
+        }
+        if (duration > messagesController.transcribeAudioTrialDurationMax) {
+            return false;
+        }
+        return messagesController.transcribeAudioTrialCooldownUntil == 0 || getConnectionsManager().getCurrentTime() > messagesController.transcribeAudioTrialCooldownUntil || messagesController.transcribeAudioTrialCurrentNumber > 0;
+    }
+
+    private void startExportTranscriptions(Uri uri, ArrayList<ExportedMessage> exported, HashMap<Long, TLRPC.User> users, HashMap<Long, TLRPC.Chat> chats, TLRPC.InputPeer peer, ArrayList<ExportedMessage> voiceQueue) {
+        AndroidUtilities.runOnUIThread(() -> {
+            exportUri = uri;
+            exportPeer = peer;
+            exportMessages = exported;
+            exportUsers = users;
+            exportChats = chats;
+            exportVoiceQueue.clear();
+            exportVoiceQueue.addAll(voiceQueue);
+            exportVoiceIndex = 0;
+            exportTranscriptionsActive = 0;
+            exportPendingTranscriptions.clear();
+            exportTranscriptionUnavailable = false;
+            pumpExportTranscriptions();
+        });
+    }
+
+    private void pumpExportTranscriptions() {
+        if (exportCancelled || getContext() == null) {
+            abortExportChat();
+            return;
+        }
+        while (!exportTranscriptionUnavailable && exportTranscriptionsActive < 5 && exportVoiceIndex < exportVoiceQueue.size()) {
+            ExportedMessage item = exportVoiceQueue.get(exportVoiceIndex++);
+            exportTranscriptionsActive++;
+            requestExportTranscription(item);
+        }
+        if (exportTranscriptionsActive == 0 && (exportTranscriptionUnavailable || exportVoiceIndex >= exportVoiceQueue.size())) {
+            finishExportChatToJson(exportUri, exportMessages, exportUsers, exportChats);
+        }
+    }
+
+    private void requestExportTranscription(ExportedMessage item) {
+        TLRPC.TL_messages_transcribeAudio req = new TLRPC.TL_messages_transcribeAudio();
+        req.peer = exportPeer;
+        req.msg_id = item.id;
+        int flags = 0;
+        if (!getUserConfig().isPremium()) {
+            flags |= ConnectionsManager.RequestFlagDoNotWaitFloodWait;
+        }
+        getConnectionsManager().sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
+            if (res instanceof TLRPC.TL_messages_transcribedAudio) {
+                TLRPC.TL_messages_transcribedAudio r = (TLRPC.TL_messages_transcribedAudio) res;
+                if ((r.flags & 2) != 0) {
+                    getMessagesController().updateTranscribeAudioTrialCurrentNumber(r.trial_remains_num);
+                    getMessagesController().updateTranscribeAudioTrialCooldownUntil(r.trial_remains_until_date);
+                }
+                if (!r.pending) {
+                    completeExportTranscription(item, r.text);
+                } else {
+                    // The final text arrives via NotificationCenter.voiceTranscriptionUpdate (see didReceivedNotification).
+                    exportPendingTranscriptions.put(r.transcription_id, item);
+                    final long transcriptionId = r.transcription_id;
+                    AndroidUtilities.runOnUIThread(() -> {
+                        ExportedMessage pendingItem = exportPendingTranscriptions.remove(transcriptionId);
+                        if (pendingItem != null) {
+                            completeExportTranscription(pendingItem, null);
+                        }
+                    }, 300_000);
+                }
+            } else {
+                if (err != null && err.text != null && err.text.startsWith("FLOOD_WAIT_")) {
+                    exportTranscriptionUnavailable = true;
+                    getMessagesController().updateTranscribeAudioTrialCurrentNumber(0);
+                    getMessagesController().updateTranscribeAudioTrialCooldownUntil(getConnectionsManager().getCurrentTime() + Utilities.parseInt(err.text));
+                } else if (err != null) {
+                    FileLog.e("export transcribe failed: " + err.code + " " + err.text);
+                }
+                completeExportTranscription(item, null);
+            }
+        }), flags);
+    }
+
+    private void completeExportTranscription(ExportedMessage item, String text) {
+        if (exportTranscriptionsActive > 0) {
+            exportTranscriptionsActive--;
+        }
+        if (!TextUtils.isEmpty(text)) {
+            item.text = text;
+            exportMessages.add(item);
+        } else if (!TextUtils.isEmpty(item.text)) {
+            exportMessages.add(item);
+        }
+        pumpExportTranscriptions();
     }
 
     private String resolveExportSenderName(long peerId, HashMap<Long, TLRPC.User> users, HashMap<Long, TLRPC.Chat> chats) {
@@ -46299,6 +46446,9 @@ public class ChatActivity extends BaseFragment implements
             AndroidUtilities.runOnUIThread(() -> {
                 dismissExportProgressDialog();
                 exportingChat = false;
+                exportVoiceQueue.clear();
+                exportPendingTranscriptions.clear();
+                exportTranscriptionsActive = 0;
                 if (getContext() == null) {
                     return;
                 }
@@ -46325,6 +46475,9 @@ public class ChatActivity extends BaseFragment implements
         AndroidUtilities.runOnUIThread(() -> {
             dismissExportProgressDialog();
             exportingChat = false;
+            exportVoiceQueue.clear();
+            exportPendingTranscriptions.clear();
+            exportTranscriptionsActive = 0;
         });
     }
 
