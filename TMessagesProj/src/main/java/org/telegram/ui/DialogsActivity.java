@@ -3190,27 +3190,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public void setTitleOverlayText(String title, int titleId, Runnable action) {
-        if (Theme.EINK_MODE) {
-            setConnectionSpinnerVisible(title != null);
-            // Keep the normal title; connection status is shown as a spinner instead of words.
-            super.setTitleOverlayText(null, 0, null);
-            if (actionBar != null && selectAnimatedEmojiDialog != null && selectAnimatedEmojiDialog.getContentView() instanceof SelectAnimatedEmojiDialog) {
-                SimpleTextView textView = actionBar.getTitleTextView();
-                ((SelectAnimatedEmojiDialog) selectAnimatedEmojiDialog.getContentView()).setScrimDrawable(textView != null && textView.getRightDrawable() == statusDrawable ? statusDrawable : null, textView);
-            }
-            if (dialogStoriesCell != null) {
-                dialogStoriesCell.setTitleOverlayText(null, 0);
-            }
-            return;
-        }
-        super.setTitleOverlayText(title, titleId, action);
+        
+        setConnectionSpinnerVisible(title != null);
+        // Keep the normal title; connection status is shown as a spinner instead of words.
+        super.setTitleOverlayText(null, 0, null);
         if (actionBar != null && selectAnimatedEmojiDialog != null && selectAnimatedEmojiDialog.getContentView() instanceof SelectAnimatedEmojiDialog) {
             SimpleTextView textView = actionBar.getTitleTextView();
             ((SelectAnimatedEmojiDialog) selectAnimatedEmojiDialog.getContentView()).setScrimDrawable(textView != null && textView.getRightDrawable() == statusDrawable ? statusDrawable : null, textView);
         }
         if (dialogStoriesCell != null) {
-            dialogStoriesCell.setTitleOverlayText(title, titleId);
+            dialogStoriesCell.setTitleOverlayText(null, 0);
         }
+        return;
     }
 
     private void setConnectionSpinnerVisible(boolean visible) {
@@ -4756,54 +4747,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         });
         searchTabsAndFiltersLayout.addView(filtersView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP));
 
-        if (!Theme.EINK_MODE) {
-            floatingButtonStories = new FragmentFloatingButton(context, resourceProvider, true);
-            floatingButtonStories.setContentDescription(getString(R.string.StoryPrivacyButtonPost));
-            floatingButtonStories.setImageResource(R.drawable.outline_fab_story_24);
-            floatingButtonStories.setOnClickListener(v -> openStoriesRecorder());
-            contentView.addView(floatingButtonStories, FragmentFloatingButton.createSubButtonLayoutParams());
+        
 
-            floatingButton3 = new FragmentFloatingButton(context, resourceProvider);
-            contentView.addView(floatingButton3, FragmentFloatingButton.createDefaultLayoutParams());
-            floatingButton3.setOnClickListener(v -> {
-                if (parentLayout != null && parentLayout.isInPreviewMode()) {
-                    finishPreviewFragment();
-                    return;
-                }
-                if (initialDialogsType == DIALOGS_TYPE_WIDGET) {
-                    if (delegate == null || selectedDialogs.isEmpty()) {
-                        return;
-                    }
-                    ArrayList<MessagesStorage.TopicKey> topicKeys = new ArrayList<>();
-                    for (int i = 0; i < selectedDialogs.size(); i++) {
-                        topicKeys.add(MessagesStorage.TopicKey.of(selectedDialogs.get(i), 0));
-                    }
-                    delegate.didSelectDialogs(DialogsActivity.this, topicKeys, null, false, notify, scheduleDate, scheduleRepeatPeriod, null);
-                } else {
-                    if (MessagesController.getInstance(currentAccount).isFrozen()) {
-                        AccountFrozenAlert.show(currentAccount);
-                        return;
-                    }
-                    openWriteContacts();
-                }
-            });
-        }
-
-        if (!Theme.EINK_MODE && !isArchive() && initialDialogsType == DIALOGS_TYPE_DEFAULT) {
-            if (MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("storyhint", true)) {
-                storyHint = new HintView2(context, HintView2.DIRECTION_RIGHT)
-                        .setRounding(8)
-                        .setDuration(8_000)
-                        .setCloseButton(true)
-                        .setMaxWidth(165)
-                        .setMultilineText(true)
-                        .setText(AndroidUtilities.replaceCharSequence("%s", LocaleController.getString(R.string.StoryCameraHint), StoryRecorder.cameraBtnSpan(context)))
-                        .setJoint(1, -40)
-                        .setBgColor(getThemedColor(Theme.key_undo_background))
-                        .setOnHiddenListener(() -> MessagesController.getInstance(currentAccount).getMainSettings().edit().putBoolean("storyhint", false).commit());
-                contentView.addView(storyHint, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 160, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL, 0, 0, 80, 0));
-            }
-        }
+        
 
         updateStoriesPosting();
 
@@ -8980,19 +8926,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void updateFloatingButtonVisibility(boolean animated) {
-        if (Theme.EINK_MODE || (hasMainTabs && !mainTabsChatsTabVisible)) {
-            hideDialogsFloatingButtons();
-            return;
-        }
-        final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
-        animated = animated && SharedConfig.animationsEnabled();
-
-        if (floatingButton3 != null) {
-            floatingButton3.setButtonVisible(isVisible, animated);
-        }
-        if (floatingButtonStories != null) {
-            floatingButtonStories.setButtonVisible(isVisible && storiesEnabled, animated);
-        }
+        
+        hideDialogsFloatingButtons();
+        return;
     }
 
     private void hideDialogsFloatingButtons() {
@@ -14422,17 +14358,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void switchTheme(Theme.ThemeInfo themeInfo, boolean toDark) {
-        if (Theme.EINK_MODE) {
-            NotificationCenter.getGlobalInstance().postNotificationName(
-                    NotificationCenter.needSetDayNightTheme, themeInfo, false, null, -1);
-            return;
-        }
-        if (optionsItem == null) return;
-        int[] pos = new int[2];
-        optionsItem.getLocationInWindow(pos);
-        pos[0] += optionsItem.getIconView().getMeasuredWidth() / 2;
-        pos[1] += optionsItem.getIconView().getMeasuredHeight() / 2;
-        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needSetDayNightTheme, themeInfo, false, pos, -1, toDark, null, null, null, true);
+        
+        NotificationCenter.getGlobalInstance().postNotificationName(
+                NotificationCenter.needSetDayNightTheme, themeInfo, false, null, -1);
+        return;
     }
 
     public float getTopPanelAnimatedHeight() {

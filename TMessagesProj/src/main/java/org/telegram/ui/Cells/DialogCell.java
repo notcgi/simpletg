@@ -4578,15 +4578,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     if (mentionLayout != null) {
                         int x = mentionLeft;
                         rect.set(x, countTop, x + mentionWidth + dp(BADGE_TEXT_PADDING * 2), countTop + dp(BADGE_SIZE));
-                        if (!Theme.EINK_MODE) {
-                            Paint paint = drawCounterMuted && folderId != 0 ? Theme.dialogs_countGrayPaint : Theme.dialogs_countPaint;
-                            canvas.drawRoundRect(rect, rect.height() / 2f, rect.height() / 2f, paint);
-                        }
+                        
                         int savedMentionTextColor = Theme.dialogs_countTextPaint2.getColor();
-                        if (Theme.EINK_MODE || !SHOW_DIALOG_UNREAD_COUNT) {
-                            int colorKey = drawCounterMuted && folderId != 0 ? Theme.key_chats_unreadCounterMuted : Theme.key_chats_unreadCounter;
-                            Theme.dialogs_countTextPaint2.setColor(Theme.getColor(colorKey, resourcesProvider));
-                        }
+                        
+                        int colorKey = drawCounterMuted && folderId != 0 ? Theme.key_chats_unreadCounterMuted : Theme.key_chats_unreadCounter;
+                        Theme.dialogs_countTextPaint2.setColor(Theme.getColor(colorKey, resourcesProvider));
+                    
                         Theme.dialogs_countTextPaint2.setAlpha((int) ((1.0f - reorderIconProgress) * 255));
 
                         if (!SHOW_DIALOG_UNREAD_COUNT) {
@@ -4597,9 +4594,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                             mentionLayout.draw(canvas);
                             canvas.restore();
                         }
-                        if (Theme.EINK_MODE || !SHOW_DIALOG_UNREAD_COUNT) {
-                            Theme.dialogs_countTextPaint2.setColor(savedMentionTextColor);
-                        }
+                        
+                        Theme.dialogs_countTextPaint2.setColor(savedMentionTextColor);
+                    
                     } else {
                         final Drawable drawable = Theme.dialogs_mentionDrawable;
 
@@ -5272,52 +5269,22 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     }
 
     private void drawUnreadCounterBackground(Canvas canvas, Paint paint, RectF rect, boolean drawBubble, boolean outline) {
-        if (Theme.EINK_MODE) {
-            return;
-        }
-        if (drawBubble) {
-            if (counterPath == null || counterPathRect == null || !counterPathRect.equals(rect)) {
-                if (counterPathRect == null) {
-                    counterPathRect = new RectF(rect);
-                } else {
-                    counterPathRect.set(rect);
-                }
-                if (counterPath == null) {
-                    counterPath = new Path();
-                }
-                BubbleCounterPath.addBubbleRect(counterPath, counterPathRect, dp(10.33f));
-            }
-            canvas.drawPath(counterPath, paint);
-            if (outline) {
-                canvas.drawPath(counterPath, counterPaintOutline);
-            }
-        } else {
-            canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), paint);
-            if (outline) {
-                canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), counterPaintOutline);
-            }
-        }
+        
+        return;
     }
 
     private Paint markUnreadDotPaint;
 
     private void drawMarkUnreadDot(Canvas canvas, float cx, float cy) {
-        if (Theme.EINK_MODE || !SHOW_DIALOG_UNREAD_COUNT) {
-            if (markUnreadDotPaint == null) {
-                markUnreadDotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                markUnreadDotPaint.setStyle(Paint.Style.FILL);
-            }
-            markUnreadDotPaint.setColor(Theme.dialogs_countTextPaint2.getColor());
-            markUnreadDotPaint.setAlpha(Theme.dialogs_countTextPaint2.getAlpha());
-            canvas.drawCircle(cx, cy, dp(4f), markUnreadDotPaint);
-            return;
+        
+        if (markUnreadDotPaint == null) {
+            markUnreadDotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            markUnreadDotPaint.setStyle(Paint.Style.FILL);
         }
-        Paint.FontMetrics fm = Theme.dialogs_countTextPaint2.getFontMetrics();
-        float baseline = cy - (fm.ascent + fm.descent) / 2f;
-        Paint.Align oldAlign = Theme.dialogs_countTextPaint2.getTextAlign();
-        Theme.dialogs_countTextPaint2.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText("•", cx, baseline, Theme.dialogs_countTextPaint2);
-        Theme.dialogs_countTextPaint2.setTextAlign(oldAlign);
+        markUnreadDotPaint.setColor(Theme.dialogs_countTextPaint2.getColor());
+        markUnreadDotPaint.setAlpha(Theme.dialogs_countTextPaint2.getAlpha());
+        canvas.drawCircle(cx, cy, dp(4f), markUnreadDotPaint);
+        return;
     }
 
     private void drawCounter(Canvas canvas, boolean drawCounterMuted, int countTop, int countLeftLocal, int countLeftOld, float globalScale, boolean outline) {
@@ -5354,11 +5321,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 restoreCountTextPaint = true;
             } else {
                 paint = drawCounterMuted || currentDialogFolderId != 0 ? Theme.dialogs_countGrayPaint : Theme.dialogs_countPaint;
-                if (Theme.EINK_MODE || !SHOW_DIALOG_UNREAD_COUNT) {
-                    int colorKey = drawCounterMuted || currentDialogFolderId != 0 ? Theme.key_chats_unreadCounterMuted : Theme.key_chats_unreadCounter;
-                    Theme.dialogs_countTextPaint2.setColor(Theme.getColor(colorKey, resourcesProvider));
-                    restoreCountTextPaint = true;
-                }
+                
+                int colorKey = drawCounterMuted || currentDialogFolderId != 0 ? Theme.key_chats_unreadCounterMuted : Theme.key_chats_unreadCounter;
+                Theme.dialogs_countTextPaint2.setColor(Theme.getColor(colorKey, resourcesProvider));
+                restoreCountTextPaint = true;
+            
             }
 
             if (countOldLayout == null || unreadCount == 0) {
@@ -5380,7 +5347,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 drawUnreadCounterBackground(canvas, paint, rect, drawBubble, outline);
                 if (!SHOW_DIALOG_UNREAD_COUNT && (unreadCount != 0 || markUnread)) {
                     drawMarkUnreadDot(canvas, rect.centerX(), rect.centerY());
-                } else if (Theme.EINK_MODE && markUnread && unreadCount == 0) {
+                } else if (markUnread && unreadCount == 0) {
                     drawMarkUnreadDot(canvas, rect.centerX(), rect.centerY());
                 } else if (drawLayout != null) {
                     canvas.save();

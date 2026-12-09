@@ -217,48 +217,13 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                            boolean isForum) {
         setBackground(null);
         setClipChildren(false);
-        if (Theme.EINK_MODE) {
-            glassMode = false;
-            glassDrawable = null;
-            glassDrawableBack = null;
-            glassDrawableMenu = null;
-            setBackgroundColor(Theme.getColor(Theme.key_actionBarDefault));
-            return;
-        }
-        glassMode = true;
-        glassModeIsForum = isForum;
-
-        glassDrawable = factory.create(this)
-            .setColorProvider(colorProvider)
-            .setPadding(dp(6));
-        if (isForum) {
-            glassDrawable.setRadius(dp(18.33f), dp(23), dp(23), dp(18.33f));
-        } else {
-            glassDrawable.setRadius(dp(23));
-        }
-
-
-        glassDrawableBack = factory.create(this)
-            .setColorProvider(colorProvider)
-            .setRadius(dp(23))
-            .setPadding(dp(6));
-
-        glassDrawableMenu = factory.create(this)
-            .setColorProvider(colorProvider)
-            .setRadius(dp(23))
-            .setPadding(dp(6));
-
-        if (menu != null) {
-            menu.setTranslationX(-dp(10));
-            menu.setGlassMode(true);
-        }
-        if (actionMode != null) {
-            actionMode.setTranslationX(-dp(10));
-            actionMode.setGlassMode(true);
-        }
-        if (backButtonImageView != null) {
-            backButtonImageView.setTranslationX(dp(2));
-        }
+        
+        glassMode = false;
+        glassDrawable = null;
+        glassDrawableBack = null;
+        glassDrawableMenu = null;
+        setBackgroundColor(Theme.getColor(Theme.key_actionBarDefault));
+        return;
     }
 
     public INavigationLayout.BackButtonState getBackButtonState() {
@@ -1722,7 +1687,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         }
         // E-ink: never replace the toolbar title with Connecting/Updating/etc. words.
         // DialogsActivity shows a spinner on the premium status icon instead.
-        if (Theme.EINK_MODE && title != null) {
+        if (title != null) {
             title = null;
             titleId = 0;
             action = null;
@@ -2306,42 +2271,9 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         final int t = getHeight() - (getCurrentActionBarHeight() + s) / 2 - p;
         final int b = t + s + p * 2;
 
-        if (!Theme.EINK_MODE && glassDrawable != null && !glassOnlyBack) {
-            final int menuWidthWithPadding = menuWidth + ((hasForcedMenuWidth || hasForcedMenuMinWidth) ? (menuWidth > 0 ? p : 0) : (int) (p * animatorHasMenuItems.getFloatValue()));
-            final int rightOffset = lerp(menuWidthWithPadding, Math.max(menuWidthWithPadding, p + s), chatAvatarContainer == null ? 0f : 1f - animatorAvatarContainerHasAvatar.getFloatValue());
-
-            final int leftDefault = lerp(hasBackButton ? s + p : 0, s + p, chatAvatarContainer == null? 0f : 1f - animatorAvatarContainerHasAvatar.getFloatValue());
-            final int rightDefault = getWidth() - rightOffset;
-            final int widthDefault = rightDefault - leftDefault;
-            final int left, right;
-            if (chatAvatarContainer != null) {
-                final int width = lerp(Math.min(widthDefault, (int) animatorAvatarContainerWidth.getFactor() + p * 2), widthDefault, Math.max(searchFactor, actionModeFactor));
-                left = (rightDefault + leftDefault - width) / 2;
-                right = left + width;
-
-                final float translationX = left
-                    - ((MarginLayoutParams)(chatAvatarContainer.getLayoutParams())).leftMargin
-                    - chatAvatarContainer.getLeftPadding()
-                    + p + dp(3);
-                chatAvatarContainer.setTranslationX(translationX);
-                chatAvatarContainer.setPivotX((chatAvatarContainer.getMeasuredWidth()) / 2f - translationX );
-            } else {
-                left = leftDefault;
-                right = rightDefault;
-            }
-
-            glassDrawable.setBounds(left, t, right, b);
-            glassDrawable.draw(canvas);
-        }
-        if (!Theme.EINK_MODE && glassDrawableBack != null && hasBackButton) {
-            glassDrawableBack.setBounds(0, t, s + p * 2, b);
-            glassDrawableBack.draw(canvas);
-        }
-        if (!Theme.EINK_MODE && glassDrawableMenu != null && menuWidth > 0 && !glassOnlyBack && !doNotDrawGlassMenu) {
-            glassDrawableMenu.setBounds(getWidth() - Math.max(s, menuWidth) - p * 2, t, getWidth(), b);
-            glassDrawableMenu.setAlpha(hasForcedMenuWidth ? 255 : (int) (255 * animatorHasMenuItems.getFloatValue()));
-            glassDrawableMenu.draw(canvas);
-        }
+        
+        
+        
 
         if (blurredBackground && actionBarColor != Color.TRANSPARENT) {
             rectTmp.set(0, 0, getMeasuredWidth(), getMeasuredHeight());

@@ -2917,47 +2917,27 @@ public class EmojiView extends FrameLayout implements
 
     public void setBlurredBackgroundDrawableFactory(BlurredBackgroundDrawableViewFactory factory) {
         if (backspaceButton != null) {
-            if (Theme.EINK_MODE) {
-                backspaceButton.setBackground(createEinkEmojiButtonBackground());
-            } else {
-                backspaceButton.setBackground(factory.create(backspaceButton)
-                    .setColorProvider(BlurredBackgroundProviderImpl.emojiViewButton(resourcesProvider))
-                    .setRadius(dp(18))
-                    .setPadding(dp(6)));
-            }
+            
+            backspaceButton.setBackground(createEinkEmojiButtonBackground());
+        
         }
 
         if (searchButton != null) {
-            if (Theme.EINK_MODE) {
-                searchButton.setBackground(createEinkEmojiButtonBackground());
-            } else {
-                searchButton.setBackground(factory.create(searchButton)
-                    .setColorProvider(BlurredBackgroundProviderImpl.emojiViewButton(resourcesProvider))
-                    .setRadius(dp(18))
-                    .setPadding(dp(6)));
-            }
+            
+            searchButton.setBackground(createEinkEmojiButtonBackground());
+        
         }
 
         if (typeTabs != null) {
-            if (Theme.EINK_MODE) {
-                typeTabs.setBackground(createEinkEmojiButtonBackground());
-            } else {
-                typeTabs.setBackground(factory.create(typeTabs)
-                    .setColorProvider(BlurredBackgroundProviderImpl.emojiViewButton(resourcesProvider))
-                    .setRadius(dp(18))
-                    .setPadding(dp(6)));
-            }
+            
+            typeTabs.setBackground(createEinkEmojiButtonBackground());
+        
         }
 
         if (stickerSettingsButton != null) {
-            if (Theme.EINK_MODE) {
-                stickerSettingsButton.setBackground(createEinkEmojiButtonBackground());
-            } else {
-                stickerSettingsButton.setBackground(factory.create(stickerSettingsButton)
-                    .setColorProvider(BlurredBackgroundProviderImpl.emojiViewButton(resourcesProvider))
-                    .setRadius(dp(18))
-                    .setPadding(dp(6)));
-            }
+            
+            stickerSettingsButton.setBackground(createEinkEmojiButtonBackground());
+        
         }
     }
 

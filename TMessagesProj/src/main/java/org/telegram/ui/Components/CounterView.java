@@ -151,21 +151,7 @@ public class CounterView extends View {
             float countTop = (lastH - AndroidUtilities.dp(size)) / 2f;
             updateX(countWidth);
             rectF.set(x, countTop, x + countWidth + AndroidUtilities.dp(radius - 0.5f), countTop + AndroidUtilities.dp(size));
-            if (!Theme.EINK_MODE && circlePaint != null && drawBackground) {
-                boolean needRestore = false;
-                if (circleScale != 1f) {
-                    canvas.save();
-                    canvas.scale(circleScale, circleScale, rectF.centerX(), rectF.centerY());
-                    needRestore = true;
-                }
-                canvas.drawRoundRect(rectF, radius * AndroidUtilities.density, radius * AndroidUtilities.density, circlePaint);
-                if (addServiceGradient && Theme.hasGradientService()) {
-                    canvas.drawRoundRect(rectF, radius * AndroidUtilities.density, radius * AndroidUtilities.density, Theme.chat_actionBackgroundGradientDarkenPaint);
-                }
-                if (needRestore) {
-                    canvas.restore();
-                }
-            }
+            
             if (countLayout != null) {
                 canvas.save();
                 canvas.translate(countLeft, countTop + AndroidUtilities.dp(4));
@@ -314,14 +300,14 @@ public class CounterView extends View {
                 int circleColor = getThemedColor(circleColorKey);
                 if (this.textColor != textColor) {
                     this.textColor = textColor;
-                    textPaint.setColor(Theme.EINK_MODE ? circleColor : textColor);
+                    textPaint.setColor(circleColor);
                 }
                 if (circlePaint != null && this.circleColor != circleColor) {
                     this.circleColor = circleColor;
                     circlePaint.setColor(circleColor);
-                    if (Theme.EINK_MODE) {
-                        textPaint.setColor(circleColor);
-                    }
+                    
+                    textPaint.setColor(circleColor);
+                
                 }
             }
             if (countChangeProgress != 1f) {
@@ -367,12 +353,7 @@ public class CounterView extends View {
                         canvas.save();
                         canvas.scale(circleScale, circleScale, rectF.centerX(), rectF.centerY());
                     }
-                    if (!Theme.EINK_MODE && drawBackground && circlePaint != null) {
-                        canvas.drawRoundRect(rectF, radius * AndroidUtilities.density, radius * AndroidUtilities.density, circlePaint);
-                        if (addServiceGradient && Theme.hasGradientService()) {
-                            canvas.drawRoundRect(rectF, radius * AndroidUtilities.density, radius * AndroidUtilities.density, Theme.chat_actionBackgroundGradientDarkenPaint);
-                        }
-                    }
+                    
                     if (needRestore) {
                         canvas.restore();
                     }

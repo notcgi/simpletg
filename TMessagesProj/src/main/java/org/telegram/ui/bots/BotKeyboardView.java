@@ -238,21 +238,7 @@ public class BotKeyboardView extends LinearLayout implements InAppKeyboardInsetV
             int pressed = getThemedColor(Theme.key_chat_botKeyboardButtonBackgroundPressed);
             int textColor = getThemedColor(Theme.key_chat_botKeyboardButtonText);
 
-            if (button.style != null && !Theme.EINK_MODE) {
-                if (button.style.bg_primary) {
-                    color = Theme.multAlpha(getThemedColor(Theme.key_botKeyboard_button_primary), 0.8f);
-                    pressed = ColorUtils.compositeColors(getThemedColor(Theme.key_listSelector), color);
-                    textColor = Color.WHITE;
-                } else if (button.style.bg_danger) {
-                    color = Theme.multAlpha(getThemedColor(Theme.key_botKeyboard_button_danger), 0.8f);
-                    pressed = ColorUtils.compositeColors(getThemedColor(Theme.key_listSelector), color);
-                    textColor = Color.WHITE;
-                } else if (button.style.bg_success) {
-                    color = Theme.multAlpha(getThemedColor(Theme.key_botKeyboard_button_success), 0.8f);
-                    pressed = ColorUtils.compositeColors(getThemedColor(Theme.key_listSelector), color);
-                    textColor = Color.WHITE;
-                }
-            }
+            
 
             icon.setColorFilter(textColor);
             textView.setTextColor(textColor);

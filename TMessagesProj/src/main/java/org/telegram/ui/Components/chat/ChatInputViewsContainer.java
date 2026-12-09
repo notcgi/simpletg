@@ -26,10 +26,10 @@ import org.telegram.ui.Components.inset.InAppKeyboardInsetView;
 import org.telegram.ui.Components.inset.WindowInsetsProvider;
 
 public class ChatInputViewsContainer extends FrameLayout {
-    public static final int INPUT_BUBBLE_RADIUS = Theme.EINK_MODE ? 8 : 22;
-    public static final int INPUT_KEYBOARD_RADIUS = Theme.EINK_MODE ? 8 : 29;
+    public static final int INPUT_BUBBLE_RADIUS = 8;
+    public static final int INPUT_KEYBOARD_RADIUS = 8;
 
-    public static final int INPUT_BUBBLE_BOTTOM = Theme.EINK_MODE ? 7 : 9;
+    public static final int INPUT_BUBBLE_BOTTOM = 7;
 
     private WindowInsetsProvider windowInsetsProvider;
 
@@ -255,14 +255,7 @@ public class ChatInputViewsContainer extends FrameLayout {
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
-        if (!Theme.EINK_MODE) {
-            underKeyboardBackgroundDrawable.setBounds(
-                0,
-                getMeasuredHeight() - (int) imeBottomInset,
-                getMeasuredWidth(),
-                Math.max(getMeasuredHeight(), getMeasuredHeight() - (int) imeBottomInset + dp(INPUT_KEYBOARD_RADIUS * 2))
-            );
-        }
+        
 
         final int blurTop = getMeasuredHeight() - currentBlurredHeight;
 
@@ -272,30 +265,22 @@ public class ChatInputViewsContainer extends FrameLayout {
             getMeasuredWidth() - Math.round(inputBubbleOffsetRight),
             inputBubbleHeightRound
         );
-        tmpRect.inset(0, -dp(Theme.EINK_MODE ? 5 : 7));
+        tmpRect.inset(0, -dp(5));
         tmpRect.offset(0, blurTop + (int) bubbleInputTranlationY);
 
-        if (Theme.EINK_MODE) {
-            // Resolve on draw so existing panels also follow day/night transitions.
-            einkBubblePaint.setColor(Theme.getColor(Theme.key_chat_messagePanelBackground));
-            einkKeyboardPaint.setColor(Theme.getColor(Theme.key_chat_emojiPanelBackground));
-            tmpRectF.set(tmpRect);
-            final float r = dp(INPUT_BUBBLE_RADIUS);
-            canvas.drawRoundRect(tmpRectF, r, r, einkBubblePaint);
-            if (needDrawInAppKeyboard) {
-                final int kr = dp(INPUT_KEYBOARD_RADIUS);
-                tmpRectF.set(0, getMeasuredHeight() - imeBottomInset, getMeasuredWidth(), getMeasuredHeight());
-                canvas.drawRoundRect(tmpRectF, kr, kr, einkKeyboardPaint);
-            }
-        } else {
-            blurredBackgroundDrawable.setBounds(tmpRect);
-            if (drawInputBackground)
-                blurredBackgroundDrawable.draw(canvas);
-
-            if (needDrawInAppKeyboard) {
-                underKeyboardBackgroundDrawable.draw(canvas);
-            }
+        
+        // Resolve on draw so existing panels also follow day/night transitions.
+        einkBubblePaint.setColor(Theme.getColor(Theme.key_chat_messagePanelBackground));
+        einkKeyboardPaint.setColor(Theme.getColor(Theme.key_chat_emojiPanelBackground));
+        tmpRectF.set(tmpRect);
+        final float r = dp(INPUT_BUBBLE_RADIUS);
+        canvas.drawRoundRect(tmpRectF, r, r, einkBubblePaint);
+        if (needDrawInAppKeyboard) {
+            final int kr = dp(INPUT_KEYBOARD_RADIUS);
+            tmpRectF.set(0, getMeasuredHeight() - imeBottomInset, getMeasuredWidth(), getMeasuredHeight());
+            canvas.drawRoundRect(tmpRectF, kr, kr, einkKeyboardPaint);
         }
+    
 
         super.dispatchDraw(canvas);
     }
@@ -305,11 +290,9 @@ public class ChatInputViewsContainer extends FrameLayout {
         final boolean needClip = child == inAppKeyboardBubbleContainer;
         if (needClip) {
             canvas.save();
-            if (Theme.EINK_MODE) {
-                canvas.clipPath(underKeyboardPath);
-            } else {
-                canvas.clipPath(underKeyboardBackgroundDrawable.getPath());
-            }
+            
+            canvas.clipPath(underKeyboardPath);
+        
         }
 
         final boolean result = super.drawChild(canvas, child, drawingTime);

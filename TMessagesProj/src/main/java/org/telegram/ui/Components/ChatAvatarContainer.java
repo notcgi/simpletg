@@ -281,10 +281,10 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         avatarImageView.setContentDescription(getString(R.string.AccDescrProfilePicture));
         avatarImageView.setRoundRadius(dp(21));
         addView(avatarImageView);
-        if (Theme.EINK_MODE) {
-            avatarImageView.setVisibility(GONE);
-            leftPadding = dp(4);
-        }
+        
+        avatarImageView.setVisibility(GONE);
+        leftPadding = dp(4);
+    
         if (avatarClickable) {
             final TLRPC.Chat chat = parentFragment != null ? parentFragment.getCurrentChat() : null;
             if (chat != null && chat.linked_community_id != 0) {
@@ -300,13 +300,13 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         titleTextView = new SimpleTextConnectedView(context, titleTextLargerCopyView);
         titleTextView.setEllipsizeByGradient(true);
         titleTextView.setTextColor(getThemedColor(Theme.key_actionBarDefaultTitle));
-        titleTextView.setTextSize(Theme.EINK_MODE ? 16 : 18);
+        titleTextView.setTextSize(16);
         titleTextView.setGravity(Gravity.LEFT);
         titleTextView.setTypeface(AndroidUtilities.bold());
         titleTextView.setLeftDrawableTopPadding(-dp(1.3f));
         titleTextView.setCanHideRightDrawable(false);
         titleTextView.setRightDrawableOutside(true);
-        titleTextView.setPadding(0, Theme.EINK_MODE ? dp(2) : dp(6), 0, Theme.EINK_MODE ? dp(4) : dp(12));
+        titleTextView.setPadding(0, dp(2), 0, dp(4));
         addView(titleTextView);
 
         if (useAnimatedSubtitle()) {
@@ -315,7 +315,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
             animatedSubtitleTextView.setEllipsizeByGradient(true);
             animatedSubtitleTextView.setTextColor(getThemedColor(Theme.key_actionBarDefaultSubtitle));
             animatedSubtitleTextView.setTag(Theme.key_actionBarDefaultSubtitle);
-            animatedSubtitleTextView.setTextSize(dp(Theme.EINK_MODE ? 12 : 14));
+            animatedSubtitleTextView.setTextSize(dp(12));
             animatedSubtitleTextView.setGravity(Gravity.LEFT);
             animatedSubtitleTextView.setPadding(0, 0, dp(10), 0);
             animatedSubtitleTextView.setTranslationY(-dp(1));
@@ -325,7 +325,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
             subtitleTextView.setEllipsizeByGradient(true);
             subtitleTextView.setTextColor(getThemedColor(Theme.key_actionBarDefaultSubtitle));
             subtitleTextView.setTag(Theme.key_actionBarDefaultSubtitle);
-            subtitleTextView.setTextSize(Theme.EINK_MODE ? 12 : 14);
+            subtitleTextView.setTextSize(12);
             subtitleTextView.setGravity(Gravity.LEFT);
             subtitleTextView.setPadding(0, 0, dp(10), 0);
             addView(subtitleTextView);
@@ -685,7 +685,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         final int width = MeasureSpec.getSize(widthMeasureSpec) + titleTextView.getPaddingRight();
-        final int availableWidth = width - dp((avatarImageView.getVisibility() == VISIBLE && !Theme.EINK_MODE ? 54 : 0) + (Theme.EINK_MODE ? 8 : 16));
+        final int availableWidth = width - dp(8);
         avatarImageView.measure(MeasureSpec.makeMeasureSpec(dp(avatarSizeInDp) - 2, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(avatarSizeInDp) - 2, MeasureSpec.EXACTLY));
         titleTextView.measure(MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(24 + 8) + titleTextView.getPaddingRight(), MeasureSpec.AT_MOST));
         if (subtitleTextView != null) {
@@ -776,29 +776,21 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
 
     private boolean glassMode;
     public void setGlassMode() {
-        if (Theme.EINK_MODE) {
-            glassMode = false;
-            return;
-        }
-        if (titleTextView != null) {
-            titleTextView.setTextSizePx(dp(17.5f));
-        }
-        if (subtitleTextView != null) {
-            subtitleTextView.setTextSizePx(dp(13.5f));
-        }
-        glassMode = true;
+        
+        glassMode = false;
+        return;
     }
 
     @Override
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         final int actionBarHeight = ActionBar.getCurrentActionBarHeight();
         final int viewTop = (actionBarHeight - avatarImageView.getMeasuredHeight() - 2) / 2 + (occupyStatusBar ? AndroidUtilities.statusBarHeight : 0);
-        final int subtitleTop = viewTop + dp(Theme.EINK_MODE ? 18 : glassMode ? 23.66f : 24);
+        final int subtitleTop = viewTop + dp(18);
 
         if (avatarImageView.getVisibility() == VISIBLE) {
             avatarImageView.layout(1 + leftPadding, 1 + viewTop, 1 + leftPadding + avatarImageView.getMeasuredWidth(), 1 + viewTop + avatarImageView.getMeasuredHeight());
         }
-        int l = leftPadding + (avatarImageView.getVisibility() == VISIBLE && !Theme.EINK_MODE ? dp(glassMode ? 49.66f : 55) : dp(Theme.EINK_MODE ? 0 : glassMode ? 13 : 1)) + rightAvatarPadding;
+        int l = leftPadding + rightAvatarPadding;
         SimpleTextView titleTextLargerCopyView = this.titleTextLargerCopyView.get();
         if (getSubtitleTextView().getVisibility() != GONE) {
             titleTextView.layout(l, viewTop + dp(1.66f) - titleTextView.getPaddingTop(), l + titleTextView.getMeasuredWidth(), viewTop + titleTextView.getTextHeight() + dp(1.66f) - titleTextView.getPaddingTop() + titleTextView.getPaddingBottom());
@@ -1621,73 +1613,14 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     }
 
     private void updateCurrentConnectionState() {
-        if (Theme.EINK_MODE) {
-            final boolean connecting =
-                    currentConnectionState == ConnectionsManager.ConnectionStateWaitingForNetwork
-                            || currentConnectionState == ConnectionsManager.ConnectionStateConnecting
-                            || currentConnectionState == ConnectionsManager.ConnectionStateUpdating
-                            || currentConnectionState == ConnectionsManager.ConnectionStateConnectingToProxy;
-            setConnectionSpinnerVisible(connecting);
-            return;
-        }
-        String title = null;
-        if (currentConnectionState == ConnectionsManager.ConnectionStateWaitingForNetwork) {
-            title = getString(R.string.WaitingForNetwork);
-        } else if (currentConnectionState == ConnectionsManager.ConnectionStateConnecting) {
-            title = getString(R.string.Connecting);
-        } else if (currentConnectionState == ConnectionsManager.ConnectionStateUpdating) {
-            title = getString(R.string.Updating);
-        } else if (currentConnectionState == ConnectionsManager.ConnectionStateConnectingToProxy) {
-            title = getString(R.string.ConnectingToProxy);
-        }
-        if (title == null) {
-            if (lastSubtitle != null) {
-                if (subtitleTextView != null) {
-                    subtitleTextView.setText(lastSubtitle);
-                    lastSubtitle = null;
-                    if (overrideSubtitleColor != null) {
-                        subtitleTextView.setTextColor(overrideSubtitleColor);
-                    } else if (lastSubtitleColorKey >= 0) {
-                        subtitleTextView.setTextColor(getThemedColor(lastSubtitleColorKey));
-                        subtitleTextView.setTag(lastSubtitleColorKey);
-                    }
-                } else if (animatedSubtitleTextView != null) {
-                    animatedSubtitleTextView.setText(lastSubtitle, !LocaleController.isRTL);
-                    lastSubtitle = null;
-                    if (overrideSubtitleColor != null) {
-                        animatedSubtitleTextView.setTextColor(overrideSubtitleColor);
-                    } else if (lastSubtitleColorKey >= 0) {
-                        animatedSubtitleTextView.setTextColor(getThemedColor(lastSubtitleColorKey));
-                        animatedSubtitleTextView.setTag(lastSubtitleColorKey);
-                    }
-                }
-            }
-        } else {
-            if (subtitleTextView != null) {
-                if (lastSubtitle == null) {
-                    lastSubtitle = subtitleTextView.getText();
-                }
-                subtitleTextView.setText(title);
-                if (overrideSubtitleColor != null) {
-                    subtitleTextView.setTextColor(overrideSubtitleColor);
-                } else {
-                    subtitleTextView.setTextColor(getThemedColor(Theme.key_actionBarDefaultSubtitle));
-                    subtitleTextView.setTag(Theme.key_actionBarDefaultSubtitle);
-                }
-            } else if (animatedSubtitleTextView != null) {
-                if (lastSubtitle == null) {
-                    lastSubtitle = animatedSubtitleTextView.getText();
-                }
-                animatedSubtitleTextView.setText(title, !LocaleController.isRTL);
-                if (overrideSubtitleColor != null) {
-                    animatedSubtitleTextView.setTextColor(overrideSubtitleColor);
-                } else {
-                    animatedSubtitleTextView.setTextColor(getThemedColor(Theme.key_actionBarDefaultSubtitle));
-                    animatedSubtitleTextView.setTag(Theme.key_actionBarDefaultSubtitle);
-                }
-            }
-        }
-        checkActionBar(true);
+        
+        final boolean connecting =
+                currentConnectionState == ConnectionsManager.ConnectionStateWaitingForNetwork
+                        || currentConnectionState == ConnectionsManager.ConnectionStateConnecting
+                        || currentConnectionState == ConnectionsManager.ConnectionStateUpdating
+                        || currentConnectionState == ConnectionsManager.ConnectionStateConnectingToProxy;
+        setConnectionSpinnerVisible(connecting);
+        return;
     }
 
     private void setConnectionSpinnerVisible(boolean visible) {

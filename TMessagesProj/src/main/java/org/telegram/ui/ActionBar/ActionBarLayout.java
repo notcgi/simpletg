@@ -3017,72 +3017,21 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         fragment.setParentLayout(this);
                     }
                 }
-                if (settings.instant || Theme.EINK_MODE) {
-                    setThemeAnimationValue(1.0f);
-                    themeAnimatorDescriptions.clear();
-                    animateStartColors.clear();
-                    animateEndColors.clear();
-                    themeAnimatorDelegate.clear();
-                    presentingFragmentDescriptions = null;
-                    animationProgressListener = null;
-                    if (settings.afterAnimationRunnable != null) {
-                        settings.afterAnimationRunnable.run();
-                    }
-                    if (onDone != null) {
-                        onDone.run();
-                    }
-                    return;
+                
+                setThemeAnimationValue(1.0f);
+                themeAnimatorDescriptions.clear();
+                animateStartColors.clear();
+                animateEndColors.clear();
+                themeAnimatorDelegate.clear();
+                presentingFragmentDescriptions = null;
+                animationProgressListener = null;
+                if (settings.afterAnimationRunnable != null) {
+                    settings.afterAnimationRunnable.run();
                 }
-                Theme.setAnimatingColor(true);
-                setThemeAnimationValue(0f);
-                if (settings.beforeAnimationRunnable != null) {
-                    settings.beforeAnimationRunnable.run();
+                if (onDone != null) {
+                    onDone.run();
                 }
-                animationProgressListener = settings.animationProgress;
-                if (animationProgressListener != null) {
-                    animationProgressListener.setProgress(0);
-                }
-                notificationsLocker.lock();
-                themeAnimatorSet = new AnimatorSet();
-                themeAnimatorSet.addListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        notificationsLocker.unlock();
-                        if (animation.equals(themeAnimatorSet)) {
-                            themeAnimatorDescriptions.clear();
-                            animateStartColors.clear();
-                            animateEndColors.clear();
-                            themeAnimatorDelegate.clear();
-                            Theme.setAnimatingColor(false);
-                            presentingFragmentDescriptions = null;
-                            animationProgressListener = null;
-                            themeAnimatorSet = null;
-                            if (settings.afterAnimationRunnable != null) {
-                                settings.afterAnimationRunnable.run();
-                            }
-                        }
-                    }
-
-                    @Override
-                    public void onAnimationCancel(Animator animation) {
-                        if (animation.equals(themeAnimatorSet)) {
-                            themeAnimatorDescriptions.clear();
-                            animateStartColors.clear();
-                            animateEndColors.clear();
-                            themeAnimatorDelegate.clear();
-                            Theme.setAnimatingColor(false);
-                            presentingFragmentDescriptions = null;
-                            animationProgressListener = null;
-                            themeAnimatorSet = null;
-                            if (settings.afterAnimationRunnable != null) {
-                                settings.afterAnimationRunnable.run();
-                            }
-                        }
-                    }
-                });
-                themeAnimatorSet.playTogether(ObjectAnimator.ofFloat(this, "themeAnimationValue", 0.0f, 1.0f));
-                themeAnimatorSet.setDuration(settings.duration);
-                themeAnimatorSet.start();
+                return;
             }
             if (onDone != null) {
                 onDone.run();

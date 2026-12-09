@@ -530,82 +530,10 @@ public class ReplyMessageLine {
     }
 
     public void drawLine(Canvas canvas, RectF rect, float alpha) {
-        if (Theme.EINK_MODE) {
-            color1Paint.setColor(Theme.multAlpha(color1Animated.set(color1), alpha));
-            canvas.drawRect(rect.left, rect.top, rect.left + dp(2), rect.bottom, color1Paint);
-            return;
-        }
-        final int rad = (int) Math.floor(SharedConfig.bubbleRadius / 3f);
-        final float lineRight = rect.left + Math.max(dp(3), dp(2 * rad));
-
-        final int c1 = color1Animated.set(color1);
-        color1Paint.setColor(Theme.multAlpha(c1, alpha));
-
-        final float loadingAlpha = loadingStateT.set(loading);
-        final float color2Alpha = this.color2Alpha.set(hasColor2);
-        final float color3Alpha = this.color3Alpha.set(hasColor3);
-
-        if (loadingAlpha > 0 && !hasColor2) {
-            // dim background — full line with rounded corners
-            int wasAlpha = color1Paint.getAlpha();
-            color1Paint.setAlpha((int) (wasAlpha * .3f));
-            rectF.set(rect.left, rect.top, lineRight, rect.bottom);
-            canvas.save();
-            canvas.clipRect(rectF.left, rectF.top, rectF.left + dp(3), rectF.bottom);
-            canvas.drawRoundRect(rectF, dp(rad), dp(rad), color1Paint);
-            color1Paint.setAlpha(wasAlpha);
-
-            incrementLoadingT();
-
-            float x = (float) Math.pow(loadingT / 240f / 4f, .85f) * 4f;
-            final float from = MathUtils.clamp(.5f * ((Math.max(x, .5f) + 1.5f) % 3.5f), 0, 1);
-            final float to   = MathUtils.clamp(.5f * (((x + 1.5f) % 3.5f) - 1.5f), 0, 1);
-
-            // bright loading indicator with rounded ends, drawn over dim background
-            rectF.set(
-                rect.left,
-                rect.top + rect.height() * AndroidUtilities.lerp(0, 1f - CubicBezierInterpolator.EASE_IN.getInterpolation(from), loadingAlpha),
-                rect.left + dp(6),
-                rect.top + rect.height() * AndroidUtilities.lerp(1f, 1f - CubicBezierInterpolator.EASE_OUT.getInterpolation(to), loadingAlpha)
-            );
-            canvas.drawRoundRect(rectF, dp(4), dp(4), color1Paint);
-            canvas.restore();
-
-            if (parentView != null) {
-                parentView.invalidate();
-            }
-        } else if (color2Alpha <= 0) {
-            // single color
-            rectF.set(rect.left, rect.top, lineRight, rect.bottom);
-            canvas.save();
-            canvas.clipRect(rectF.left, rectF.top, rectF.left + dp(3), rectF.bottom);
-            canvas.drawRoundRect(rectF, dp(rad), dp(rad), color1Paint);
-            canvas.restore();
-        } else {
-            // multi color: one tile holds every color -> one draw call
-            canvas.save();
-            canvas.translate(rect.left, rect.top);
-            incrementLoadingT();
-
-            final float fh;
-            if (hasColor3) {
-                fh = rect.height() - Math.floorMod((int) rect.height(), dp(6.33f + 6.33f + 3 + 3.33f));
-            } else {
-                fh = rect.height() - Math.floorMod((int) rect.height(), dp(6.33f + 3 + 3.33f));
-            }
-
-            final float scrollOffset = (loadingTranslationT + switchStateT.set(switchedCount * 425) + (reversedOut ? 100 : 0)) / 1000f * dp(30) % fh;
-
-            checkPatternBitmap(c1, color2Animated.set(color2), color3Animated.set(color3), color2Alpha, color3Alpha, alpha);
-            shaderMatrix.setTranslate(0, -scrollOffset);
-            patternPaint.getShader().setLocalMatrix(shaderMatrix);
-            patternPaint.setAlpha(0xFF);
-            rectF.set(0, 0, lineRight - rect.left, rect.bottom - rect.top);
-            canvas.clipRect(rectF.left, rectF.top, rectF.left + dp(3), rectF.bottom);
-            canvas.drawRoundRect(rectF, dp(rad), dp(rad), patternPaint);
-
-            canvas.restore();
-        }
+        
+        color1Paint.setColor(Theme.multAlpha(color1Animated.set(color1), alpha));
+        canvas.drawRect(rect.left, rect.top, rect.left + dp(2), rect.bottom, color1Paint);
+        return;
     }
 
     public void drawBackground(Canvas canvas, RectF rect, float leftRad, float rightRad, float bottomRad, float alpha) {
@@ -649,70 +577,8 @@ public class ReplyMessageLine {
     }
 
     public void drawBackground(Canvas canvas, RectF rect, float alpha, boolean hasQuote, boolean emojiOnly) {
-        if (Theme.EINK_MODE) {
-            return;
-        }
-        if (!emojiOnly) {
-            backgroundPaint.setColor(Theme.multAlpha(backgroundColorAnimated.set(backgroundColor), alpha));
-            if (RadiiUtils.radiiAreSame(radii)) {
-                canvas.drawRoundRect(rect, radii[0], radii[0], backgroundPaint);
-            } else {
-                backgroundPath.rewind();
-                backgroundPath.addRoundRect(rect, radii, Path.Direction.CW);
-                canvas.drawPath(backgroundPath, backgroundPaint);
-            }
-        }
-
-        if (emoji != null) {
-            final float loadedScale = emojiLoadedT.set(isEmojiLoaded());
-
-            if (loadedScale > 0 && emojiAlpha > 0) {
-                if (iconCoords == null) {
-                    iconCoords = new IconCoords[]{
-                        new IconCoords(4, -6.33f, 1f, 1f),
-                        new IconCoords(30, 3, .78f, .9f),
-                        new IconCoords(46, -17, .6f, .6f),
-                        new IconCoords(69.66f, -0.666f, .87f, .7f),
-                        new IconCoords(98, -12.6f, 1.03f, .3f),
-                        new IconCoords(51, 24, 1f, .5f),
-                        new IconCoords(6.33f, 20, .77f, .7f),
-                        new IconCoords(-19, 12, .8f, .6f, true),
-                        new IconCoords(-22, 36, .7f, .5f, true),
-                    };
-                }
-
-                canvas.save();
-                canvas.clipRect(rect);
-                canvas.translate(emojiOffsetX, emojiOffsetY);
-
-                float x0 = Math.max(rect.right - dp(15), rect.centerX());
-                if (hasQuote) {
-                    x0 -= dp(12);
-                }
-                float y0 = Math.min(rect.centerY(), rect.top + dp(42 / 2));
-
-                if (sticker != null) {
-                    sticker.setAlpha((int) (0xFF * alpha));
-                }
-
-                emoji.setColor(emojiColor);
-                for (int i = 0; i < iconCoords.length; ++i) {
-                    final AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable drawable = i == 0 && sticker != null && stickerDocumentId != 0 ? sticker : emoji;
-                    IconCoords c = iconCoords[i];
-                    if (c.q && !hasQuote) {
-                        continue;
-                    }
-                    drawable.setAlpha((int) (0xFF * (drawable == sticker ? 1.0f : .30f) * c.a * emojiAlpha));
-                    final float cx = x0 - dp(c.x);
-                    final float cy = y0 + dp(c.y);
-                    final float sz = dp(10) * c.s * loadedScale;
-                    drawable.setBounds((int) (cx - sz), (int) (cy - sz), (int) (cx + sz), (int) (cy + sz));
-                    drawable.draw(canvas);
-                }
-
-                canvas.restore();
-            }
-        }
+        
+        return;
     }
 
     private boolean emojiLoaded;

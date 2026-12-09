@@ -2620,7 +2620,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         };
         textFieldContainer.setClipChildren(false);
         textFieldContainer.setClipToPadding(false);
-        textFieldContainer.setPadding(0, dp(Theme.EINK_MODE ? 0 : 1), 0, 0);
+        textFieldContainer.setPadding(0, dp(0), 0, 0);
         addView(textFieldContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 0, 1, 0, 0));
 
         FrameLayout frameLayout = messageEditTextContainer = new FrameLayout(context) {
@@ -2680,10 +2680,10 @@ public class ChatActivityEnterView extends FrameLayout implements
         };
         emojiButton.setContentDescription(getString(R.string.AccDescrEmojiButton));
         emojiButton.setFocusable(true);
-        int padding = dp(Theme.EINK_MODE ? 5 : 7.5f);
+        int padding = dp(5);
         emojiButton.setPadding(padding, padding, padding, padding);
         emojiButton.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_glass_defaultIcon), PorterDuff.Mode.SRC_IN));
-        emojiButton.setBackground(Theme.createInsetRoundRectDrawable(getThemedColor(Theme.key_listSelector), dp(Theme.EINK_MODE ? 8 : 19), dp(1), dp(3)));
+        emojiButton.setBackground(Theme.createInsetRoundRectDrawable(getThemedColor(Theme.key_listSelector), dp(8), dp(1), dp(3)));
         emojiButton.setOnClickListener(v -> {
             if (adjustPanLayoutHelper != null && adjustPanLayoutHelper.animationInProgress()) {
                 return;
@@ -3196,26 +3196,18 @@ public class ChatActivityEnterView extends FrameLayout implements
                         }
                     }
 
-                    final float r = Theme.EINK_MODE ? dpf2(8) : dpf2(19);
+                    final float r = dpf2(8);
                     paint.setColor(getThemedColor(Theme.key_chat_messagePanelSend));
-                    final float height = Theme.EINK_MODE ? dpf2(32) : dpf2(38);
-                    final float width = Theme.EINK_MODE ? height : dpf2(38);
-                    if (Theme.EINK_MODE) {
-                        backgroundRect.set(
-                                (getMeasuredWidth() - width) / 2f,
-                                (getMeasuredHeight() - height) / 2f,
-                                (getMeasuredWidth() + width) / 2f,
-                                (getMeasuredHeight() + height) / 2f
-                        );
-                    } else {
-                        final float margin = dpf2(3);
-                        backgroundRect.set(
-                                getMeasuredWidth() - width - margin,
-                                getMeasuredHeight() - height - margin,
-                                getMeasuredWidth() - margin,
-                                getMeasuredHeight() - margin
-                        );
-                    }
+                    final float height = dpf2(32);
+                    final float width = height;
+                    
+                    backgroundRect.set(
+                            (getMeasuredWidth() - width) / 2f,
+                            (getMeasuredHeight() - height) / 2f,
+                            (getMeasuredWidth() + width) / 2f,
+                            (getMeasuredHeight() + height) / 2f
+                    );
+                
 
                     canvas.save();
                     canvas.scale(s, s, backgroundRect.centerX(), backgroundRect.centerY());
@@ -3404,7 +3396,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         cameraOutline = getResources().getDrawable(R.drawable.input_video).mutate();
         cameraOutline.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_glass_defaultIcon), PorterDuff.Mode.MULTIPLY));
 
-        audioVideoSendButton = new ChatActivityEnterViewAnimatedIconView(context, Theme.EINK_MODE ? 20 : 24) {
+        audioVideoSendButton = new ChatActivityEnterViewAnimatedIconView(context, 20) {
             private final Rect tmpRectF = new Rect();
             @Override
             public void draw(@NonNull Canvas canvas) {
@@ -3422,7 +3414,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         audioVideoSendButton.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 //        audioVideoSendButton.setFocusable(true);
 //        audioVideoSendButton.setAccessibilityDelegate(mediaMessageButtonsDelegate);
-        padding = dp(Theme.EINK_MODE ? 8 : 10f);
+        padding = dp(8);
         audioVideoSendButton.setPadding(padding, padding, padding, padding);
         audioVideoButtonContainer.addView(audioVideoSendButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT));
 
@@ -4685,7 +4677,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         return result;
     }
 
-    public boolean allowBlur = !Theme.EINK_MODE;
+    public boolean allowBlur = false;
     public boolean shouldDrawBackground = true;
     public boolean shouldDrawRecordedAudioPanelInParent;
     public boolean isStories;
@@ -4709,11 +4701,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
         int bottom = top + Theme.chat_composeShadowDrawable.getIntrinsicHeight();
 
-        if (withComposeShadowDrawable && !Theme.EINK_MODE) {
-            Theme.chat_composeShadowDrawable.setAlpha((int) (composeShadowAlpha * 0xFF));
-            Theme.chat_composeShadowDrawable.setBounds(0, top, getMeasuredWidth(), bottom);
-            Theme.chat_composeShadowDrawable.draw(canvas);
-        }
+        
 
         if (allowBlur) {
             backgroundPaint.setColor(getThemedColor(Theme.key_chat_messagePanelBackground));
@@ -6442,7 +6430,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
     }
 
-    public static final int DEFAULT_HEIGHT = Theme.EINK_MODE ? 36 : 44;
+    public static final int DEFAULT_HEIGHT = 36;
 
     private boolean resizeForTopViewLastShow;
     private void resizeForTopView(boolean show) {
@@ -11772,7 +11760,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (emojiView != null) {
             return;
         }
-        emojiView = new EmojiView(parentFragment, allowAnimatedEmoji, true, true, getContext(), true, info, sizeNotifierLayout, shouldDrawBackground, resourcesProvider, emojiViewFrozen, windowInsetsInAppController != null && !Theme.EINK_MODE) {
+        emojiView = new EmojiView(parentFragment, allowAnimatedEmoji, true, true, getContext(), true, info, sizeNotifierLayout, shouldDrawBackground, resourcesProvider, emojiViewFrozen, false) {
             @Override
             public void setTranslationY(float translationY) {
                 super.setTranslationY(translationY);
@@ -11790,9 +11778,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         emojiView.setShowing(false);
         if (windowInsetsInAppController != null) {
             emojiView.shouldLightenBackground = false;
-            if (!Theme.EINK_MODE) {
-                emojiView.setShouldDrawBackground(false);
-            }
+            
             emojiView.isNewHeightControl = true;
         }
         emojiView.setDelegate(new EmojiView.EmojiViewDelegate() {
@@ -15339,7 +15325,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             if (event.getAction() == MotionEvent.ACTION_DOWN) {
                 float touchLeft = getWidth() - width();
                 float touchTop = getHeight() - height();
-                if (Theme.EINK_MODE && isNewDesignSendButton) {
+                if (isNewDesignSendButton) {
                     checkBackgroundRect();
                     touchLeft = Math.min(touchLeft, backgroundRect.left);
                     touchTop = Math.min(touchTop, backgroundRect.top);
@@ -15425,13 +15411,13 @@ public class ChatActivityEnterView extends FrameLayout implements
         /* * */
 
         private final RectF backgroundRect = new RectF();
-        private static final int RADIUS = Theme.EINK_MODE ? 8 : 19;
+        private static final int RADIUS = 8;
 
         private void checkBackgroundRect() {
-            final float height = dpf2(Theme.EINK_MODE ? 32 : 38);
-            final float margin = Theme.EINK_MODE ? (getMeasuredHeight() - height) / 2f : dpf2(3);
+            final float height = dpf2(32);
+            final float margin = (getMeasuredHeight() - height) / 2f;
             final float width = lerp(
-                Math.max(height, dpf2(Theme.EINK_MODE ? (8 + 8) : (10 + 10)) + priceText.getCurrentWidth()),
+                Math.max(height, dpf2((8 + 8)) + priceText.getCurrentWidth()),
                 height, sameWidthFactor);
             // The view is wider than the button to accommodate price labels.
             // Anchor to the right-hand microphone slot, not the view's center.
@@ -15455,52 +15441,8 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     public boolean drawMessageEditText(Canvas canvas, Utilities.Callback0Return<Boolean> drawChild) {
-        if (Theme.EINK_MODE) {
-            return drawChild.run();
-        }
-        float topAlpha = topGradientAlpha.set(messageEditText.canScrollVertically(-1));
-        float bottomAlpha = bottomGradientAlpha.set(messageEditText.canScrollVertically(1));
-        if (topAlpha <= 0 && bottomAlpha <= 0) {
-            return drawChild.run();
-        }
-        canvas.saveLayerAlpha(0, 0, messageEditText.getX() + messageEditText.getMeasuredWidth() + dp(5), messageEditText.getY() + messageEditText.getMeasuredHeight() + dp(2), 0xFF, Canvas.ALL_SAVE_FLAG);
-        final boolean result = drawChild.run();
-        canvas.save();
-
-        if (topAlpha > 0) {
-            AndroidUtilities.rectTmp.set(
-                    messageEditText.getX() - dp(5),
-                    messageEditText.getY() + animatedTop - 1,
-                    messageEditText.getX() + messageEditText.getMeasuredWidth() + dp(5),
-                    messageEditText.getY() + animatedTop + dp(13)
-            );
-            clipMatrix.reset();
-            clipMatrix.postScale(1f, AndroidUtilities.rectTmp.height() / 16f);
-            clipMatrix.postTranslate(AndroidUtilities.rectTmp.left, AndroidUtilities.rectTmp.top);
-            clipGradient.setLocalMatrix(clipMatrix);
-            gradientPaint.setAlpha((int) (0xFF * topAlpha));
-            canvas.drawRect(AndroidUtilities.rectTmp, gradientPaint);
-        }
-
-        if (bottomAlpha > 0) {
-            AndroidUtilities.rectTmp.set(
-                    messageEditText.getX() - dp(5),
-                    messageEditText.getY() + messageEditText.getMeasuredHeight() - dp(13 + 2),
-                    messageEditText.getX() + messageEditText.getMeasuredWidth() + dp(5),
-                    messageEditText.getY() + messageEditText.getMeasuredHeight() + dp(2) + 1
-            );
-            clipMatrix.reset();
-            clipMatrix.postScale(1f, AndroidUtilities.rectTmp.height() / 16f);
-            clipMatrix.postRotate(180);
-            clipMatrix.postTranslate(AndroidUtilities.rectTmp.left, AndroidUtilities.rectTmp.bottom);
-            clipGradient.setLocalMatrix(clipMatrix);
-            gradientPaint.setAlpha((int) (0xFF * bottomAlpha));
-            canvas.drawRect(AndroidUtilities.rectTmp, gradientPaint);
-        }
-
-        canvas.restore();
-        canvas.restore();
-        return result;
+        
+        return drawChild.run();
     }
 
     public TLRPC.TL_textWithEntities getTextWithEntities() {

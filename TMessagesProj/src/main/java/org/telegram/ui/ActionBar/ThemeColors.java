@@ -882,64 +882,64 @@ public class ThemeColors {
         defaultColors[key_telegram_color] = TELEGRAM_COLOR;
         defaultColors[key_telegram_color_text] = TELEGRAM_COLOR_TEXT;
 
-        if (EINK_MODE) {
-            // Service labels and bot buttons share an opaque surface. Invert
-            // both halves of the pair together, never just their white text.
-            defaultColors[key_chat_serviceBackground] = 0xffeeeeee;
-            defaultColors[key_chat_serviceBackgroundSelected] = 0xffdddddd;
-            defaultColors[key_chat_serviceBackgroundSelector] = 0x22000000;
-            defaultColors[key_chat_serviceText] = 0xff222222;
-            defaultColors[key_chat_serviceLink] = 0xff222222;
-            defaultColors[key_chat_serviceIcon] = 0xff222222;
-            defaultColors[key_chat_botButtonText] = 0xff222222;
-            defaultColors[key_chat_botKeyboardButtonBackground] = 0xffeeeeee;
-            defaultColors[key_chat_botKeyboardButtonBackgroundPressed] = 0xffdddddd;
-            defaultColors[key_chat_botKeyboardButtonText] = 0xff222222;
-            defaultColors[key_windowBackgroundGray] = 0xffffffff;
-            // Opaque, subtle row selection: #eeeeee by day, #111111 at night.
-            defaultColors[key_chat_selectedBackground] = 0xffeeeeee;
-            defaultColors[key_chat_wallpaper] = 0xffffffff;
-            defaultColors[key_chat_wallpaper_gradient_to1] = 0;
-            defaultColors[key_chat_wallpaper_gradient_to2] = 0;
-            defaultColors[key_chat_wallpaper_gradient_to3] = 0;
-            defaultColors[key_chat_inBubble] = 0xfff0f0f0;
-            defaultColors[key_chat_inBubbleSelected] = 0xffe8e8e8;
-            defaultColors[key_chat_outBubble] = 0xfff0f0f0;
-            defaultColors[key_chat_outBubbleSelected] = 0xffe8e8e8;
-            defaultColors[key_chat_outMediaIcon] = 0xfff0f0f0;
-            defaultColors[key_chat_outMediaIconSelected] = 0xffe8e8e8;
-            defaultColors[key_chat_outTimeText] = 0xff999999;
-            defaultColors[key_chat_outTimeSelectedText] = 0xff999999;
-            defaultColors[key_chat_inTimeText] = 0xff999999;
-            defaultColors[key_chat_inTimeSelectedText] = 0xff999999;
-            defaultColors[key_chat_outSentCheck] = 0xffaaaaaa;
-            defaultColors[key_chat_outSentCheckSelected] = 0xffaaaaaa;
-            defaultColors[key_chat_outSentCheckRead] = 0xff999999;
-            defaultColors[key_chat_outSentCheckReadSelected] = 0xff999999;
-            defaultColors[key_chats_unreadCounter] = 0xff444444;
-            defaultColors[key_chats_unreadCounterMuted] = 0xff888888;
-            defaultColors[key_chat_outSentClock] = 0xff999999;
-            defaultColors[key_chat_outSentClockSelected] = 0xff999999;
-            defaultColors[key_chat_inSentClock] = 0xff999999;
-            defaultColors[key_chat_inSentClockSelected] = 0xff999999;
-            defaultColors[key_chat_inReplyLine] = 0xff666666;
-            defaultColors[key_chat_outReplyLine] = 0xff666666;
-            defaultColors[key_chat_inReplyNameText] = 0xff333333;
-            defaultColors[key_chat_outReplyNameText] = 0xff333333;
-            defaultColors[key_chat_inReplyMessageText] = 0xff666666;
-            defaultColors[key_chat_outReplyMessageText] = 0xff666666;
-            defaultColors[key_chat_messagePanelBackground] = 0xffffffff;
-            defaultColors[key_chat_messagePanelShadow] = 0x00000000;
-            defaultColors[key_chat_emojiPanelBackground] = 0xffffffff;
-            defaultColors[key_chat_emojiSearchBackground] = 0xfff0f0f0;
-            defaultColors[key_chat_emojiPanelIcon] = 0xff666666;
-            defaultColors[key_chat_emojiBottomPanelIcon] = 0xff666666;
-            defaultColors[key_chat_emojiPanelIconSelected] = 0xff333333;
-            defaultColors[key_chat_emojiPanelBackspace] = 0xff666666;
-            defaultColors[key_chat_emojiSearchIcon] = 0xff888888;
-            defaultColors[key_glass_defaultIcon] = 0xff333333;
-            defaultColors[key_glass_defaultText] = 0xff333333;
-        }
+        
+        // Service labels and bot buttons share an opaque surface. Invert
+        // both halves of the pair together, never just their white text.
+        defaultColors[key_chat_serviceBackground] = 0xffeeeeee;
+        defaultColors[key_chat_serviceBackgroundSelected] = 0xffdddddd;
+        defaultColors[key_chat_serviceBackgroundSelector] = 0x22000000;
+        defaultColors[key_chat_serviceText] = 0xff222222;
+        defaultColors[key_chat_serviceLink] = 0xff222222;
+        defaultColors[key_chat_serviceIcon] = 0xff222222;
+        defaultColors[key_chat_botButtonText] = 0xff222222;
+        defaultColors[key_chat_botKeyboardButtonBackground] = 0xffeeeeee;
+        defaultColors[key_chat_botKeyboardButtonBackgroundPressed] = 0xffdddddd;
+        defaultColors[key_chat_botKeyboardButtonText] = 0xff222222;
+        defaultColors[key_windowBackgroundGray] = 0xffffffff;
+        // Opaque, subtle row selection: #eeeeee by day, #111111 at night.
+        defaultColors[key_chat_selectedBackground] = 0xffeeeeee;
+        defaultColors[key_chat_wallpaper] = 0xffffffff;
+        defaultColors[key_chat_wallpaper_gradient_to1] = 0;
+        defaultColors[key_chat_wallpaper_gradient_to2] = 0;
+        defaultColors[key_chat_wallpaper_gradient_to3] = 0;
+        defaultColors[key_chat_inBubble] = 0xfff0f0f0;
+        defaultColors[key_chat_inBubbleSelected] = 0xffe8e8e8;
+        defaultColors[key_chat_outBubble] = 0xfff0f0f0;
+        defaultColors[key_chat_outBubbleSelected] = 0xffe8e8e8;
+        defaultColors[key_chat_outMediaIcon] = 0xfff0f0f0;
+        defaultColors[key_chat_outMediaIconSelected] = 0xffe8e8e8;
+        defaultColors[key_chat_outTimeText] = 0xff999999;
+        defaultColors[key_chat_outTimeSelectedText] = 0xff999999;
+        defaultColors[key_chat_inTimeText] = 0xff999999;
+        defaultColors[key_chat_inTimeSelectedText] = 0xff999999;
+        defaultColors[key_chat_outSentCheck] = 0xffaaaaaa;
+        defaultColors[key_chat_outSentCheckSelected] = 0xffaaaaaa;
+        defaultColors[key_chat_outSentCheckRead] = 0xff999999;
+        defaultColors[key_chat_outSentCheckReadSelected] = 0xff999999;
+        defaultColors[key_chats_unreadCounter] = 0xff444444;
+        defaultColors[key_chats_unreadCounterMuted] = 0xff888888;
+        defaultColors[key_chat_outSentClock] = 0xff999999;
+        defaultColors[key_chat_outSentClockSelected] = 0xff999999;
+        defaultColors[key_chat_inSentClock] = 0xff999999;
+        defaultColors[key_chat_inSentClockSelected] = 0xff999999;
+        defaultColors[key_chat_inReplyLine] = 0xff666666;
+        defaultColors[key_chat_outReplyLine] = 0xff666666;
+        defaultColors[key_chat_inReplyNameText] = 0xff333333;
+        defaultColors[key_chat_outReplyNameText] = 0xff333333;
+        defaultColors[key_chat_inReplyMessageText] = 0xff666666;
+        defaultColors[key_chat_outReplyMessageText] = 0xff666666;
+        defaultColors[key_chat_messagePanelBackground] = 0xffffffff;
+        defaultColors[key_chat_messagePanelShadow] = 0x00000000;
+        defaultColors[key_chat_emojiPanelBackground] = 0xffffffff;
+        defaultColors[key_chat_emojiSearchBackground] = 0xfff0f0f0;
+        defaultColors[key_chat_emojiPanelIcon] = 0xff666666;
+        defaultColors[key_chat_emojiBottomPanelIcon] = 0xff666666;
+        defaultColors[key_chat_emojiPanelIconSelected] = 0xff333333;
+        defaultColors[key_chat_emojiPanelBackspace] = 0xff666666;
+        defaultColors[key_chat_emojiSearchIcon] = 0xff888888;
+        defaultColors[key_glass_defaultIcon] = 0xff333333;
+        defaultColors[key_glass_defaultText] = 0xff333333;
+    
 
         return defaultColors;
     }

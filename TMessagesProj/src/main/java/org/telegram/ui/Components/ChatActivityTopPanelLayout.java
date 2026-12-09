@@ -65,28 +65,13 @@ public class ChatActivityTopPanelLayout extends AnimatedLinearLayout {
     private final Paint einkBackgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private void checkBoundsAndClipping() {
-        if (Theme.EINK_MODE) {
-            if (backgroundDrawable != null) {
-                backgroundDrawable.setAlpha(0);
-            }
-            final float bgHeight = getMetadata().getTotalHeight();
-            clipRectF.set(getPaddingLeft(), getPaddingTop(), getMeasuredWidth() - getPaddingRight(), getPaddingTop() + bgHeight);
-            return;
+        
+        if (backgroundDrawable != null) {
+            backgroundDrawable.setAlpha(0);
         }
         final float bgHeight = getMetadata().getTotalHeight();
-        final float bgAlpha = getMetadata().getTotalVisibility();
-
         clipRectF.set(getPaddingLeft(), getPaddingTop(), getMeasuredWidth() - getPaddingRight(), getPaddingTop() + bgHeight);
-
-        final float r = Math.min(dp(18), Math.min(clipRectF.width(), clipRectF.height()) / 2f);
-        clipPath.rewind();
-        clipPath.addRoundRect(clipRectF, r, r, Path.Direction.CW);
-
-        if (backgroundDrawable != null) {
-            backgroundDrawable.setAlpha((int) (bgAlpha * 255));
-            backgroundDrawable.setBounds(getPaddingLeft() - dp(7), 0, getMeasuredWidth() - getPaddingRight() + dp(7), getPaddingTop() + getPaddingBottom() + (int) bgHeight);
-            backgroundDrawable.setRadius(Math.min(dp(18), bgHeight / 2));
-        }
+        return;
     }
 
     public void updateColors() {
@@ -116,17 +101,17 @@ public class ChatActivityTopPanelLayout extends AnimatedLinearLayout {
     protected void dispatchDraw(@NonNull Canvas canvas) {
         if (getMetadata().getTotalVisibility() == 0) return;
 
-        if (Theme.EINK_MODE) {
-            final float bgHeight = getMetadata().getTotalHeight();
-            if (bgHeight > 0) {
-                einkBackgroundPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-                canvas.drawRect(getPaddingLeft(), getPaddingTop(), getMeasuredWidth() - getPaddingRight(), getPaddingTop() + bgHeight, einkBackgroundPaint);
-                final int wasAlpha = Theme.dividerPaint.getAlpha();
-                Theme.dividerPaint.setAlpha((int) (wasAlpha * getMetadata().getTotalVisibility()));
-                canvas.drawLine(getPaddingLeft(), getPaddingTop() + bgHeight, getMeasuredWidth() - getPaddingRight(), getPaddingTop() + bgHeight, Theme.dividerPaint);
-                Theme.dividerPaint.setAlpha(wasAlpha);
-            }
-        } else if (backgroundDrawable != null) {
+        
+        final float bgHeight = getMetadata().getTotalHeight();
+        if (bgHeight > 0) {
+            einkBackgroundPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+            canvas.drawRect(getPaddingLeft(), getPaddingTop(), getMeasuredWidth() - getPaddingRight(), getPaddingTop() + bgHeight, einkBackgroundPaint);
+            final int wasAlpha = Theme.dividerPaint.getAlpha();
+            Theme.dividerPaint.setAlpha((int) (wasAlpha * getMetadata().getTotalVisibility()));
+            canvas.drawLine(getPaddingLeft(), getPaddingTop() + bgHeight, getMeasuredWidth() - getPaddingRight(), getPaddingTop() + bgHeight, Theme.dividerPaint);
+            Theme.dividerPaint.setAlpha(wasAlpha);
+        }
+    if (backgroundDrawable != null) {
             backgroundDrawable.draw(canvas);
         }
 
@@ -162,9 +147,7 @@ public class ChatActivityTopPanelLayout extends AnimatedLinearLayout {
         }
 
         canvas.save();
-        if (!Theme.EINK_MODE) {
-            canvas.clipPath(clipPath);
-        }
+        
         for (int a = 0, N = getEntriesCount(); a < N; a++) {
             final ListAnimator.Entry<AnimatedLinearLayout.Holder> entry = getEntry(a);
             final float top = getPaddingTop() + entry.getRectF().top;

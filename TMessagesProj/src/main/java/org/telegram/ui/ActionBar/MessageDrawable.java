@@ -195,10 +195,10 @@ public class MessageDrawable extends Drawable {
             gradientColor2 = getCurrentColor(Theme.key_chat_outBubbleGradient2);
             gradientColor3 = getCurrentColor(Theme.key_chat_outBubbleGradient3);
             animatedGradient = getCurrentColor(Theme.key_chat_outBubbleGradientAnimated) != 0;
-            if (Theme.EINK_MODE) {
-                gradientColor1 = gradientColor2 = gradientColor3 = 0;
-                animatedGradient = false;
-            }
+            
+            gradientColor1 = gradientColor2 = gradientColor3 = 0;
+            animatedGradient = false;
+        
         } else {
             color = getColor(isSelected ? Theme.key_chat_inBubbleSelected : Theme.key_chat_inBubble);
             gradientColor1 = 0;
@@ -328,7 +328,7 @@ public class MessageDrawable extends Drawable {
         } else if (overrideRounding > 0) {
             newRad = 0;
         } else {
-            newRad = dp(Theme.EINK_MODE ? Theme.EINK_BUBBLE_RADIUS_DP : SharedConfig.bubbleRadius);
+            newRad = dp(Theme.EINK_BUBBLE_RADIUS_DP);
         }
         int idx;
         if (isTopNear && isBottomNear) {
@@ -357,7 +357,7 @@ public class MessageDrawable extends Drawable {
             color = getColor(isOut ? Theme.key_chat_outBubble : Theme.key_chat_inBubble);
         }
 
-        boolean drawWithShadow = !Theme.EINK_MODE && gradientShader == null && !isSelected && !isCrossfadeBackground;
+        boolean drawWithShadow = false;
         int shadowColor = getColor(isOut ? Theme.key_chat_outBubbleShadow : Theme.key_chat_inBubbleShadow);
         if (lastDrawWithShadow != drawWithShadow || currentBackgroundDrawableRadius[idx2][idx] != newRad || (drawWithShadow && shadowDrawableColor[idx] != shadowColor) || backgroundDrawableColor[idx2][idx] != color) {
             currentBackgroundDrawableRadius[idx2][idx] = newRad;
@@ -446,7 +446,7 @@ public class MessageDrawable extends Drawable {
         if (gradientShader == null && !isSelected && crossfadeFromDrawable == null) {
             return null;
         }
-        int newRad = dp(Theme.EINK_MODE ? Theme.EINK_BUBBLE_RADIUS_DP : SharedConfig.bubbleRadius);
+        int newRad = dp(Theme.EINK_BUBBLE_RADIUS_DP);
         int idx;
         if (isTopNear && isBottomNear) {
             idx = 3;
@@ -552,7 +552,7 @@ public class MessageDrawable extends Drawable {
     }
 
     public void draw(Canvas canvas, Paint paintToUse) {
-        if (Theme.EINK_MODE && paintToUse == null) {
+        if (paintToUse == null) {
             return;
         }
         Rect bounds = getBounds();
@@ -578,10 +578,10 @@ public class MessageDrawable extends Drawable {
             rad = dp(6);
             nearRad = dp(6);
         } else {
-            rad = dp(Theme.EINK_MODE ? Theme.EINK_BUBBLE_RADIUS_DP : SharedConfig.bubbleRadius);
-            nearRad = dp(Theme.EINK_MODE ? Theme.EINK_BUBBLE_RADIUS_DP : Math.min(6, SharedConfig.bubbleRadius));
+            rad = dp(Theme.EINK_BUBBLE_RADIUS_DP);
+            nearRad = dp(Theme.EINK_BUBBLE_RADIUS_DP);
         }
-        int smallRad = dp(Theme.EINK_MODE ? 3 : 6);
+        int smallRad = dp(3);
 
         Paint p = paintToUse == null ? paint : paintToUse;
 
@@ -641,10 +641,10 @@ public class MessageDrawable extends Drawable {
             rad = dp(6);
             nearRad = dp(6);
         } else {
-            rad = dp(Theme.EINK_MODE ? Theme.EINK_BUBBLE_RADIUS_DP : SharedConfig.bubbleRadius);
-            nearRad = dp(Theme.EINK_MODE ? Theme.EINK_BUBBLE_RADIUS_DP : Math.min(6, SharedConfig.bubbleRadius));
+            rad = dp(Theme.EINK_BUBBLE_RADIUS_DP);
+            nearRad = dp(Theme.EINK_BUBBLE_RADIUS_DP);
         }
-        int smallRad = dp(Theme.EINK_MODE ? 3 : 6);
+        int smallRad = dp(3);
         int top = Math.max(bounds.top, 0);
         boolean drawFullBottom, drawFullTop;
         if (pathDrawCacheParams != null && bounds.height() < currentBackgroundHeight) {

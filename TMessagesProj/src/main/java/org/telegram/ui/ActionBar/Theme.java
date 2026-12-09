@@ -1181,8 +1181,6 @@ public class Theme {
         return ColorUtils.setAlphaComponent(color, MathUtils.clamp((int) (Color.alpha(color) * multiply), 0, 0xFF));
     }
 
-    /** When true, all theme colors are quantized to 16 grayscale levels for e-ink displays. */
-    public static final boolean EINK_MODE = true;
     static final int EINK_BUBBLE_RADIUS_DP = 4;
     private static final int EINK_GRAY_LEVELS = 16;
     private static final int EINK_GRAY_STEP = 255 / (EINK_GRAY_LEVELS - 1);
@@ -1192,9 +1190,7 @@ public class Theme {
      * Alpha is preserved; RGB is set to the quantized luminance (BT.709).
      */
     public static int toEinkGray(int color) {
-        if (!EINK_MODE) {
-            return color;
-        }
+        
         int alpha = color >>> 24;
         int r = (color >> 16) & 0xFF;
         int g = (color >> 8) & 0xFF;
@@ -4825,81 +4821,8 @@ public class Theme {
     public static final int RIPPLE_MASK_ROUNDRECT_6DP = 7;
 
     public static Drawable createSelectorDrawable(int color, int maskType, int radius) {
-        if (EINK_MODE) {
-            return new ColorDrawable(Color.TRANSPARENT);
-        }
-        Drawable maskDrawable = null;
-        if ((maskType == RIPPLE_MASK_CIRCLE_20DP || maskType == 5)) {
-            maskDrawable = null;
-        } else if (
-            maskType == RIPPLE_MASK_CIRCLE_20DP ||
-            maskType == RIPPLE_MASK_CIRCLE_TO_BOUND_EDGE ||
-            maskType == RIPPLE_MASK_CIRCLE_TO_BOUND_CORNER ||
-            maskType == RIPPLE_MASK_CIRCLE_AUTO ||
-            maskType == 6 ||
-            maskType == RIPPLE_MASK_ROUNDRECT_6DP
-        ) {
-            maskPaint.setColor(0xffffffff);
-            maskDrawable = new Drawable() {
-
-                RectF rect;
-
-                @Override
-                public void draw(Canvas canvas) {
-                    Rect bounds = getBounds();
-                    if (maskType == RIPPLE_MASK_ROUNDRECT_6DP) {
-                        if (rect == null) {
-                            rect = new RectF();
-                        }
-                        rect.set(bounds);
-                        float rad = radius <= 0 ? dp(6) : radius;
-                        canvas.drawRoundRect(rect, rad, rad, maskPaint);
-                    } else {
-                        int rad;
-                        if (maskType == RIPPLE_MASK_CIRCLE_20DP || maskType == 6) {
-                            rad = radius <= 0 ? dp(20) : radius;
-                        } else if (maskType == RIPPLE_MASK_CIRCLE_TO_BOUND_EDGE) {
-                            rad = (Math.max(bounds.width(), bounds.height()) / 2);
-                        } else {
-                            // RIPPLE_MASK_CIRCLE_AUTO = 5
-                            // RIPPLE_MASK_CIRCLE_TO_BOUND_CORNER = 4
-                            rad = (int) Math.ceil(Math.sqrt((bounds.left - bounds.centerX()) * (bounds.left - bounds.centerX()) + (bounds.top - bounds.centerY()) * (bounds.top - bounds.centerY())));
-                        }
-                        canvas.drawCircle(bounds.centerX(), bounds.centerY(), rad, maskPaint);
-                    }
-                }
-
-                @Override
-                public void setAlpha(int alpha) {
-
-                }
-
-                @Override
-                public void setColorFilter(ColorFilter colorFilter) {
-
-                }
-
-                @Override
-                public int getOpacity() {
-                    return PixelFormat.UNKNOWN;
-                }
-            };
-        } else if (maskType == RIPPLE_MASK_ALL) {
-            maskDrawable = new ColorDrawable(0xffffffff);
-        }
-        ColorStateList colorStateList = new ColorStateList(
-            new int[][]{ StateSet.WILD_CARD },
-            new int[]{ color }
-        );
-        RippleDrawable rippleDrawable = new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
         
-            if (maskType == RIPPLE_MASK_CIRCLE_20DP) {
-                rippleDrawable.setRadius(radius <= 0 ? dp(20) : radius);
-            } else if (maskType == RIPPLE_MASK_CIRCLE_AUTO) {
-                rippleDrawable.setRadius(RippleDrawable.RADIUS_AUTO);
-            }
-        
-        return rippleDrawable;
+        return new ColorDrawable(Color.TRANSPARENT);
     }
 
     public static Drawable createInsetRoundRectDrawable(int color, float radius, int inset) {
@@ -4911,41 +4834,8 @@ public class Theme {
     }
 
     public static Drawable createInsetRoundRectDrawable(int color, float radius, int insetL, int insetT, int insetR, int insetB) {
-        if (EINK_MODE) {
-            return new ColorDrawable(Color.TRANSPARENT);
-        }
-        maskPaint.setColor(0xffffffff);
-        Drawable maskDrawable = new Drawable() {
-            private final RectF rectF = new RectF();
-
-            @Override
-            public void draw(Canvas canvas) {
-                rectF.set(getBounds());
-                rectF.left += insetL;
-                rectF.top += insetT;
-                rectF.right -= insetR;
-                rectF.bottom -= insetB;
-                canvas.drawRoundRect(rectF, radius, radius, maskPaint);
-            }
-
-            @Override
-            public void setAlpha(int alpha) {
-            }
-
-            @Override
-            public void setColorFilter(ColorFilter colorFilter) {
-            }
-
-            @Override
-            public int getOpacity() {
-                return PixelFormat.UNKNOWN;
-            }
-        };
-        ColorStateList colorStateList = new ColorStateList(
-                new int[][]{StateSet.WILD_CARD},
-                new int[]{color}
-        );
-        return new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
+        
+        return new ColorDrawable(Color.TRANSPARENT);
     }
 
     public static Drawable createCircleSelectorDrawable(int color, int leftInset, int rightInset) {
@@ -5347,42 +5237,18 @@ public class Theme {
     }
 
     public static Drawable createRadSelectorDrawable(int color, int topRad, int bottomRad) {
-        if (EINK_MODE) {
-            return new ColorDrawable(Color.TRANSPARENT);
-        }
-        maskPaint.setColor(0xffffffff);
-        Drawable maskDrawable = new RippleRadMaskDrawable(topRad, bottomRad);
-        ColorStateList colorStateList = new ColorStateList(
-            new int[][] { StateSet.WILD_CARD },
-            new int[] { color }
-        );
-        return new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
+        
+        return new ColorDrawable(Color.TRANSPARENT);
     }
 
     public static Drawable createRadSelectorDrawable(int color, int rippleColor, int topRad, int bottomRad) {
-        if (EINK_MODE) {
-            return new ColorDrawable(Color.TRANSPARENT);
-        }
-        maskPaint.setColor(0xffffffff);
-        Drawable maskDrawable = new RippleRadMaskDrawable(topRad, bottomRad);
-        ColorStateList colorStateList = new ColorStateList(
-            new int[][] { StateSet.WILD_CARD },
-            new int[] { rippleColor }
-        );
-        return new BaseCell.RippleDrawableSafe(colorStateList, createRoundRectDrawable(dp(topRad), dp(bottomRad), color), maskDrawable);
+        
+        return new ColorDrawable(Color.TRANSPARENT);
     }
 
     public static Drawable createRadSelectorDrawable(int color, int topLeftRad, int topRightRad, int bottomRightRad, int bottomLeftRad) {
-        if (EINK_MODE) {
-            return new ColorDrawable(Color.TRANSPARENT);
-        }
-        maskPaint.setColor(0xffffffff);
-        Drawable maskDrawable = new RippleRadMaskDrawable(topLeftRad, topRightRad, bottomRightRad, bottomLeftRad);
-        ColorStateList colorStateList = new ColorStateList(
-                new int[][]{StateSet.WILD_CARD},
-                new int[]{color}
-        );
-        return new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
+        
+        return new ColorDrawable(Color.TRANSPARENT);
     }
 
     public static void applyPreviousTheme() {
@@ -6041,14 +5907,14 @@ public class Theme {
         }
         applyCalculatedTableColors(currentColorsNoAccent, currentColors, currentTheme.isDark());
         applyCalculatedArticleCodeColors(currentColorsNoAccent, currentColors, currentTheme.isDark());
-        if (EINK_MODE) {
-            // Build both modes from the same palette, rather than inverting rendered
-            // content (which would also invert photos, videos and emoji).
-            for (int key = 0; key < defaultColors.length; key++) {
-                currentColors.put(key, getEinkThemeColor(key, isCurrentThemeDark()));
-            }
-            shouldDrawGradientIcons = false;
+        
+        // Build both modes from the same palette, rather than inverting rendered
+        // content (which would also invert photos, videos and emoji).
+        for (int key = 0; key < defaultColors.length; key++) {
+            currentColors.put(key, getEinkThemeColor(key, isCurrentThemeDark()));
         }
+        shouldDrawGradientIcons = false;
+    
         if (!messages) {
             boolean async = !(LaunchActivity.getLastFragment() instanceof ChatActivity);
             reloadWallpaper(async);
@@ -8255,7 +8121,7 @@ public class Theme {
             chat_adminPaint.setTextSize(dp(smallerDp - 1));
             chat_ephemeralPaint.setTextSize(dp(12));
             float timeDp = 2 * (SharedConfig.fontSize - 16) / 3f + 12;
-            chat_timePaint.setTextSize(dp(EINK_MODE ? 10 : timeDp));
+            chat_timePaint.setTextSize(dp(10));
             chat_gamePaint.setTextSize(dp(13));
             chat_shipmentPaint.setTextSize(dp(13));
             chat_instantViewPaint.setTextSize(dp(13));
@@ -8519,12 +8385,12 @@ public class Theme {
                 servicePressedColor = serviceSelectedMessageColor;
             }
         }
-        if (EINK_MODE) {
-            serviceColor = getColor(key_chat_serviceBackground);
-            servicePressedColor = getColor(key_chat_serviceBackgroundSelected);
-        }
+        
+        serviceColor = getColor(key_chat_serviceBackground);
+        servicePressedColor = getColor(key_chat_serviceBackgroundSelected);
+    
         Drawable drawable = wallpaperOverride != null ? wallpaperOverride : currentWallpaper;
-        boolean drawServiceGradient = !EINK_MODE && (drawable instanceof MotionBackgroundDrawable || drawable instanceof BitmapDrawable) && SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND);
+        boolean drawServiceGradient = false;
         if (drawServiceGradient) {
             Bitmap newBitmap = null;
             if (drawable instanceof MotionBackgroundDrawable) {
@@ -8678,38 +8544,11 @@ public class Theme {
         }
 
         int selectedBackgroundColor = getColor(key_chat_selectedBackground);
-        if (EINK_MODE) {
-            chat_messageBackgroundSelectedPaint.setShader(null);
-            chat_messageBackgroundSelectedPaint.setColorFilter(null);
-            chat_messageBackgroundSelectedPaint.setColor(selectedBackgroundColor);
-            return;
-        }
-
-        Drawable drawable = wallpaperOverride != null ? wallpaperOverride : currentWallpaper;
-        boolean drawSelectedGradient = drawable instanceof MotionBackgroundDrawable && SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW && selectedBackgroundColor == 0;
-        if (drawSelectedGradient) {
-            Bitmap newBitmap = ((MotionBackgroundDrawable) drawable).getBitmap();
-            if (serviceBitmap != newBitmap) {
-                serviceBitmap = newBitmap;
-                serviceBitmapShader = new BitmapShader(serviceBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                if (serviceBitmapMatrix == null) {
-                    serviceBitmapMatrix = new Matrix();
-                }
-            }
-        }
-
-        if (serviceBitmapShader != null && selectedBackgroundColor == 0 && drawSelectedGradient) {
-            ColorMatrix colorMatrix2 = new ColorMatrix();
-            AndroidUtilities.adjustSaturationColorMatrix(colorMatrix2, 2.5f);
-            AndroidUtilities.multiplyBrightnessColorMatrix(colorMatrix2, .75f);
-            chat_messageBackgroundSelectedPaint.setShader(serviceBitmapShader);
-            chat_messageBackgroundSelectedPaint.setColorFilter(new ColorMatrixColorFilter(colorMatrix2));
-            chat_messageBackgroundSelectedPaint.setAlpha(64);
-        } else {
-            chat_messageBackgroundSelectedPaint.setColor(selectedBackgroundColor == 0 ? 0x40000000 : selectedBackgroundColor);
-            chat_messageBackgroundSelectedPaint.setColorFilter(null);
-            chat_messageBackgroundSelectedPaint.setShader(null);
-        }
+        
+        chat_messageBackgroundSelectedPaint.setShader(null);
+        chat_messageBackgroundSelectedPaint.setColorFilter(null);
+        chat_messageBackgroundSelectedPaint.setColor(selectedBackgroundColor);
+        return;
     }
 
     public static void createProfileResources(Context context) {
@@ -8792,7 +8631,7 @@ public class Theme {
     }
 
     public static boolean isEinkServiceColor(int key) {
-        return EINK_MODE && (key == key_chat_serviceBackground
+        return (key == key_chat_serviceBackground
                 || key == key_chat_serviceBackgroundSelected
                 || key == key_chat_serviceBackgroundSelector
                 || key == key_chat_serviceText || key == key_chat_serviceLink
@@ -8815,7 +8654,7 @@ public class Theme {
     }
 
     public static int getDefaultColor(int key) {
-        return EINK_MODE ? getEinkThemeColor(key, isCurrentThemeDark()) : toEinkGray(resolveDefaultColor(key));
+        return getEinkThemeColor(key, isCurrentThemeDark());
     }
 
     public static boolean hasThemeKey(int key) {
@@ -8884,64 +8723,8 @@ public class Theme {
                 return animatingColors.valueAt(index);
             }
         }
-        if (EINK_MODE) {
-            return currentColors.get(key, getEinkThemeColor(key, isCurrentThemeDark()));
-        }
-        if (serviceBitmapShader != null && (key_chat_serviceText == key || key_chat_serviceLink == key || key_chat_serviceIcon == key
-                || key_chat_stickerReplyLine == key || key_chat_stickerReplyNameText == key || key_chat_stickerReplyMessageText == key)) {
-            return 0xffffffff;
-        }
-        if (key == key_chat_wallpaper || key == key_chat_wallpaper_gradient_to1 || key == key_chat_wallpaper_gradient_to2
-                || key == key_chat_wallpaper_gradient_to3 || key == key_chat_wallpaper_gradient_rotation) {
-            return 0xffffffff;
-        }
-        if (currentTheme == defaultTheme) {
-            boolean useDefault;
-            if (isMyMessagesBubbles(key)) {
-                useDefault = currentTheme.isDefaultMyMessagesBubbles();
-            } else if (isMyMessages(key)) {
-                useDefault = currentTheme.isDefaultMyMessages();
-            } else if (key_chat_wallpaper == key || key_chat_wallpaper_gradient_to1 == key || key_chat_wallpaper_gradient_to2 == key || key_chat_wallpaper_gradient_to3 == key) {
-                useDefault = false;
-            } else {
-                useDefault = currentTheme.isDefaultMainAccent();
-            }
-            if (useDefault) {
-                if (key == key_chat_serviceBackground) {
-                    return serviceMessageColor;
-                } else if (key == key_chat_serviceBackgroundSelected) {
-                    return serviceSelectedMessageColor;
-                }
-                return resolveDefaultColor(key);
-            }
-        }
-        int index = currentColors.indexOfKey(key);
-        int color;
-        if (index < 0) {
-            int fallbackKey = fallbackKeys.get(key, -1);
-            if (fallbackKey != -1) {
-                int fallbackIndex = currentColors.indexOfKey(fallbackKey);
-                if (fallbackIndex >= 0) {
-                    return currentColors.valueAt(fallbackIndex);
-                }
-            }
-
-            if (isDefault != null) {
-                isDefault[0] = true;
-            }
-            if (key == key_chat_serviceBackground) {
-                return serviceMessageColor;
-            } else if (key == key_chat_serviceBackgroundSelected) {
-                return serviceSelectedMessageColor;
-            }
-            return resolveDefaultColor(key);
-        } else {
-            color = currentColors.valueAt(index);
-        }
-        if (key_windowBackgroundWhite == key || key_windowBackgroundGray == key || key_actionBarDefault == key || key_actionBarDefaultArchived == key) {
-            color |= 0xff000000;
-        }
-        return color;
+        
+        return currentColors.get(key, getEinkThemeColor(key, isCurrentThemeDark()));
     }
 
     public static int getColor(int key, boolean[] isDefault, boolean ignoreAnimation) {
