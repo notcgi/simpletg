@@ -2914,8 +2914,6 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                             if (LaunchActivity.instance != null) {
                                 LaunchActivity.instance.checkAppUpdate(true, null);
                             }
-                        } else if (BuildVars.isHuaweiStoreApp()) {
-                            Browser.openUrl(getContext(), BuildVars.HUAWEI_STORE_URL);
                         } else {
                             Browser.openUrl(getContext(), BuildVars.PLAYSTORE_APP_URL);
                         }
@@ -3403,8 +3401,6 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                             if (LaunchActivity.instance != null) {
                                 LaunchActivity.instance.checkAppUpdate(true, null);
                             }
-                        } else if (BuildVars.isHuaweiStoreApp()) {
-                            Browser.openUrl(getContext(), BuildVars.HUAWEI_STORE_URL);
                         } else {
                             Browser.openUrl(getContext(), BuildVars.PLAYSTORE_APP_URL);
                         }
@@ -3910,7 +3906,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
             for (int i = chatLayoutManager.findFirstVisibleItemPosition(); i <= end; i++) {
                 if (i >= chatAdapter.messagesStartRow && i < chatAdapter.messagesEndRow) {
                     MessageObject messageObject = filteredMessages.get(i - chatAdapter.messagesStartRow);
-                    if (messageObject.contentType == 1 || messageObject.getRealId() == 0 || messageObject.isSponsored()) {
+                    if (messageObject.contentType == 1 || messageObject.getRealId() == 0) {
                         continue;
                     }
                     scrollFromIndex = i - chatAdapter.messagesStartRow;

@@ -148,7 +148,7 @@ public class ContactsController extends BaseController {
                 cachedCollator = Collator.getInstance(cachedCollatorLocale = Locale.getDefault());
                 cachedCollator.setStrength(Collator.SECONDARY);
             } catch (Exception e) {
-                FileLog.e(e, true);
+                FileLog.e(e);
             }
         }
         if (cachedCollator == null) {
@@ -156,7 +156,7 @@ public class ContactsController extends BaseController {
                 cachedCollator = Collator.getInstance();
                 cachedCollator.setStrength(Collator.SECONDARY);
             } catch (Exception e) {
-                FileLog.e(e, true);
+                FileLog.e(e);
             }
         }
         if (cachedCollator == null) {
@@ -2312,7 +2312,7 @@ public class ContactsController extends BaseController {
             Uri rawContactUri = ContactsContract.RawContacts.CONTENT_URI.buildUpon().appendQueryParameter(ContactsContract.CALLER_IS_SYNCADAPTER, "true").appendQueryParameter(ContactsContract.RawContacts.ACCOUNT_NAME, systemAccount.name).appendQueryParameter(ContactsContract.RawContacts.ACCOUNT_TYPE, systemAccount.type).build();
             int value = contentResolver.delete(rawContactUri, ContactsContract.RawContacts.SYNC2 + " = " + uid, null);
         } catch (Exception e) {
-            FileLog.e(e, false);
+            FileLog.e(e);
         }
         synchronized (observerLock) {
             ignoreChanges = false;

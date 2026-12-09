@@ -41,7 +41,6 @@ public class NotificationCenter {
     public static final int commentsRead = totalEvents++;
     public static final int changeRepliesCounter = totalEvents++;
     public static final int messagesDidLoad = totalEvents++;
-    public static final int didLoadSponsoredMessages = totalEvents++;
     public static final int didLoadSendAsPeers = totalEvents++;
     public static final int updateDefaultSendAsPeer = totalEvents++;
     public static final int messagesDidLoadWithoutProcess = totalEvents++;
@@ -770,7 +769,7 @@ public class NotificationCenter {
         if (BuildVars.DEBUG_VERSION && !alreadyLogged) {
             if (objects.size() > 1000) {
                 alreadyLogged = true;
-                FileLog.e(new RuntimeException("Total observers more than 1000, need check for memory leak. " + id), true);
+                FileLog.e(new RuntimeException("Total observers more than 1000, need check for memory leak. " + id));
             }
         }
     }

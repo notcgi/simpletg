@@ -12,7 +12,6 @@ TMessagesProj/afat/
 TMessagesProj_App/afat/
 TMessagesProj_AppHockeyApp/afat/
 TMessagesProj_AppStandalone/afat/
-TMessagesProj_AppHuawei/afat/
 keystore.properties
 TMessagesProj/config/release.keystore
 TMessagesProj/config/release.keystore.official-dummy

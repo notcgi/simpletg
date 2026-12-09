@@ -145,7 +145,7 @@ public class FilesMigrationService extends Service {
                     try {
                         Files.move(path, dest.toPath());
                     } catch (Exception e) {
-                        FileLog.e(e, false);
+                        FileLog.e(e);
                         try {
                             path.toFile().delete();
                         } catch (Exception e1) {

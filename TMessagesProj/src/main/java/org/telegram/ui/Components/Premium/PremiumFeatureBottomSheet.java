@@ -759,9 +759,6 @@ public class PremiumFeatureBottomSheet extends BottomSheet implements Notificati
                 if (startType == PremiumPreviewFragment.PREMIUM_FEATURE_REACTIONS) {
                     title.setText(LocaleController.getString(R.string.AdditionalReactions));
                     description.setText(AndroidUtilities.replaceTags(LocaleController.getString(R.string.AdditionalReactionsDescription)));
-                } else if (startType == PremiumPreviewFragment.PREMIUM_FEATURE_ADS) {
-                    title.setText(LocaleController.getString(R.string.PremiumPreviewNoAds));
-                    description.setText(AndroidUtilities.replaceTags(LocaleController.getString(R.string.PremiumPreviewNoAdsDescription2)));
                 } else if (startType == PremiumPreviewFragment.PREMIUM_FEATURE_SAVED_TAGS) {
                     title.setText(LocaleController.getString(R.string.PremiumPreviewTags));
                     description.setText(AndroidUtilities.replaceTags(LocaleController.getString(R.string.PremiumPreviewTagsDescription)));

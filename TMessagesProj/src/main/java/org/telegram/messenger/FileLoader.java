@@ -1186,7 +1186,7 @@ public class FileLoader extends BaseController {
         try {
             latch.await();
         } catch (Exception e) {
-            FileLog.e(e, false);
+            FileLog.e(e);
             if (ignoreInterruption) awaitFileLoadOperation(latch, false);
         }
     }

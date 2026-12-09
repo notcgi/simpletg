@@ -2177,7 +2177,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                 super.dismiss();
             } catch (Exception e) {
                 //ignore: not attached to window manager
-                FileLog.e(e, false);
+                FileLog.e(e);
             }
         }
     }

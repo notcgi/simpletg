@@ -372,7 +372,7 @@ public class AddressBarList extends FrameLayout {
                 Uri uri = Uri.parse(formattedUrl);
                 formattedUrl = Browser.replaceHostname(uri, Browser.IDN_toUnicode(uri.getHost()), null);
             } catch (Exception e) {
-                FileLog.e(e, false);
+                FileLog.e(e);
             }
             formattedUrl = URLDecoder.decode(formattedUrl.replaceAll("\\+", "%2b"), "UTF-8");
         } catch (Exception e) {
@@ -788,7 +788,7 @@ public class AddressBarList extends FrameLayout {
                     Uri uri = Uri.parse(formattedUrl);
                     formattedUrl = Browser.replaceHostname(uri, Browser.IDN_toUnicode(uri.getHost()), null);
                 } catch (Exception e) {
-                    FileLog.e(e, false);
+                    FileLog.e(e);
                 }
                 formattedUrl = URLDecoder.decode(formattedUrl.replaceAll("\\+", "%2b"), "UTF-8");
                 formattedUrl = BottomSheetTabs.urlWithoutFragment(formattedUrl);
@@ -862,7 +862,7 @@ public class AddressBarList extends FrameLayout {
                     Uri uri = Uri.parse(formattedUrl);
                     formattedUrl = Browser.replaceHostname(uri, Browser.IDN_toUnicode(uri.getHost()), null);
                 } catch (Exception e) {
-                    FileLog.e(e, false);
+                    FileLog.e(e);
                 }
                 formattedUrl = URLDecoder.decode(formattedUrl.replaceAll("\\+", "%2b"), "UTF-8");
             } catch (Exception e) {

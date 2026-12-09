@@ -319,7 +319,6 @@ public class MessagesController extends BaseController implements NotificationCe
 
     private SparseIntArray migratedChats = new SparseIntArray();
 
-    private LongSparseArray<SponsoredMessagesInfo> sponsoredMessages = new LongSparseArray<>();
     private LongSparseArray<SendAsPeersInfo> sendAsPeers = new LongSparseArray<>();
     private LongSparseArray<SendAsPeersInfo> sendAsPeersLiveStories = new LongSparseArray<>();
 
@@ -374,17 +373,6 @@ public class MessagesController extends BaseController implements NotificationCe
     private int loadingNotificationSettings;
     private boolean loadingNotificationSignUpSettings;
 
-    private int nextPromoInfoCheckTime;
-    private boolean checkingPromoInfo;
-    private int checkingPromoInfoRequestId;
-    private int lastCheckPromoId;
-    private TLRPC.Dialog promoDialog;
-    private boolean isLeftPromoChannel;
-    private long promoDialogId;
-    public int promoDialogType;
-    public String promoPsaMessage;
-    public String promoPsaType;
-    private String proxyDialogAddress;
 
     private boolean checkingTosUpdate;
     private int nextTosCheckTime;
@@ -545,7 +533,6 @@ public class MessagesController extends BaseController implements NotificationCe
     public boolean filtersEnabled;
     public boolean getfileExperimentalParams;
     public boolean smsjobsStickyNotificationEnabled;
-    public boolean collectDeviceStats;
     public boolean showFiltersTooltip;
     public String venueSearchBot;
     public String storyVenueSearchBot;
@@ -590,7 +577,6 @@ public class MessagesController extends BaseController implements NotificationCe
     public int recommendedChannelsLimitDefault;
     public int recommendedChannelsLimitPremium;
     public int boostsChannelLevelMax;
-    public int channelRestrictSponsoredLevelMin;
     public int channelAutotranslationLevelMin;
     public Set<String> webAppAllowedProtocols;
     public Set<String> ignoreRestrictionReasons;
@@ -672,7 +658,6 @@ public class MessagesController extends BaseController implements NotificationCe
     public long starsSubscriptionAmountMax;
     public float starsUsdSellRate1000;
     public float starsUsdWithdrawRate1000;
-    public boolean sponsoredLinksInappAllow;
     public Set<String> starrefStartParamPrefixes = new HashSet<>();
     public boolean starrefProgramAllowed;
     public boolean starrefConnectAllowed;
@@ -1103,13 +1088,6 @@ public class MessagesController extends BaseController implements NotificationCe
         return userNameResolver;
     }
 
-    public class SponsoredMessagesInfo {
-        public ArrayList<MessageObject> messages;
-        public Integer posts_between;
-        public long loadTime;
-        public boolean loading;
-    }
-
     private class SendAsPeersInfo {
         private TLRPC.TL_channels_sendAsPeers sendAsPeers;
         private long loadTime;
@@ -1240,9 +1218,6 @@ public class MessagesController extends BaseController implements NotificationCe
     public static int UPDATE_MASK_REACTIONS_READ = 1048576;
     public static int UPDATE_MASK_ALL = UPDATE_MASK_AVATAR | UPDATE_MASK_STATUS | UPDATE_MASK_NAME | UPDATE_MASK_CHAT_AVATAR | UPDATE_MASK_CHAT_NAME | UPDATE_MASK_CHAT_MEMBERS | UPDATE_MASK_USER_PRINT | UPDATE_MASK_USER_PHONE | UPDATE_MASK_READ_DIALOG_MESSAGE | UPDATE_MASK_PHONE | UPDATE_MASK_REACTIONS_READ;
 
-    public static int PROMO_TYPE_PROXY = 0;
-    public static int PROMO_TYPE_PSA = 1;
-    public static int PROMO_TYPE_OTHER = 2;
 
     private static class ReadTask {
         public long dialogId;
@@ -1605,12 +1580,6 @@ public class MessagesController extends BaseController implements NotificationCe
         youtubePipType = mainPreferences.getString("youtubePipType", "disabled");
         keepAliveService = mainPreferences.getBoolean("keepAliveService", false);
         backgroundConnection = mainPreferences.getBoolean("backgroundConnection", false);
-        promoDialogId = mainPreferences.getLong("proxy_dialog", 0);
-        nextPromoInfoCheckTime = mainPreferences.getInt("nextPromoInfoCheckTime", 0);
-        promoDialogType = mainPreferences.getInt("promo_dialog_type", 0);
-        promoPsaMessage = mainPreferences.getString("promo_psa_message", null);
-        promoPsaType = mainPreferences.getString("promo_psa_type", null);
-        proxyDialogAddress = mainPreferences.getString("proxyDialogAddress", null);
         venueSearchBot = mainPreferences.getString("venueSearchBot", "foursquare");
         storyVenueSearchBot = mainPreferences.getString("storyVenueSearchBot", "foursquare");
         gifSearchBot = mainPreferences.getString("gifSearchBot", "gif");
@@ -1758,7 +1727,6 @@ public class MessagesController extends BaseController implements NotificationCe
         recommendedChannelsLimitDefault = mainPreferences.getInt("recommendedChannelsLimitDefault", 10);
         recommendedChannelsLimitPremium = mainPreferences.getInt("recommendedChannelsLimitPremium", 100);
         boostsChannelLevelMax = mainPreferences.getInt("boostsChannelLevelMax", 100);
-        channelRestrictSponsoredLevelMin = mainPreferences.getInt("channelRestrictSponsoredLevelMin", 30);
         channelAutotranslationLevelMin = mainPreferences.getInt("channelAutotranslationLevelMin", 3);
         savedDialogsPinnedLimitDefault = mainPreferences.getInt("savedDialogsPinnedLimitDefault", 4);
         savedDialogsPinnedLimitPremium = mainPreferences.getInt("savedDialogsPinnedLimitPremium", 6);
@@ -1794,7 +1762,6 @@ public class MessagesController extends BaseController implements NotificationCe
         starsSubscriptionAmountMax = mainPreferences.getLong("starsSubscriptionAmountMax", 2500L);
         starsUsdSellRate1000 = mainPreferences.getFloat("starsUsdSellRate1000", 2000);
         starsUsdWithdrawRate1000 = mainPreferences.getFloat("starsUsdWithdrawRate1000", 1200);
-        sponsoredLinksInappAllow = mainPreferences.getBoolean("sponsoredLinksInappAllow", false);
         starrefProgramAllowed = mainPreferences.getBoolean("starrefProgramAllowed", false);
         starrefConnectAllowed = mainPreferences.getBoolean("starrefConnectAllowed", false);
         starrefStartParamPrefixes = mainPreferences.getStringSet("starrefStartParamPrefixes", new HashSet<>(Arrays.asList("_tgr_")));
@@ -2113,7 +2080,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 TLRPC.Message message = pinnedDialogs.messages.get(a);
                 if (message.peer_id.channel_id != 0) {
                     TLRPC.Chat chat = chatsDict.get(message.peer_id.channel_id);
-                    if (chat != null && chat.left && (promoDialogId == 0 || promoDialogId != -chat.id)) {
+                    if (chat != null && chat.left) {
                         continue;
                     }
                 } else if (message.peer_id.chat_id != 0) {
@@ -2146,9 +2113,6 @@ public class MessagesController extends BaseController implements NotificationCe
                         continue;
                     }
                 }
-                if (promoDialogId != 0 && promoDialogId == d.id) {
-                    promoDialog = d;
-                }
                 if (d.last_message_date == 0) {
                     ArrayList<MessageObject> arrayList = new_dialogMessage.get(d.id);
                     if (arrayList != null) {
@@ -2167,7 +2131,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 if (DialogObject.isChannel(d)) {
                     TLRPC.Chat chat = chatsDict.get(-d.id);
                     if (chat != null) {
-                        if (chat.left && (promoDialogId == 0 || promoDialogId != d.id)) {
+                        if (chat.left) {
                             continue;
                         }
                     }
@@ -2479,39 +2443,6 @@ public class MessagesController extends BaseController implements NotificationCe
                 });
             }
         });
-    }
-
-    private boolean loggedDeviceStats;
-    public void logDeviceStats() {
-        if (collectDeviceStats && !loggedDeviceStats) {
-            ArrayList<File> storageDirs = AndroidUtilities.getRootDirs();
-            if (!storageDirs.isEmpty()) {
-                String dir = storageDirs.get(0).getAbsolutePath();
-                if (!TextUtils.isEmpty(SharedConfig.storageCacheDir)) {
-                    for (int a = 0, N = storageDirs.size(); a < N; a++) {
-                        String path = storageDirs.get(a).getAbsolutePath();
-                        if (path.startsWith(SharedConfig.storageCacheDir)) {
-                            dir = path;
-                            break;
-                        }
-                    }
-                }
-                final boolean value = dir.contains("/storage/emulated/");
-
-                TLRPC.TL_help_saveAppLog req = new TLRPC.TL_help_saveAppLog();
-                TLRPC.TL_inputAppEvent event = new TLRPC.TL_inputAppEvent();
-                event.time = getConnectionsManager().getCurrentTime();
-                event.type = "android_sdcard_exists";
-                TLRPC.TL_jsonBool bool = new TLRPC.TL_jsonBool();
-                bool.value = value;
-                event.data = bool;
-                event.peer = value ? 1 : 0;
-                req.events.add(event);
-
-                getConnectionsManager().sendRequest(req, (response, error) -> {});
-            }
-            loggedDeviceStats = true;
-        }
     }
 
     public void selectDialogFilter(DialogFilter filter, int index) {
@@ -3809,16 +3740,6 @@ public class MessagesController extends BaseController implements NotificationCe
                     }
                     break;
                 }
-                case "android_collect_device_stats": {
-                    if (value.value instanceof TLRPC.TL_jsonBool) {
-                        TLRPC.TL_jsonBool bool = (TLRPC.TL_jsonBool) value.value;
-                        if (bool.value != collectDeviceStats) {
-                            collectDeviceStats = bool.value;
-                            changed = true;
-                        }
-                    }
-                    break;
-                }
                 case "android_check_reset_langpack": {
                     if (value.value instanceof TLRPC.TL_jsonNumber) {
                         TLRPC.TL_jsonNumber num = (TLRPC.TL_jsonNumber) value.value;
@@ -4204,17 +4125,6 @@ public class MessagesController extends BaseController implements NotificationCe
                         if (boostsChannelLevelMax != num.value) {
                             boostsChannelLevelMax = (int) num.value;
                             editor.putInt("boostsChannelLevelMax", boostsChannelLevelMax);
-                            changed = true;
-                        }
-                    }
-                    break;
-                }
-                case "channel_restrict_sponsored_level_min": {
-                    if (value.value instanceof TLRPC.TL_jsonNumber) {
-                        TLRPC.TL_jsonNumber num = (TLRPC.TL_jsonNumber) value.value;
-                        if (channelRestrictSponsoredLevelMin != num.value) {
-                            channelRestrictSponsoredLevelMin = (int) num.value;
-                            editor.putInt("channelRestrictSponsoredLevelMin", channelRestrictSponsoredLevelMin);
                             changed = true;
                         }
                     }
@@ -4720,17 +4630,6 @@ public class MessagesController extends BaseController implements NotificationCe
                     }
                     break;
                 }
-                case "sponsored_links_inapp_allow": {
-                    if (value.value instanceof TLRPC.TL_jsonBool) {
-                        TLRPC.TL_jsonBool bool = (TLRPC.TL_jsonBool) value.value;
-                        if (bool.value != sponsoredLinksInappAllow) {
-                            sponsoredLinksInappAllow = bool.value;
-                            editor.putBoolean("sponsoredLinksInappAllow", sponsoredLinksInappAllow);
-                            changed = true;
-                        }
-                    }
-                    break;
-                }
                 case "ignore_restriction_reasons": {
                     HashSet<String> newReasons = new HashSet<>();
                     if (value.value instanceof TLRPC.TL_jsonArray) {
@@ -5056,7 +4955,6 @@ public class MessagesController extends BaseController implements NotificationCe
                 getNotificationCenter().postNotificationName(NotificationCenter.storiesEnabledUpdate);
             });
         }
-        logDeviceStats();
     }
 
     public void updateTranscribeAudioTrialCurrentNumber(int num) {
@@ -5577,7 +5475,6 @@ public class MessagesController extends BaseController implements NotificationCe
     private void resetAppConfig() {
         getfileExperimentalParams = false;
         channelRevenueWithdrawalEnabled = false;
-        collectDeviceStats = false;
         smsjobsStickyNotificationEnabled = false;
         showAnnualPerMonth = false;
         canEditFactcheck = false;
@@ -6542,7 +6439,6 @@ public class MessagesController extends BaseController implements NotificationCe
         reloadingScheduledWebpagesPending.clear();
         reloadingSavedWebpages.clear();
         reloadingSavedWebpagesPending.clear();
-        sponsoredMessages.clear();
         sendAsPeers.clear();
         sendAsPeersLiveStories.clear();
         dialogs_dict.clear();
@@ -6649,8 +6545,6 @@ public class MessagesController extends BaseController implements NotificationCe
 
         checkingTosUpdate = false;
         nextTosCheckTime = 0;
-        nextPromoInfoCheckTime = 0;
-        checkingPromoInfo = false;
         loadingUnreadDialogs = false;
 
         currentDeletingTaskTime = 0;
@@ -9957,24 +9851,6 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
 
-    public void hidePromoDialog() {
-        if (promoDialog == null) {
-            return;
-        }
-        TLRPC.TL_help_hidePromoData req = new TLRPC.TL_help_hidePromoData();
-        req.peer = getInputPeer(promoDialog.id);
-        getConnectionsManager().sendRequest(req, (response, error) -> {
-
-        });
-        Utilities.stageQueue.postRunnable(() -> {
-            promoDialogId = 0;
-            proxyDialogAddress = null;
-            nextPromoInfoCheckTime = getConnectionsManager().getCurrentTime() + 60 * 60;
-            getGlobalMainSettings().edit().putLong("proxy_dialog", promoDialogId).remove("proxyDialogAddress").putInt("nextPromoInfoCheckTime", nextPromoInfoCheckTime).commit();
-        });
-        removePromoDialog();
-    }
-
     public void deleteDialog(final long did, int onlyHistory) {
         deleteDialog(did, onlyHistory, false);
     }
@@ -10078,7 +9954,6 @@ public class MessagesController extends BaseController implements NotificationCe
             if (BuildVars.LOGS_ENABLED) {
                 FileLog.d("delete dialog with id " + did);
             }
-            boolean isPromoDialog = false;
             if (did == getUserConfig().getClientUserId()) {
                 getSavedMessagesController().deleteAllDialogs();
             }
@@ -10099,16 +9974,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     max_id_delete = Math.max(max_id_delete, dialog.read_outbox_max_id);
                 }
                 if (onlyHistory == 0 || onlyHistory == 3) {
-                    if (isPromoDialog = (promoDialog != null && promoDialog.id == did)) {
-                        isLeftPromoChannel = true;
-                        if (promoDialog.id < 0) {
-                            TLRPC.Chat chat = getChat(-promoDialog.id);
-                            if (chat != null) {
-                                chat.left = true;
-                            }
-                        }
-                        sortDialogs(null);
-                    } else {
+                    {
                         removeDialog(dialog);
                         int offset = nextDialogsCacheOffset.get(dialog.folder_id, 0);
                         if (offset > 0) {
@@ -10118,7 +9984,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 } else {
                     dialog.unread_count = 0;
                 }
-                if (!isPromoDialog) {
+                {
                     int lastMessageId;
                     ArrayList<MessageObject> objects = dialogMessage.get(dialog.id);
                     dialogMessage.remove(dialog.id);
@@ -10182,12 +10048,8 @@ public class MessagesController extends BaseController implements NotificationCe
             }
 
             if (!dialogsInTransaction) {
-                if (isPromoDialog) {
-                    getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload, true);
-                } else {
-                    getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
-                    getNotificationCenter().postNotificationName(NotificationCenter.removeAllMessagesFromDialog, did, false, null);
-                }
+                getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+                getNotificationCenter().postNotificationName(NotificationCenter.removeAllMessagesFromDialog, did, false, null);
             }
             getMessagesStorage().getStorageQueue().postRunnable(() -> AndroidUtilities.runOnUIThread(() -> getNotificationsController().removeNotificationsForDialog(did)));
         }
@@ -10808,7 +10670,6 @@ public class MessagesController extends BaseController implements NotificationCe
             PushListenerController.sendRegistrationToServer(SharedConfig.pushType, SharedConfig.pushString);
         }
         getLocationController().update();
-        checkPromoInfoInternal(false);
         checkTosUpdate();
     }
 
@@ -10832,321 +10693,6 @@ public class MessagesController extends BaseController implements NotificationCe
             }
             notificationsPreferences.edit().putInt("nextTosCheckTime", nextTosCheckTime).commit();
         });
-    }
-
-    public void checkPromoInfo(final boolean reset) {
-        Utilities.stageQueue.postRunnable(() -> checkPromoInfoInternal(reset));
-    }
-
-    private long lastCheckPromoInfoTime;
-
-    private void checkPromoInfoInternal(boolean reset) {
-        if (reset && checkingPromoInfo) {
-            checkingPromoInfo = false;
-        }
-        if (!reset && nextPromoInfoCheckTime > getConnectionsManager().getCurrentTime() || checkingPromoInfo) {
-            return;
-        }
-        if (checkingPromoInfoRequestId != 0) {
-            getConnectionsManager().cancelRequest(checkingPromoInfoRequestId, true);
-            checkingPromoInfoRequestId = 0;
-        }
-        SharedPreferences preferences = getGlobalMainSettings();
-        boolean enabled = preferences.getBoolean("proxy_enabled", false);
-        String proxyAddress = preferences.getString("proxy_ip", "");
-        String proxySecret = preferences.getString("proxy_secret", "");
-        int removeCurrent = 0;
-        if (promoDialogId != 0 && promoDialogType == PROMO_TYPE_PROXY && proxyDialogAddress != null && !proxyDialogAddress.equals(proxyAddress + proxySecret)) {
-            removeCurrent = 1;
-        }
-        lastCheckPromoId++;
-
-        checkingPromoInfo = true;
-        int checkPromoId = lastCheckPromoId;
-        TLRPC.TL_help_getPromoData req = new TLRPC.TL_help_getPromoData();
-        checkingPromoInfoRequestId = getConnectionsManager().sendRequest(req, (response, error) -> {
-            if (checkPromoId != lastCheckPromoId) {
-                return;
-            }
-            boolean noDialog = false;
-            if (response instanceof TLRPC.TL_help_promoDataEmpty) {
-                TLRPC.TL_help_promoDataEmpty res = (TLRPC.TL_help_promoDataEmpty) response;
-                nextPromoInfoCheckTime = res.expires;
-                noDialog = true;
-            } else if (response instanceof TLRPC.TL_help_promoData) {
-                TLRPC.TL_help_promoData res = (TLRPC.TL_help_promoData) response;
-
-                long did;
-                if (res.peer == null) {
-                    did = 0;
-                } else if (res.peer.user_id != 0) {
-                    did = res.peer.user_id;
-                } else if (res.peer.chat_id != 0) {
-                    did = -res.peer.chat_id;
-                    for (int a = 0; a < res.chats.size(); a++) {
-                        TLRPC.Chat chat = res.chats.get(a);
-                        if (chat.id == res.peer.chat_id) {
-                            if (chat.kicked || chat.restricted) {
-                                noDialog = true;
-                            }
-                            break;
-                        }
-                    }
-                } else {
-                    did = -res.peer.channel_id;
-                    for (int a = 0; a < res.chats.size(); a++) {
-                        TLRPC.Chat chat = res.chats.get(a);
-                        if (chat.id == res.peer.channel_id) {
-                            if (chat.kicked || chat.restricted) {
-                                noDialog = true;
-                            }
-                            break;
-                        }
-                    }
-                }
-                promoDialogId = did;
-                if (res.proxy) {
-                    promoDialogType = PROMO_TYPE_PROXY;
-                } else if (!TextUtils.isEmpty(res.psa_type)) {
-                    promoDialogType = PROMO_TYPE_PSA;
-                    promoPsaType = res.psa_type;
-                } else {
-                    promoDialogType = PROMO_TYPE_OTHER;
-                }
-                proxyDialogAddress = proxyAddress + proxySecret;
-                promoPsaMessage = res.psa_message;
-                nextPromoInfoCheckTime = res.expires;
-                SharedPreferences.Editor editor = getGlobalMainSettings().edit();
-                editor.putLong("proxy_dialog", promoDialogId);
-                editor.putString("proxyDialogAddress", proxyDialogAddress);
-                editor.putInt("promo_dialog_type", promoDialogType);
-                if (promoPsaMessage != null) {
-                    editor.putString("promo_psa_message", promoPsaMessage);
-                } else {
-                    editor.remove("promo_psa_message");
-                }
-                if (promoPsaType != null) {
-                    editor.putString("promo_psa_type", promoPsaType);
-                } else {
-                    editor.remove("promo_psa_type");
-                }
-                editor.putInt("nextPromoInfoCheckTime", nextPromoInfoCheckTime);
-                editor.commit();
-
-                if (!noDialog) {
-                    AndroidUtilities.runOnUIThread(() -> {
-                        lastCheckPromoInfoTime = getConnectionsManager().getCurrentTime();
-
-                        if (promoDialog != null && did != promoDialog.id) {
-                            removePromoDialog();
-                        }
-                        promoDialog = dialogs_dict.get(did);
-                        pendingSuggestions = new HashSet<>(res.pending_suggestions);
-                        dismissedSuggestions = new HashSet<>(res.dismissed_suggestions);
-                        customPendingSuggestion = res.custom_pending_suggestion;
-                        getNotificationCenter().postNotificationName(NotificationCenter.newSuggestionsAvailable);
-
-                        SharedPreferences.Editor editor1 = mainPreferences.edit();
-                        editor1.putStringSet("pendingSuggestions", pendingSuggestions);
-                        editor1.putStringSet("dismissedSuggestions", dismissedSuggestions);
-                        editor1.commit();
-
-                        if (promoDialog != null) {
-                            checkingPromoInfo = false;
-                            sortDialogs(null);
-                            getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload, true);
-                        } else {
-                            LongSparseArray<TLRPC.User> usersDict = new LongSparseArray<>();
-                            LongSparseArray<TLRPC.Chat> chatsDict = new LongSparseArray<>();
-                            for (int a = 0; a < res.users.size(); a++) {
-                                TLRPC.User u = res.users.get(a);
-                                usersDict.put(u.id, u);
-                            }
-                            for (int a = 0; a < res.chats.size(); a++) {
-                                TLRPC.Chat c = res.chats.get(a);
-                                chatsDict.put(c.id, c);
-                            }
-
-                            TLRPC.TL_messages_getPeerDialogs req1 = new TLRPC.TL_messages_getPeerDialogs();
-                            TLRPC.TL_inputDialogPeer peer = new TLRPC.TL_inputDialogPeer();
-                            if (res.peer == null) {
-                                if (promoDialog != null) {
-                                    if (promoDialog.id < 0) {
-                                        TLRPC.Chat chat = getChat(-promoDialog.id);
-                                        if (ChatObject.isNotInChat(chat) || chat.restricted) {
-                                            removeDialog(promoDialog);
-                                        }
-                                    } else {
-                                        removeDialog(promoDialog);
-                                    }
-                                    promoDialog = null;
-                                    sortDialogs(null);
-                                    getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
-                                }
-                                return;
-                            } else if (res.peer.user_id != 0) {
-                                peer.peer = new TLRPC.TL_inputPeerUser();
-                                peer.peer.user_id = res.peer.user_id;
-                                TLRPC.User user = usersDict.get(res.peer.user_id);
-                                if (user != null) {
-                                    peer.peer.access_hash = user.access_hash;
-                                }
-                            } else if (res.peer.chat_id != 0) {
-                                peer.peer = new TLRPC.TL_inputPeerChat();
-                                peer.peer.chat_id = res.peer.chat_id;
-                                TLRPC.Chat chat = chatsDict.get(res.peer.chat_id);
-                                if (chat != null) {
-                                    peer.peer.access_hash = chat.access_hash;
-                                }
-                            } else {
-                                peer.peer = new TLRPC.TL_inputPeerChannel();
-                                peer.peer.channel_id = res.peer.channel_id;
-                                TLRPC.Chat chat = chatsDict.get(res.peer.channel_id);
-                                if (chat != null) {
-                                    peer.peer.access_hash = chat.access_hash;
-                                }
-                            }
-
-                            req1.peers.add(peer);
-                            checkingPromoInfoRequestId = getConnectionsManager().sendRequest(req1, (response1, error1) -> {
-                                if (checkPromoId != lastCheckPromoId) {
-                                    return;
-                                }
-                                checkingPromoInfoRequestId = 0;
-                                TLRPC.TL_messages_peerDialogs res2 = (TLRPC.TL_messages_peerDialogs) response1;
-                                if (res2 != null && !res2.dialogs.isEmpty()) {
-                                    getMessagesStorage().putUsersAndChats(res.users, res.chats, true, true);
-                                    TLRPC.TL_messages_dialogs dialogs = new TLRPC.TL_messages_dialogs();
-                                    dialogs.chats = res2.chats;
-                                    dialogs.users = res2.users;
-                                    dialogs.dialogs = res2.dialogs;
-                                    dialogs.messages = res2.messages;
-                                    getMessagesStorage().putDialogs(dialogs, 2);
-                                    AndroidUtilities.runOnUIThread(() -> {
-                                        putUsers(res.users, false);
-                                        putChats(res.chats, false);
-                                        putUsers(res2.users, false);
-                                        putChats(res2.chats, false);
-
-                                        if (promoDialog != null) {
-                                            if (promoDialog.id < 0) {
-                                                TLRPC.Chat chat = getChat(-promoDialog.id);
-                                                if (ChatObject.isNotInChat(chat) || chat.restricted) {
-                                                    removeDialog(promoDialog);
-                                                }
-                                            } else {
-                                                removeDialog(promoDialog);
-                                            }
-                                        }
-
-                                        promoDialog = res2.dialogs.get(0);
-                                        promoDialog.id = did;
-                                        promoDialog.folder_id = 0;
-                                        if (DialogObject.isChannel(promoDialog)) {
-                                            channelsPts.put(-promoDialog.id, promoDialog.pts);
-                                        }
-                                        Integer value = dialogs_read_inbox_max.get(promoDialog.id);
-                                        if (value == null) {
-                                            value = 0;
-                                        }
-                                        dialogs_read_inbox_max.put(promoDialog.id, Math.max(value, promoDialog.read_inbox_max_id));
-                                        value = dialogs_read_outbox_max.get(promoDialog.id);
-                                        if (value == null) {
-                                            value = 0;
-                                        }
-                                        dialogs_read_outbox_max.put(promoDialog.id, Math.max(value, promoDialog.read_outbox_max_id));
-                                        dialogs_dict.put(did, promoDialog);
-                                        if (!res2.messages.isEmpty()) {
-                                            LongSparseArray<TLRPC.User> usersDict1 = new LongSparseArray<>();
-                                            LongSparseArray<TLRPC.Chat> chatsDict1 = new LongSparseArray<>();
-                                            for (int a = 0; a < res2.users.size(); a++) {
-                                                TLRPC.User u = res2.users.get(a);
-                                                usersDict1.put(u.id, u);
-                                            }
-                                            for (int a = 0; a < res2.chats.size(); a++) {
-                                                TLRPC.Chat c = res2.chats.get(a);
-                                                chatsDict1.put(c.id, c);
-                                            }
-                                            MessageObject messageObject = new MessageObject(currentAccount, res2.messages.get(0), usersDict1, chatsDict1, false, true);
-                                            ArrayList<MessageObject> objects = dialogMessage.get(did);
-                                            if (objects == null) {
-                                                objects = new ArrayList<>(1);
-                                            }
-                                            if (objects.size() > 0 && objects.get(0) != null && objects.get(0).hasValidGroupId() && objects.get(0).getGroupIdForUse() != messageObject.getGroupIdForUse()) {
-                                                objects.clear();
-                                            }
-                                            objects.add(messageObject);
-                                            dialogMessage.put(did, objects);
-                                            if (promoDialog.last_message_date == 0) {
-                                                promoDialog.last_message_date = messageObject.messageOwner.date;
-                                            }
-                                            getTranslateController().checkDialogMessage(did);
-                                        }
-                                        sortDialogs(null);
-                                        getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload, true);
-                                    });
-                                } else {
-                                    AndroidUtilities.runOnUIThread(() -> {
-                                        if (promoDialog != null) {
-                                            if (promoDialog.id < 0) {
-                                                TLRPC.Chat chat = getChat(-promoDialog.id);
-                                                if (ChatObject.isNotInChat(chat) || chat.restricted) {
-                                                    removeDialog(promoDialog);
-                                                }
-                                            } else {
-                                                removeDialog(promoDialog);
-                                            }
-                                            promoDialog = null;
-                                            sortDialogs(null);
-                                            getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
-                                        }
-                                    });
-                                }
-                                checkingPromoInfo = false;
-                            });
-                        }
-                    });
-                }
-            } else {
-                nextPromoInfoCheckTime = getConnectionsManager().getCurrentTime() + 60 * 60;
-                noDialog = true;
-            }
-            if (noDialog) {
-                promoDialogId = 0;
-                getGlobalMainSettings().edit().putLong("proxy_dialog", promoDialogId).remove("proxyDialogAddress").putInt("nextPromoInfoCheckTime", nextPromoInfoCheckTime).commit();
-                checkingPromoInfoRequestId = 0;
-                checkingPromoInfo = false;
-                AndroidUtilities.runOnUIThread(this::removePromoDialog);
-            }
-        });
-        if (removeCurrent != 0) {
-            promoDialogId = 0;
-            proxyDialogAddress = null;
-            nextPromoInfoCheckTime = getConnectionsManager().getCurrentTime() + 60 * 60;
-            getGlobalMainSettings().edit().putLong("proxy_dialog", promoDialogId).remove("proxyDialogAddress").putInt("nextPromoInfoCheckTime", nextPromoInfoCheckTime).commit();
-            AndroidUtilities.runOnUIThread(this::removePromoDialog);
-        }
-    }
-
-    private void removePromoDialog() {
-        if (promoDialog == null) {
-            return;
-        }
-        if (promoDialog.id < 0) {
-            TLRPC.Chat chat = getChat(-promoDialog.id);
-            if (ChatObject.isNotInChat(chat) || chat.restricted) {
-                removeDialog(promoDialog);
-            }
-        } else {
-            removeDialog(promoDialog);
-        }
-        promoDialog = null;
-        sortDialogs(null);
-        getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
-    }
-
-    public boolean isPromoDialog(long did, boolean checkLeft) {
-        return promoDialog != null && promoDialog.id == did && (!checkLeft || isLeftPromoChannel);
     }
 
     private String getUserNameForTyping(TLRPC.User user) {
@@ -12278,10 +11824,7 @@ public class MessagesController extends BaseController implements NotificationCe
         for (int a = 0; a < allDialogs.size(); a++) {
             TLRPC.Dialog d = allDialogs.get(a);
             if (!d.pinned) {
-                if (d.id != promoDialogId) {
-                    break;
-                }
-                continue;
+                break;
             }
             maxPinnedNum = Math.max(d.pinnedNum, maxPinnedNum);
         }
@@ -12371,7 +11914,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 if (!DialogObject.isChatDialog(dialogId) && !DialogObject.isUserDialog(dialogId) && !DialogObject.isEncryptedDialog(dialogId)) {
                     continue;
                 }
-                if (folderId == 1 && (dialogId == selfUserId || dialogId == 777000 || isPromoDialog(dialogId, false))) {
+                if (folderId == 1 && (dialogId == selfUserId || dialogId == 777000)) {
                     continue;
                 }
                 TLRPC.Dialog dialog = dialogs_dict.get(dialogId);
@@ -13360,7 +12903,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
                 if (message.peer_id.channel_id != 0) {
                     TLRPC.Chat chat = chatsDict.get(message.peer_id.channel_id);
-                    if (chat != null && chat.left && (promoDialogId == 0 || promoDialogId != -chat.id)) {
+                    if (chat != null && chat.left) {
                         continue;
                     }
                 } else if (message.peer_id.chat_id != 0) {
@@ -13451,9 +12994,6 @@ public class MessagesController extends BaseController implements NotificationCe
                         continue;
                     }
                 }
-                if (promoDialogId != 0 && promoDialogId == d.id) {
-                    promoDialog = d;
-                }
                 if (d.last_message_date == 0) {
                     ArrayList<MessageObject> messages = new_dialogMessage.get(d.id);
                     if (messages != null) {
@@ -13477,7 +13017,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         if (!chat.megagroup) {
                             allowCheck = false;
                         }
-                        if (ChatObject.isNotInChat(chat) && (promoDialogId == 0 || promoDialogId != d.id)) {
+                        if (ChatObject.isNotInChat(chat)) {
                             continue;
                         }
                     }
@@ -14047,7 +13587,7 @@ public class MessagesController extends BaseController implements NotificationCe
             ArrayList<MessageObject> newMessages = new ArrayList<>();
             for (int a = 0; a < dialogsRes.messages.size(); a++) {
                 TLRPC.Message message = dialogsRes.messages.get(a);
-                if (promoDialogId == 0 || promoDialogId != message.dialog_id) {
+                {
                     if (message.peer_id != null && message.peer_id.channel_id != 0) {
                         TLRPC.Chat chat = chatsDict.get(message.peer_id.channel_id);
                         if (chat != null && ChatObject.isNotInChat(chat)) {
@@ -14075,7 +13615,7 @@ public class MessagesController extends BaseController implements NotificationCe
             for (int a = 0; a < dialogsRes.dialogs.size(); a++) {
                 TLRPC.Dialog d = dialogsRes.dialogs.get(a);
                 DialogObject.initDialog(d);
-                if (promoDialogId == 0 || promoDialogId != d.id) {
+                {
                     if (DialogObject.isChannel(d)) {
                         TLRPC.Chat chat = chatsDict.get(-d.id);
                         if (chat != null && ChatObject.isNotInChat(chat)) {
@@ -17208,10 +16748,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     continue;
                 }
                 if (!dialog.pinned) {
-                    if (dialog.id != promoDialogId) {
-                        break;
-                    }
-                    continue;
+                    break;
                 }
                 dids.add(dialog.id);
                 pinned.add(dialog.pinnedNum);
@@ -17274,10 +16811,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     continue;
                 }
                 if (!d.pinned) {
-                    if (d.id != promoDialogId) {
-                        break;
-                    }
-                    continue;
+                    break;
                 }
                 maxPinnedNum = Math.max(d.pinnedNum, maxPinnedNum);
             }
@@ -17458,10 +16992,7 @@ public class MessagesController extends BaseController implements NotificationCe
                             continue;
                         }
                         if (!dialog.pinned) {
-                            if (dialog.id != promoDialogId) {
-                                break;
-                            }
-                            continue;
+                            break;
                         }
                         maxPinnedNum = Math.max(dialog.pinnedNum, maxPinnedNum);
                         dialog.pinned = false;
@@ -20224,7 +19755,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         if (chat != null) {
                             if (dialog == null && chat instanceof TLRPC.TL_channel && !chat.left) {
                                 Utilities.stageQueue.postRunnable(() -> getChannelDifference(update.channel_id, 1, 0, null));
-                            } else if (ChatObject.isNotInChat(chat) && dialog != null && (promoDialog == null || promoDialog.id != dialog.id)) {
+                            } else if (ChatObject.isNotInChat(chat) && dialog != null) {
                                 deleteDialog(dialog.id, 0);
                             }
                             if (chat instanceof TLRPC.TL_channelForbidden || chat.kicked) {
@@ -21587,105 +21118,6 @@ public class MessagesController extends BaseController implements NotificationCe
         NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_REACTIONS_READ);
     }
 
-    public SponsoredMessagesInfo getSponsoredMessages(long dialogId) {
-        SponsoredMessagesInfo info = sponsoredMessages.get(dialogId);
-        if (info != null && (info.loading || Math.abs(SystemClock.elapsedRealtime() - info.loadTime) <= 5 * 60 * 1000)) {
-            return info;
-        }
-        if (dialogId < 0 ? !ChatObject.isChannel(getChat(-dialogId)) : !UserObject.isBot(getUser(dialogId))) {
-            return null;
-        }
-        info = new SponsoredMessagesInfo();
-        info.loading = true;
-        sponsoredMessages.put(dialogId, info);
-        SponsoredMessagesInfo infoFinal = info;
-        TLRPC.TL_messages_getSponsoredMessages req = new TLRPC.TL_messages_getSponsoredMessages();
-        req.peer = getInputPeer(dialogId);
-        getConnectionsManager().sendRequest(req, (response, error) -> {
-            ArrayList<MessageObject> result;
-            Integer posts_between;
-            if (response instanceof TLRPC.messages_SponsoredMessages) {
-                TLRPC.messages_SponsoredMessages res = (TLRPC.messages_SponsoredMessages) response;
-                if (res.messages.isEmpty()) {
-                    result = null;
-                    posts_between = null;
-                } else {
-                    if (res instanceof TLRPC.TL_messages_sponsoredMessages && (res.flags & 0x1) > 0) {
-                        posts_between = res.posts_between;
-                    } else {
-                        posts_between = null;
-                    }
-                    result = new ArrayList<>();
-                    AndroidUtilities.runOnUIThread(() -> {
-                        putUsers(res.users, false);
-                        putChats(res.chats, false);
-                    });
-                    final LongSparseArray<TLRPC.User> usersDict = new LongSparseArray<>();
-                    final LongSparseArray<TLRPC.Chat> chatsDict = new LongSparseArray<>();
-
-                    for (int a = 0; a < res.users.size(); a++) {
-                        TLRPC.User u = res.users.get(a);
-                        usersDict.put(u.id, u);
-                    }
-                    for (int a = 0; a < res.chats.size(); a++) {
-                        TLRPC.Chat c = res.chats.get(a);
-                        chatsDict.put(c.id, c);
-                    }
-
-                    int messageId = -10000000;
-                    for (int a = 0, N = res.messages.size(); a < N; a++) {
-                        TLRPC.TL_sponsoredMessage sponsoredMessage = res.messages.get(a);
-                        TLRPC.TL_message message = new TLRPC.TL_message();
-                        if (!sponsoredMessage.entities.isEmpty()) {
-                            message.entities = sponsoredMessage.entities;
-                            message.flags |= 128;
-                        }
-                        message.peer_id = getPeer(dialogId);
-                        message.flags |= 256;
-                        message.date = getConnectionsManager().getCurrentTime();
-                        message.id = messageId--;
-                        message.message = sponsoredMessage.message;
-                        if (sponsoredMessage.media != null) {
-                            message.flags |= 512;
-                        }
-                        message.media = sponsoredMessage.media;
-                        MessageObject messageObject = new MessageObject(currentAccount, message, usersDict, chatsDict, true, true);
-                        messageObject.sponsoredId = sponsoredMessage.random_id;
-                        messageObject.sponsoredTitle = sponsoredMessage.title;
-                        messageObject.sponsoredUrl = sponsoredMessage.url;
-                        messageObject.sponsoredRecommended = sponsoredMessage.recommended;
-                        messageObject.sponsoredPhoto = sponsoredMessage.photo;
-                        messageObject.sponsoredInfo = sponsoredMessage.sponsor_info;
-                        messageObject.sponsoredAdditionalInfo = sponsoredMessage.additional_info;
-                        messageObject.sponsoredButtonText = sponsoredMessage.button_text;
-                        messageObject.sponsoredCanReport = sponsoredMessage.can_report;
-                        messageObject.sponsoredColor = sponsoredMessage.color;
-                        messageObject.sponsoredMedia = sponsoredMessage.media;
-                        messageObject.setType();
-                        messageObject.textLayoutBlocks = new ArrayList<>();
-                        messageObject.generateThumbs(true);
-                        result.add(messageObject);
-                    }
-                }
-            } else {
-                result = null;
-                posts_between = null;
-            }
-            AndroidUtilities.runOnUIThread(() -> {
-                if (result == null) {
-                    sponsoredMessages.remove(dialogId);
-                } else {
-                    infoFinal.loadTime = SystemClock.elapsedRealtime();
-                    infoFinal.loading = false;
-                    infoFinal.messages = result;
-                    infoFinal.posts_between = posts_between;
-                    getNotificationCenter().postNotificationName(NotificationCenter.didLoadSponsoredMessages, dialogId, result);
-                }
-            });
-        });
-        return null;
-    }
-
     public void clearSendAsPeers() {
         sendAsPeers.clear();
         sendAsPeersLiveStories.clear();
@@ -22353,13 +21785,6 @@ public class MessagesController extends BaseController implements NotificationCe
         try {
             Collections.sort(allDialogs, dialogComparator);
         } catch (Exception e) {}
-        isLeftPromoChannel = true;
-        if (promoDialog != null && promoDialog.id < 0) {
-            TLRPC.Chat chat = getChat(-promoDialog.id);
-            if (chat != null && !chat.left) {
-                isLeftPromoChannel = false;
-            }
-        }
         for (int a = 0, N = allDialogs.size(); a < N; a++) {
             TLRPC.Dialog d = allDialogs.get(a);
             if (d instanceof TLRPC.TL_dialog) {
@@ -22442,13 +21867,6 @@ public class MessagesController extends BaseController implements NotificationCe
             if ((getDialogUnreadCount(d) != 0 || d.unread_mark) && !isDialogMuted(d.id, 0)) {
                 unreadUnmutedDialogs++;
             }
-            if (promoDialog != null && d.id == promoDialog.id && isLeftPromoChannel) {
-                allDialogs.remove(a);
-                a--;
-                N--;
-                continue;
-            }
-
             boolean addToFolder = true;
             if (addDialogToItsCommunity(d)) {
                 if (ChatObject.isCollapsedInCommunity(currentAccount, d.id)) {
@@ -22460,10 +21878,6 @@ public class MessagesController extends BaseController implements NotificationCe
                 addDialogToItsFolder(-1, d);
             }
 
-        }
-        if (promoDialog != null && isLeftPromoChannel) {
-            allDialogs.add(0, promoDialog);
-            addDialogToItsFolder(-2, promoDialog);
         }
         if (!selfAdded) {
             TLRPC.User user = getUserConfig().getCurrentUser();
@@ -23060,10 +22474,6 @@ public class MessagesController extends BaseController implements NotificationCe
         mainPreferences.edit()
                 .putInt("chatPendingRequests" + chatId, count)
                 .apply();
-    }
-
-    public void markSponsoredAsRead(long dialog_id, MessageObject object) {
-        // sponsoredMessages.remove(dialog_id);
     }
 
     public void deleteMessagesRange(long dialogId, long channelId, int minDate, int maxDate, boolean forAll, Runnable callback) {
@@ -24270,24 +23680,6 @@ public class MessagesController extends BaseController implements NotificationCe
         }));
     }
 
-    public void disableAds(boolean send) {
-        TLRPC.UserFull userFull = getUserFull(getUserConfig().getClientUserId());
-        if (userFull == null) return;
-        userFull.sponsored_enabled = false;
-        getMessagesStorage().updateUserInfo(userFull, false);
-        if (send) {
-            TL_account.toggleSponsoredMessages req = new TL_account.toggleSponsoredMessages();
-            req.enabled = false;
-            getConnectionsManager().sendRequest(req, null);
-        }
-    }
-
-    public boolean isSponsoredDisabled() {
-        TLRPC.UserFull userFull = getUserFull(getUserConfig().getClientUserId());
-        if (userFull == null) return false;
-        return !userFull.sponsored_enabled;
-    }
-
     private boolean loadingAvailableEffects;
     private TLRPC.messages_AvailableEffects availableEffects;
     public TLRPC.messages_AvailableEffects getAvailableEffects() {
@@ -25136,10 +24528,6 @@ public class MessagesController extends BaseController implements NotificationCe
 
     public int checkEmailSuggestion() {
         if (emailSuggestionWasShown) {
-            return EMAIL_SUGGESTION_FALSE;
-        }
-
-        if (lastCheckPromoInfoTime + 10 < getConnectionsManager().getCurrentTime()) {
             return EMAIL_SUGGESTION_FALSE;
         }
 

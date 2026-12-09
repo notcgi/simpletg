@@ -1330,7 +1330,7 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
 //                    is = getContext().getContentResolver().openInputStream(uri);
 //                    bitmap = BitmapFactory.decodeStream(is, null, options);
 //                } catch (Exception e) {
-//                    FileLog.e(e, false);
+//                    FileLog.e(e);
 //                } finally {
 //                    if (is != null) {
 //                        try {

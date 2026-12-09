@@ -307,7 +307,6 @@ public class BillingController implements PurchasesUpdatedListener, BillingClien
         FileLog.d("Billing: Purchases updated: " + billing + ", " + list);
         if (billing.getResponseCode() != BillingClient.BillingResponseCode.OK) {
             if (billing.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED) {
-                PremiumPreviewFragment.sentPremiumBuyCanceled();
             }
             if (onCanceled != null) {
                 onCanceled.run();

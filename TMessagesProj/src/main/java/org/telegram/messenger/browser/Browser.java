@@ -582,7 +582,7 @@ public class Browser {
             context.startActivity(intent);
             return true;
         } catch (ActivityNotFoundException e) {
-            FileLog.e(e, false);
+            FileLog.e(e);
         } catch (Exception e) {
             FileLog.e(e);
         }

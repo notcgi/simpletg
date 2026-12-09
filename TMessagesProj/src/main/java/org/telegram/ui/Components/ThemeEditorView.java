@@ -116,7 +116,7 @@ public class ThemeEditorView {
             windowManager.removeViewImmediate(windowView);
             windowView = null;
         } catch (Exception e) {
-            FileLog.e(e, false);
+            FileLog.e(e);
         }
         try {
             if (editorAlert != null) {

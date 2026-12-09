@@ -957,7 +957,6 @@ public class AndroidUtilities {
         } catch (Exception e) {
 
         }
-        ApplicationLoader.appCenterLog(new RuntimeException("can't create logs directory"));
         return null;
     }
 
@@ -1786,7 +1785,7 @@ public class AndroidUtilities {
             writer.flush();
             writer.close();
         } catch (Throwable e) {
-            FileLog.e(e, false);
+            FileLog.e(e);
         }
     }
 
@@ -3526,10 +3525,6 @@ public class AndroidUtilities {
             window.clearFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
         }
     }*/
-
-    public static void appCenterLog(Throwable e) {
-        ApplicationLoader.appCenterLog(e);
-    }
 
     public static boolean shouldShowClipboardToast() {
         return (!OneUIUtilities.hasBuiltInClipboardToasts()) && false;
@@ -6288,20 +6283,6 @@ public class AndroidUtilities {
             return;
         }
         context.setTheme(Theme.isCurrentThemeDark() && open ? R.style.Theme_TMessages_Dark : R.style.Theme_TMessages);
-    }
-
-    private static Boolean isHonor;
-    public static boolean isHonor() {
-        if (isHonor == null) {
-            try {
-                final String brand = Build.BRAND.toLowerCase();
-                isHonor = brand.contains("huawei") || brand.contains("honor");
-            } catch (Exception e) {
-                FileLog.e(e);
-                isHonor = false;
-            }
-        }
-        return isHonor;
     }
 
     public static CharSequence withLearnMore(CharSequence text, Runnable onClick) {

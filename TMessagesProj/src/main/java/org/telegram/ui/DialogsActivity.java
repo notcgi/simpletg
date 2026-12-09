@@ -690,7 +690,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private int canReportSpamCount;
     private int canUnarchiveCount;
     private int forumCount;
-    private boolean canDeletePsaSelected;
 
     private int folderId;
 
@@ -1355,11 +1354,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                     ev == null ||
                                             startedTracking ||
                                             ev.getY() > getActionBarTop() + getActionBarFullHeight() && (chatInputViewsContainer == null || chatInputViewsContainer.getVisibility() != VISIBLE || ev.getY() < chatInputViewsContainer.getY())
-                            ) && (
-                            initialDialogsType == DIALOGS_TYPE_FORWARD ||
-                                    SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_FOLDERS ||
-                                    SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_ARCHIVE &&
-                                            viewPages[0] != null && (viewPages[0].dialogsAdapter.getDialogsType() == 7 || viewPages[0].dialogsAdapter.getDialogsType() == 8))
+                            ) && false // no swipe paging between folders; switch them only by tapping the tab bar
             ) {
                 if (ev != null) {
                     if (velocityTracker == null) {
@@ -2436,7 +2431,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         currentDialogsType = parentPage.dialogsAdapter.getDialogsType();
                     } catch (Exception ignore) {
                     }
-                    if ((filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_FOLDERS) || !allowSwipeDuringCurrentTouch || ((dialogId == getUserConfig().clientUserId || dialogId == 777000 || currentDialogsType == 7 || currentDialogsType == 8) && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_ARCHIVE) || getMessagesController().isPromoDialog(dialogId, false) && getMessagesController().promoDialogType != MessagesController.PROMO_TYPE_PSA) {
+                    if ((filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_FOLDERS) || !allowSwipeDuringCurrentTouch || ((dialogId == getUserConfig().clientUserId || dialogId == 777000 || currentDialogsType == 7 || currentDialogsType == 8) && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_ARCHIVE)) {
                         return 0;
                     }
                     boolean canSwipeBack = folderId == 0 && (ChatObject.isCommunity(currentAccount, dialogId) || SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_MUTE || SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_READ || SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_PIN || SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_DELETE) && !rightSlidingDialogContainer.hasFragment();
@@ -2512,7 +2507,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     return;
                 }
 
-                if (!getMessagesController().isPromoDialog(dialogId, false) && folderId == 0 && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_READ) {
+                if (folderId == 0 && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_READ) {
                     ArrayList<Long> selectedDialogs = new ArrayList<>();
                     selectedDialogs.add(dialogId);
                     canReadCount = dialog.unread_count > 0 || dialog.unread_mark ? 1 : 0;
@@ -2543,11 +2538,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     if (lastItemPosition == count - 1) {
                         parentPage.layoutManager.findViewByPosition(lastItemPosition).requestLayout();
                     }
-                    if (getMessagesController().isPromoDialog(dialog.id, false)) {
-                        getMessagesController().hidePromoDialog();
-                        parentPage.dialogsItemAnimator.prepareForRemove();
-                        parentPage.updateList(true);
-                    } else {
+                    {
                         int added = getMessagesController().addDialogToFolder(dialog.id, folderId == 0 ? 1 : 0, -1, 0);
                         if (added != 2 || position != 0) {
                             parentPage.dialogsItemAnimator.prepareForRemove();
@@ -7017,7 +7008,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     if (viewPages[a].selectedType >= filters.size()) {
                         viewPages[a].selectedType = filters.size() - 1;
                     }
-                    viewPages[a].listView.setScrollingTouchSlop(RecyclerView.TOUCH_SLOP_PAGING);
+                    viewPages[a].listView.setScrollingTouchSlop(RecyclerView.TOUCH_SLOP_DEFAULT);
                 }
                 filterTabsView.finishAddingTabs(animatedUpdateItems);
                 if (updateCurrentTab) {
@@ -8816,7 +8807,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     } else {
                         pinnedCount++;
                     }
-                } else if (!getMessagesController().isPromoDialog(dialog1.id, false)) {
+                } else {
                     break;
                 }
             }
@@ -9274,7 +9265,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             if (isDialogPinned(dialog)) {
                 pinnedCount++;
-            } else if (!getMessagesController().isPromoDialog(dialog.id, false)) {
+            } else {
                 break;
             }
         }
@@ -9361,7 +9352,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     } else {
                         pinnedCount++;
                     }
-                } else if (!getMessagesController().isPromoDialog(dialog.id, false)) {
+                } else {
                     break;
                 }
             }
@@ -9565,17 +9556,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
             } else if (action == delete || action == clear) {
                 if (count == 1) {
-                    if (action == delete && canDeletePsaSelected) {
-                        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-                        builder.setTitle(LocaleController.getString(R.string.PsaHideChatAlertTitle));
-                        builder.setMessage(LocaleController.getString(R.string.PsaHideChatAlertText));
-                        builder.setPositiveButton(LocaleController.getString(R.string.PsaHide), (dialog1, which) -> {
-                            getMessagesController().hidePromoDialog();
-                            hideActionMode(false);
-                        });
-                        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-                        showDialog(builder.create());
-                    } else {
+                    {
                          AlertsCreator.createClearOrDeleteDialogAlert(DialogsActivity.this, action == clear, chat, user, DialogObject.isEncryptedDialog(dialog.id), action == delete, false, false, (param) -> {
                             hideActionMode(false);
                             if (action == clear && ChatObject.isChannel(chat) && (!chat.megagroup || ChatObject.isPublic(chat))) {
@@ -9628,9 +9609,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     }
                     return;
                 } else {
-                    if (getMessagesController().isPromoDialog(selectedDialog, true)) {
-                        getMessagesController().hidePromoDialog();
-                    } else {
+                    {
                         if (action == clear && canClearCacheCount != 0) {
                             getMessagesController().deleteDialog(selectedDialog, 2, false);
                         } else {
@@ -9900,7 +9879,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         int canUnpinCount = 0;
         int canArchiveCount = 0;
         int communitiesCount = 0;
-        canDeletePsaSelected = false;
         canUnarchiveCount = 0;
         canUnmuteCount = 0;
         canMuteCount = 0;
@@ -9941,7 +9919,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             if (folderId == 1 || dialog.folder_id == 1) {
                 canUnarchiveCount++;
-            } else if (selectedDialog != selfUserId && dialog.community_id == 0 && selectedDialog != 777000 && !getMessagesController().isPromoDialog(selectedDialog, false)) {
+            } else if (selectedDialog != selfUserId && dialog.community_id == 0 && selectedDialog != 777000) {
                 canArchiveCount++;
             }
             if (dialog.community_id != 0) {
@@ -9964,13 +9942,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             if (DialogObject.isChannel(dialog)) {
                 final TLRPC.Chat chat = getMessagesController().getChat(-selectedDialog);
                 CharSequence[] items;
-                if (getMessagesController().isPromoDialog(dialog.id, true)) {
-                    canClearCacheCount++;
-                    if (getMessagesController().promoDialogType == MessagesController.PROMO_TYPE_PSA) {
-                        canDeleteCount++;
-                        canDeletePsaSelected = true;
-                    }
-                } else {
+                {
                     if (pinned) {
                         canUnpinCount++;
                     } else {
@@ -13449,13 +13421,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         });
         searchViewPager.searchListView.setOnItemClickListener((view, position, x, y) -> {
             Object item = searchViewPager.dialogsSearchAdapter.getItem(position);
-            if (item instanceof TLRPC.TL_sponsoredPeer) {
-                final TLRPC.TL_sponsoredPeer peer = (TLRPC.TL_sponsoredPeer) item;
-                final long did = DialogObject.getPeerDialogId(peer.peer);
-                presentFragment(ChatActivity.of(did));
-                searchViewPager.dialogsSearchAdapter.clickedSponsoredPeer(peer);
-                return;
-            }
             if (view instanceof ProfileSearchCell && ((ProfileSearchCell) view).isBlocked()) {
                 showPremiumBlockedToast(view, ((ProfileSearchCell) view).getDialogId());
                 return;

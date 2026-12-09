@@ -15124,7 +15124,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                                     }
                                     url = Browser.replace(uri2, null, "", hostname, null);
                                 } catch (Exception e) {
-                                    FileLog.e(e, false);
+                                    FileLog.e(e);
                                 }
                                 url = URLDecoder.decode(url.replaceAll("\\+", "%2b"), "UTF-8");
                             } catch (Exception e) {

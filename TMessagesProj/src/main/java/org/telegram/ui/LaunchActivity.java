@@ -144,7 +144,6 @@ import org.telegram.messenger.pip.activity.IPipActivityListener;
 import org.telegram.messenger.utils.FrameMetricsOverlayView;
 import org.telegram.messenger.utils.LeakDetector;
 import org.telegram.messenger.utils.WindowVisibilityManager;
-import org.telegram.messenger.video.VideoAds;
 import org.telegram.messenger.voip.VideoCapturerDevice;
 import org.telegram.messenger.voip.VoIPGroupNotification;
 import org.telegram.messenger.voip.VoIPPendingCall;
@@ -674,7 +673,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             FileLog.e(e);
         }
         MediaController.getInstance().setBaseActivity(this, true);
-        ApplicationLoader.startAppCenter(this);
 
         
             FingerprintController.checkKeyReady();
@@ -6821,7 +6819,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             }
         }
         Bulletin.removeDelegate(frameLayout);
-        VideoAds.dropCache();
 
         clearFragments();
         super.onDestroy();
@@ -6978,7 +6975,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
         if (MessagesController.getInstance(currentAccount).hasSetupEmailSuggestion()) {
             // Re-check if the user updated their email from another client
-            MessagesController.getInstance(currentAccount).checkPromoInfo(true);
         }
         //if (refreshRateController != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
         //    refreshRateController.start();

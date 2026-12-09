@@ -554,7 +554,7 @@ public class MediaDataController extends BaseController {
                         bots.users.addAll(getMessagesStorage().getUsers(usersToLoad));
                     }
                 } catch (Exception e) {
-                    FileLog.e(e, false);
+                    FileLog.e(e);
                 } finally {
                     if (c != null) {
                         c.dispose();
@@ -664,7 +664,7 @@ public class MediaDataController extends BaseController {
                         date = c.intValue(1);
                     }
                 } catch (Exception e) {
-                    FileLog.e(e, false);
+                    FileLog.e(e);
                 } finally {
                     if (c != null) {
                         c.dispose();
@@ -762,7 +762,7 @@ public class MediaDataController extends BaseController {
                         date = c.intValue(2);
                     }
                 } catch (Exception e) {
-                    FileLog.e(e, false);
+                    FileLog.e(e);
                 } finally {
                     if (c != null) {
                         c.dispose();

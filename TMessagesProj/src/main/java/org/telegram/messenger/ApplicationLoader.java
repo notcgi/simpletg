@@ -124,10 +124,6 @@ public class ApplicationLoader extends Application {
         return null;
     }
 
-    public static boolean isHuaweiStoreBuild() {
-        return applicationLoaderInstance.isHuaweiBuild();
-    }
-
     public static boolean isStandaloneBuild() {
         return applicationLoaderInstance.isStandalone();
     }
@@ -138,10 +134,6 @@ public class ApplicationLoader extends Application {
 
     public static boolean isAndroidTestEnvironment() {
         return applicationLoaderInstance.isAndroidTestEnv();
-    }
-
-    protected boolean isHuaweiBuild() {
-        return false;
     }
 
     protected boolean isStandalone() {
@@ -611,35 +603,11 @@ public class ApplicationLoader extends Application {
         return result;
     }
 
-    public static void startAppCenter(Activity context) {
-        applicationLoaderInstance.startAppCenterInternal(context);
-    }
-
     public static void checkForUpdates() {
         applicationLoaderInstance.checkForUpdatesInternal();
     }
 
-    public static void appCenterLog(Throwable e) {
-        applicationLoaderInstance.appCenterLogInternal(e);
-    }
-
-    protected void appCenterLogInternal(Throwable e) {
-
-    }
-
     protected void checkForUpdatesInternal() {
-
-    }
-
-    protected void startAppCenterInternal(Activity context) {
-
-    }
-
-    public static void logDualCamera(boolean success, boolean vendor) {
-        applicationLoaderInstance.logDualCameraInternal(success, vendor);
-    }
-
-    protected void logDualCameraInternal(boolean success, boolean vendor) {
 
     }
 

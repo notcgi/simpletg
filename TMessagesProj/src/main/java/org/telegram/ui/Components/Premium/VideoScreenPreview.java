@@ -128,7 +128,6 @@ public class VideoScreenPreview extends FrameLayout implements PagerHeaderView, 
             matrixParticlesDrawable.init();
         } else if (type == PremiumPreviewFragment.PREMIUM_FEATURE_PROFILE_BADGE ||
                 type == PremiumPreviewFragment.PREMIUM_FEATURE_ADVANCED_CHAT_MANAGEMENT ||
-                type == PremiumPreviewFragment.PREMIUM_FEATURE_ADS ||
                 type == PremiumPreviewFragment.PREMIUM_FEATURE_ANIMATED_AVATARS ||
                 type == PremiumPreviewFragment.PREMIUM_FEATURE_ANIMATED_EMOJI ||
                 type == PremiumPreviewFragment.PREMIUM_FEATURE_REACTIONS ||
@@ -139,7 +138,7 @@ public class VideoScreenPreview extends FrameLayout implements PagerHeaderView, 
             starDrawable.speedScale = 3;
             starDrawable.type = type;
 
-            if (type == PremiumPreviewFragment.PREMIUM_FEATURE_ADS || type == PremiumPreviewFragment.PREMIUM_FEATURE_SAVED_TAGS || type == PremiumPreviewFragment.PREMIUM_FEATURE_RICH_EDITOR) {
+            if (type == PremiumPreviewFragment.PREMIUM_FEATURE_SAVED_TAGS || type == PremiumPreviewFragment.PREMIUM_FEATURE_RICH_EDITOR) {
                 starDrawable.size1 = 14;
                 starDrawable.size2 = 18;
                 starDrawable.size3 = 18;
@@ -185,7 +184,7 @@ public class VideoScreenPreview extends FrameLayout implements PagerHeaderView, 
             starDrawable.init();
         }
 
-        if (type == PremiumPreviewFragment.PREMIUM_FEATURE_UPLOAD_LIMIT || type == PremiumPreviewFragment.PREMIUM_FEATURE_ADS || type == PremiumPreviewFragment.PREMIUM_FEATURE_ANIMATED_EMOJI) {
+        if (type == PremiumPreviewFragment.PREMIUM_FEATURE_UPLOAD_LIMIT || type == PremiumPreviewFragment.PREMIUM_FEATURE_ANIMATED_EMOJI) {
             fromTop = true;
         }
 
@@ -333,8 +332,7 @@ public class VideoScreenPreview extends FrameLayout implements PagerHeaderView, 
             if (starDrawable != null) {
                 if (type == PremiumPreviewFragment.PREMIUM_FEATURE_PROFILE_BADGE ||
                         type == PremiumPreviewFragment.PREMIUM_FEATURE_ADVANCED_CHAT_MANAGEMENT ||
-                        type == PremiumPreviewFragment.PREMIUM_FEATURE_ADS ||
-                        type == PremiumPreviewFragment.PREMIUM_FEATURE_ANIMATED_AVATARS ||
+                                type == PremiumPreviewFragment.PREMIUM_FEATURE_ANIMATED_AVATARS ||
                         type == PremiumPreviewFragment.PREMIUM_FEATURE_SAVED_TAGS ||
                         type == PremiumPreviewFragment.PREMIUM_FEATURE_RICH_EDITOR ||
                         type == PremiumPreviewFragment.PREMIUM_FEATURE_ANIMATED_EMOJI ||

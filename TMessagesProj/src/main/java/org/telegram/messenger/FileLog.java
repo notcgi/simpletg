@@ -137,7 +137,7 @@ public class FileLog {
                 }
             });
         } catch (Throwable e) {
-            FileLog.e(e, BuildVars.DEBUG_PRIVATE_VERSION);
+            FileLog.e(e);
         }
     }
 
@@ -420,15 +420,8 @@ public class FileLog {
     }
 
     public static void e(final Throwable e) {
-        e(e, true);
-    }
-
-    public static void e(final Throwable e, boolean logToAppCenter) {
         if (!BuildVars.LOGS_ENABLED) {
             return;
-        }
-        if (BuildVars.DEBUG_VERSION && needSent(e) && logToAppCenter) {
-            AndroidUtilities.appCenterLog(e);
         }
         if (BuildVars.DEBUG_VERSION && e.getMessage() != null && e.getMessage().contains("disk image is malformed") && !databaseIsMalformed) {
             FileLog.d("copy malformed files");
@@ -473,10 +466,6 @@ public class FileLog {
         }
     }
 
-    public static void fatal(final Throwable e) {
-        fatal(e, true);
-    }
-
     private static long dumpedHeap;
     public void dumpMemory(boolean force) {
         if (!force && System.currentTimeMillis() - dumpedHeap < 30_000) return;
@@ -507,15 +496,12 @@ public class FileLog {
         getInstance().dumpMemory(false);
     }
 
-    public static void fatal(final Throwable e, boolean logToAppCenter) {
+    public static void fatal(final Throwable e) {
         if (!BuildVars.LOGS_ENABLED) {
             return;
         }
         if (e instanceof OutOfMemoryError) {
             getInstance().dumpMemory(false);
-        }
-        if (logToAppCenter && BuildVars.DEBUG_VERSION && needSent(e)) {
-            AndroidUtilities.appCenterLog(e);
         }
         ensureInitied();
         e.printStackTrace();
@@ -550,13 +536,6 @@ public class FileLog {
                 System.exit(2);
             }
         }
-    }
-
-    private static boolean needSent(Throwable e) {
-        if (e instanceof InterruptedException || e instanceof MediaCodecVideoConvertor.ConversionCanceledException || e instanceof IgnoreSentException) {
-            return false;
-        }
-        return true;
     }
 
     public static void d(final String message) {

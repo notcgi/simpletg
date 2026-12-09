@@ -69,7 +69,7 @@ public class SearchEngine {
                 array.add(suggs.getString(i));
             }
         } catch (Exception e) {
-            FileLog.e(e, false);
+            FileLog.e(e);
             try {
                 JSONObject obj = new JSONObject(json);
                 JSONArray arr = obj.getJSONObject("gossip").getJSONArray("results");
@@ -77,7 +77,7 @@ public class SearchEngine {
                     array.add(arr.getJSONObject(i).getString("key"));
                 }
             } catch (Exception e2) {
-                FileLog.e(e2, false);
+                FileLog.e(e2);
                 try {
                     JSONArray arr = new JSONArray(json);
                     for (int i = 0; i < arr.length(); ++i) {
@@ -87,7 +87,7 @@ public class SearchEngine {
                         }
                     }
                 } catch (Exception e3) {
-                    FileLog.e(e3, false);
+                    FileLog.e(e3);
                 }
             }
         }

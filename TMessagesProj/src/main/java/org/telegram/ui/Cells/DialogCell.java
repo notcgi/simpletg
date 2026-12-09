@@ -557,7 +557,6 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
     private int lock2Left;
 
-    private boolean promoDialog;
 
     private boolean drawCheck1;
     private boolean drawCheck2;
@@ -2164,25 +2163,6 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     drawCheck2 = false;
                     drawClock = false;
                     drawError = false;
-                }
-            }
-
-            promoDialog = false;
-            MessagesController messagesController = MessagesController.getInstance(currentAccount);
-            if (dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT && messagesController.isPromoDialog(currentDialogId, true)) {
-                drawPinBackground = true;
-                promoDialog = true;
-                if (messagesController.promoDialogType == MessagesController.PROMO_TYPE_PROXY) {
-                    timeString = getString(R.string.UseProxySponsor);
-                } else if (messagesController.promoDialogType == MessagesController.PROMO_TYPE_PSA) {
-                    timeString = getString("PsaType_" + messagesController.promoPsaType);
-                    if (TextUtils.isEmpty(timeString)) {
-                        timeString = getString(R.string.PsaTypeDefault);
-                    }
-                    if (!TextUtils.isEmpty(messagesController.promoPsaMessage)) {
-                        messageString = messagesController.promoPsaMessage;
-                        thumbsCount = 0;
-                    }
                 }
             }
 
@@ -3893,12 +3873,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     translationDrawable = Theme.dialogs_pinArchiveDrawable;
                 }
             } else {
-                if (promoDialog) {
-                    backgroundColor = Theme.getColor(Theme.key_chats_archiveBackground, resourcesProvider);
-                    revealBackgroundColor = Theme.getColor(Theme.key_chats_archivePinBackground, resourcesProvider);
-                    swipeMessage = getString(swipeMessageStringId = R.string.PsaHide);
-                    translationDrawable = Theme.dialogs_hidePsaDrawable;
-                } else if (folderId == 0) {
+                if (folderId == 0) {
                     backgroundColor = Theme.getColor(Theme.key_chats_archiveBackground, resourcesProvider);
                     revealBackgroundColor = Theme.getColor(Theme.key_chats_archivePinBackground, resourcesProvider);
 

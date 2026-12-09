@@ -781,11 +781,6 @@ public class ChannelMonetizationLayout extends SizeNotifierFrameLayout implement
             req.ton = true;
             req.peer = MessagesController.getInstance(currentAccount).getInputPeer(dialogId);
 //            int stats_dc = -1;
-            TLRPC.ChatFull chatFull = MessagesController.getInstance(currentAccount).getChatFull(-dialogId);
-            if (chatFull != null) {
-//                stats_dc = chatFull.stats_dc;
-                initialSwitchOffValue = switchOffValue = chatFull.restricted_sponsored;
-            }
 //            if (stats_dc == -1) return;
             ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
                 if (res instanceof TLRPC.TL_payments_starsRevenueStats) {
@@ -893,8 +888,6 @@ public class ChannelMonetizationLayout extends SizeNotifierFrameLayout implement
         }
     }
 
-    private boolean switchOffValue = false;
-    private boolean initialSwitchOffValue = false;
 
     private StatisticActivity.ChartViewData impressionsChart;
     private StatisticActivity.ChartViewData revenueChart;
@@ -904,7 +897,6 @@ public class ChannelMonetizationLayout extends SizeNotifierFrameLayout implement
     private final ProceedOverview lastWithdrawalValue = ProceedOverview.as("TON", "XTR", getString(R.string.MonetizationOverviewLastWithdrawal));
     private final ProceedOverview lifetimeValue =       ProceedOverview.as("TON", "XTR", getString(R.string.MonetizationOverviewTotal));
 
-    private final static int CHECK_SWITCHOFF = 1;
     private final static int BUTTON_LOAD_MORE_TRANSACTIONS = 2;
     private final static int STARS_BALANCE = 3;
     private final static int BUTTON_AFFILIATE =4;
@@ -944,9 +936,6 @@ public class ChannelMonetizationLayout extends SizeNotifierFrameLayout implement
                 items.add(UItem.asCustom(balanceLayout));
                 items.add(UItem.asShadow(-5, balanceInfo));
 
-                final int switchOffLevel = MessagesController.getInstance(currentAccount).channelRestrictSponsoredLevelMin;
-                items.add(UItem.asCheck(CHECK_SWITCHOFF, PeerColorActivity.withLevelLock(getString(R.string.MonetizationSwitchOff), currentBoostLevel < switchOffLevel ? switchOffLevel : 0)).setChecked(currentBoostLevel >= switchOffLevel && switchOffValue));
-                items.add(UItem.asShadow(-8, getString(R.string.MonetizationSwitchOffInfo)));
             }
 
             if (starsRevenueAvailable) {
@@ -967,49 +956,9 @@ public class ChannelMonetizationLayout extends SizeNotifierFrameLayout implement
     }
 
     private void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == CHECK_SWITCHOFF) {
-            if (currentBoostLevel < MessagesController.getInstance(currentAccount).channelRestrictSponsoredLevelMin) {
-                if (boostsStatus == null) return;
-                LimitReachedBottomSheet sheet = new LimitReachedBottomSheet(fragment, getContext(), LimitReachedBottomSheet.TYPE_BOOSTS_FOR_ADS, currentAccount, resourcesProvider);
-                sheet.setDialogId(dialogId);
-                sheet.setBoostsStats(boostsStatus, true);
-                MessagesController.getInstance(currentAccount).getBoostsController().userCanBoostChannel(dialogId, boostsStatus, canApplyBoost -> {
-                    sheet.setCanApplyBoost(canApplyBoost);
-                    fragment.showDialog(sheet);
-                });
-                return;
-            }
-            switchOffValue = !switchOffValue;
-            AndroidUtilities.cancelRunOnUIThread(sendCpmUpdateRunnable);
-            AndroidUtilities.runOnUIThread(sendCpmUpdateRunnable, 1000);
-            listView.adapter.update(true);
-        } else if (item.id == BUTTON_AFFILIATE) {
+        if (item.id == BUTTON_AFFILIATE) {
             fragment.presentFragment(new ChannelAffiliateProgramsFragment(dialogId));
         }
-    }
-
-    private final Runnable sendCpmUpdateRunnable = this::sendCpmUpdate;
-    private void sendCpmUpdate() {
-        AndroidUtilities.cancelRunOnUIThread(sendCpmUpdateRunnable);
-
-        if (switchOffValue == initialSwitchOffValue)
-            return;
-
-        TLRPC.TL_channels_restrictSponsoredMessages req = new TLRPC.TL_channels_restrictSponsoredMessages();
-        req.channel = MessagesController.getInstance(currentAccount).getInputChannel(-dialogId);
-        req.restricted = switchOffValue;
-        ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> {
-            if (err != null) {
-                AndroidUtilities.runOnUIThread(() -> {
-                    BulletinFactory.showError(err);
-                });
-            } else if (res instanceof TLRPC.Updates) {
-                AndroidUtilities.runOnUIThread(() -> {
-                    initialSwitchOffValue = switchOffValue;
-                });
-                MessagesController.getInstance(currentAccount).processUpdates((TLRPC.Updates) res, false);
-            }
-        });
     }
 
     private boolean onLongClick(UItem item, View view, int position, float x, float y) {

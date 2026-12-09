@@ -751,7 +751,7 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
                 }
                 AnimatedEmojiSpan.drawAnimatedEmojis(canvas, layout, stack, 0, null, 0, 0, 0, 1f, emojiColorFilter);
             } catch (Exception e) {
-                if (!loggedError) FileLog.e(e, true);
+                if (!loggedError) FileLog.e(e);
                 loggedError = true;
             }
             if (restore) {

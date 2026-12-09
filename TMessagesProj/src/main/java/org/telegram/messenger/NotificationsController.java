@@ -1773,7 +1773,7 @@ public class NotificationsController extends BaseController implements Notificat
                         }
                     } catch (Exception e) {
                         //ignore, no thread synchronizations for fast
-                        FileLog.e(e, false);
+                        FileLog.e(e);
                     }
                 } else {
                     count += controller.pushDialogs.size();

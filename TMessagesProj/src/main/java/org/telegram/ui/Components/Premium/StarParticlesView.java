@@ -334,18 +334,6 @@ public class StarParticlesView extends View {
                     stars[i] = SvgHelper.getBitmap(res, size, size, ColorUtils.setAlphaComponent(Theme.getColor(colorKey, resourcesProvider), 30));
                     svg[i] = true;
                     continue;
-                } else if (type == PremiumPreviewFragment.PREMIUM_FEATURE_ADS) {
-                    int res;
-                    if (i == 0) {
-                        res = R.raw.premium_object_adsbubble;
-                    } else if (i == 1) {
-                        res = R.raw.premium_object_like;
-                    } else {
-                        res = R.raw.premium_object_noads;
-                    }
-                    stars[i] = SvgHelper.getBitmap(res, size, size, ColorUtils.setAlphaComponent(Theme.getColor(colorKey, resourcesProvider), 30));
-                    svg[i] = true;
-                    continue;
                 } else if (type == PremiumPreviewFragment.PREMIUM_FEATURE_ANIMATED_AVATARS) {
                     int res;
                     if (i == 0) {
@@ -708,7 +696,6 @@ public class StarParticlesView extends View {
                 }
                 if ((type == PremiumPreviewFragment.PREMIUM_FEATURE_PROFILE_BADGE && (starIndex == 1 || starIndex == 2)) ||
                         type == PremiumPreviewFragment.PREMIUM_FEATURE_ADVANCED_CHAT_MANAGEMENT ||
-                        type == PremiumPreviewFragment.PREMIUM_FEATURE_ADS ||
                         type == PremiumPreviewFragment.PREMIUM_FEATURE_ANIMATED_AVATARS ||
                         type == PremiumPreviewFragment.PREMIUM_FEATURE_SAVED_TAGS ||
                         type == PremiumPreviewFragment.PREMIUM_FEATURE_ANIMATED_EMOJI ||

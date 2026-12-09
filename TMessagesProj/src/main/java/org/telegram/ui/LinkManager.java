@@ -1190,9 +1190,6 @@ public class LinkManager {
 
         if ("business".equalsIgnoreCase(first)) {
             presentFragment(new PremiumPreviewFragment(PremiumPreviewFragment.FEATURES_BUSINESS, "link"));
-            if ("do-not-hide-ads".equalsIgnoreCase(second)) {
-                scrollTo("showAdsRow");
-            }
             return true;
         }
 

@@ -31,6 +31,13 @@ configurations {
 
 configurations.all {
     exclude group: 'com.google.firebase', module: 'firebase-core'
+    exclude group: 'com.google.firebase', module: 'firebase-analytics'
+    exclude group: 'com.google.firebase', module: 'firebase-crashlytics'
+    exclude group: 'com.google.firebase', module: 'firebase-sessions'
+    exclude group: 'com.google.android.gms', module: 'play-services-measurement-api'
+    exclude group: 'com.google.android.gms', module: 'play-services-measurement-base'
+    exclude group: 'com.google.android.gms', module: 'play-services-measurement-impl'
+    exclude group: 'com.google.android.gms', module: 'play-services-measurement-sdk'
     exclude group: 'androidx.recyclerview', module: 'recyclerview'
 }
 

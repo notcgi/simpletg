@@ -660,7 +660,7 @@ public class MentionsContainerView extends FrameLayout implements NotificationCe
                             fontMetrics = delegate.getFontMetrics();
                            // chatActivityEnterView.getEditField().getPaint().getFontMetricsInt();
                         } catch (Exception e) {
-                            FileLog.e(e, false);
+                            FileLog.e(e);
                         }
                         long documentId = Long.parseLong(code.substring(9));
                         TLRPC.Document document = AnimatedEmojiDrawable.findDocument(UserConfig.selectedAccount, documentId);

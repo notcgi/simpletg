@@ -170,10 +170,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
     int statusRow;
     int privacyRow;
     int lastPaddingRow;
-    int showAdsHeaderRow;
-    @Keep
-    int showAdsRow;
-    int showAdsInfoRow;
     Drawable shadowDrawable;
     private FrameLayout buttonContainer;
     private FrameLayout buttonContainerInternal;
@@ -199,7 +195,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
     public final static int PREMIUM_FEATURE_LIMITS = 0;
     public final static int PREMIUM_FEATURE_UPLOAD_LIMIT = 1;
     public final static int PREMIUM_FEATURE_DOWNLOAD_SPEED = 2;
-    public final static int PREMIUM_FEATURE_ADS = 3;
     public final static int PREMIUM_FEATURE_REACTIONS = 4;
     public final static int PREMIUM_FEATURE_STICKERS = 5;
     public final static int PREMIUM_FEATURE_PROFILE_BADGE = 6;
@@ -276,8 +271,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
                 return PREMIUM_FEATURE_DOWNLOAD_SPEED;
             case "voice_to_text":
                 return PREMIUM_FEATURE_VOICE_TO_TEXT;
-            case "no_ads":
-                return PREMIUM_FEATURE_ADS;
             case "infinite_reactions":
                 return PREMIUM_FEATURE_REACTIONS;
             case "premium_stickers":
@@ -373,8 +366,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
                 return "faster_download";
             case PREMIUM_FEATURE_VOICE_TO_TEXT:
                 return "voice_to_text";
-            case PREMIUM_FEATURE_ADS:
-                return "no_ads";
             case PREMIUM_FEATURE_REACTIONS:
                 return "infinite_reactions";
             case PREMIUM_FEATURE_ANIMATED_EMOJI:
@@ -839,27 +830,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
             if (!getUserConfig().isClientActivated()) {
                 return;
             }
-            if (position == showAdsRow) {
-                TLRPC.UserFull userFull = getMessagesController().getUserFull(getUserConfig().getClientUserId());
-                if (userFull == null) return;
-
-                TextCell cell = (TextCell) view;
-                cell.setChecked(!cell.isChecked());
-                userFull.sponsored_enabled = cell.isChecked();
-
-                TL_account.toggleSponsoredMessages req = new TL_account.toggleSponsoredMessages();
-                req.enabled = userFull.sponsored_enabled;
-                getConnectionsManager().sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
-                    if (err != null) {
-                        BulletinFactory.showError(err);
-                    } else if (!(res instanceof TLRPC.TL_boolTrue)) {
-                        BulletinFactory.of(PremiumPreviewFragment.this).createErrorBulletin(getString(R.string.UnknownError)).show();
-                    }
-                }));
-
-                getMessagesStorage().updateUserInfo(userFull, false);
-                return;
-            }
             if (view instanceof PremiumFeatureCell) {
                 PremiumFeatureCell cell = (PremiumFeatureCell) view;
 
@@ -908,7 +878,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
                     return;
                 }
 
-                PremiumPreviewFragment.sentShowFeaturePreview(currentAccount, cell.data.type);
                 SubscriptionTier tier = selectedTierIndex < 0 || selectedTierIndex >= subscriptionTiers.size() ? null : subscriptionTiers.get(selectedTierIndex);
                 showDialog(new PremiumFeatureBottomSheet(PremiumPreviewFragment.this, getContext(), currentAccount, type == FEATURES_BUSINESS, cell.data.type, false, tier));
             }
@@ -970,8 +939,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
         }
         MediaDataController.getInstance(currentAccount).preloadPremiumPreviewStickers();
 
-        sentShowScreenStat(source);
-
         ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onApplyWindowInsets);
 
         return fragmentView;
@@ -995,7 +962,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
         premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_UPLOAD_LIMIT, R.drawable.msg_premium_uploads, getString(R.string.PremiumPreviewUploads), getString(R.string.PremiumPreviewUploadsDescription)));
         premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_DOWNLOAD_SPEED, R.drawable.msg_premium_speed, getString(R.string.PremiumPreviewDownloadSpeed), getString(R.string.PremiumPreviewDownloadSpeedDescription)));
         premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_VOICE_TO_TEXT, R.drawable.msg_premium_voice, getString(R.string.PremiumPreviewVoiceToText), getString(R.string.PremiumPreviewVoiceToTextDescription)));
-        premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_ADS, R.drawable.msg_premium_ads, getString(R.string.PremiumPreviewNoAds), getString(R.string.PremiumPreviewNoAdsDescription)));
         premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_REACTIONS, R.drawable.msg_premium_reactions, getString(R.string.PremiumPreviewReactions2), getString(R.string.PremiumPreviewReactions2Description)));
         premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_STICKERS, R.drawable.msg_premium_stickers, getString(R.string.PremiumPreviewStickers), getString(R.string.PremiumPreviewStickersDescription)));
         premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_ANIMATED_EMOJI, R.drawable.msg_premium_emoji, getString(R.string.PremiumPreviewEmoji), getString(R.string.PremiumPreviewEmojiDescription)));
@@ -1144,8 +1110,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
             }
         }
         SubscriptionTier selectedTier = tier;
-
-        PremiumPreviewFragment.sentPremiumButtonClick();
 
         if (BuildVars.useInvoiceBilling()) {
             final Activity activity = fragment != null ? fragment.getParentActivity() : LaunchActivity.instance;
@@ -1413,9 +1377,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
         moreHeaderRow = -1;
         moreFeaturesStartRow = -1;
         moreFeaturesEndRow = -1;
-        showAdsHeaderRow = -1;
-        showAdsRow = -1;
-        showAdsInfoRow = -1;
 
         paddingRow = rowCount++;
         featuresStartRow = rowCount;
@@ -1431,11 +1392,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
         statusRow = rowCount++;
         lastPaddingRow = rowCount++;
 
-        if (type == FEATURES_BUSINESS && getUserConfig().isPremium()) {
-            showAdsHeaderRow = rowCount++;
-            showAdsRow = rowCount++;
-            showAdsInfoRow = rowCount++;
-        }
 
         AndroidUtilities.updateViewVisibilityAnimated(buttonContainer, !getUserConfig().isPremium() || currentSubscriptionTier != null && currentSubscriptionTier.getMonths() < subscriptionTiers.get(selectedTierIndex).getMonths() && !forcePremium, 1f, false);
 
@@ -1595,7 +1551,7 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
                 TextInfoPrivacyCell privacyCell = (TextInfoPrivacyCell) holder.itemView;
                 privacyCell.setText("");
                 privacyCell.setFixedSize(12);
-            } else if (position == statusRow || position == privacyRow || position == showAdsInfoRow) {
+            } else if (position == statusRow || position == privacyRow) {
                 TextInfoPrivacyCell privacyCell = (TextInfoPrivacyCell) holder.itemView;
                 if (!whiteBackground) {
                     privacyCell.setTextColor(Theme.multAlpha(0xFFFFFFFF, 0.75f));
@@ -1604,11 +1560,7 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
                 }
                 privacyCell.setFixedSize(0);
 
-                if (position == showAdsInfoRow) {
-                    privacyCell.setText(AndroidUtilities.replaceArrows(AndroidUtilities.replaceSingleTag(getString(R.string.ShowAdsInfo), () -> {
-                        showDialog(new RevenueSharingAdsInfoBottomSheet(getContext(), false, getResourceProvider(), null));
-                    }), true));
-                } else if (position == statusRow && type == FEATURES_BUSINESS) {
+                if (position == statusRow && type == FEATURES_BUSINESS) {
                     privacyCell.setText(getString(R.string.PremiumPreviewMoreBusinessFeaturesInfo));
                 } else if (position == statusRow) {
                     TLRPC.TL_help_premiumPromo premiumPromo = getMediaDataController().getPremiumPromo();
@@ -1669,11 +1621,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
                 }
             } else if (position == moreHeaderRow) {
                 ((HeaderCell) holder.itemView).setText(getString(R.string.PremiumPreviewMoreBusinessFeatures));
-            } else if (position == showAdsHeaderRow) {
-                ((HeaderCell) holder.itemView).setText(getString(R.string.ShowAdsTitle));
-            } else if (position == showAdsRow) {
-                TLRPC.UserFull userFull = getMessagesController().getUserFull(getUserConfig().getClientUserId());
-                ((TextCell) holder.itemView).setTextAndCheck(getString(R.string.ShowAds), userFull == null || userFull.sponsored_enabled, false);
             }
         }
 
@@ -1690,14 +1637,12 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
                 return TYPE_FEATURE;
             } else if (position == helpUsRow) {
                 return TYPE_HELP_US;
-            } else if (position == sectionRow || position == statusRow || position == privacyRow || position == showAdsInfoRow) {
+            } else if (position == sectionRow || position == statusRow || position == privacyRow) {
                 return TYPE_SHADOW;
             } else if (position == lastPaddingRow) {
                 return TYPE_BOTTOM_PADDING;
-            } else if (position == moreHeaderRow || position == showAdsHeaderRow) {
+            } else if (position == moreHeaderRow) {
                 return TYPE_HEADER;
-            } else if (position == showAdsRow) {
-                return TYPE_CHECK;
             }
             return TYPE_PADDING;
         }
@@ -2259,95 +2204,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
             particlesView.setPaused(isVisible);
             contentView.invalidate();
         }
-    }
-
-    private void sentShowScreenStat() {
-        if (source == null) {
-            return;
-        }
-        sentShowScreenStat(source);
-        source = null;
-    }
-
-    public static void sentShowScreenStat(String source) {
-        ConnectionsManager connectionsManager = ConnectionsManager.getInstance(UserConfig.selectedAccount);
-        TLRPC.TL_help_saveAppLog req = new TLRPC.TL_help_saveAppLog();
-        TLRPC.TL_inputAppEvent event = new TLRPC.TL_inputAppEvent();
-        event.time = connectionsManager.getCurrentTime();
-        event.type = "premium.promo_screen_show";
-        TLRPC.TL_jsonObject data = new TLRPC.TL_jsonObject();
-        event.data = data;
-
-        TLRPC.TL_jsonObjectValue sourceObj = new TLRPC.TL_jsonObjectValue();
-        TLRPC.JSONValue sourceVal;
-        if (source != null) {
-            TLRPC.TL_jsonString jsonString = new TLRPC.TL_jsonString();
-            jsonString.value = source;
-            sourceVal = jsonString;
-        } else {
-            sourceVal = new TLRPC.TL_jsonNull();
-        }
-
-        sourceObj.key = "source";
-        sourceObj.value = sourceVal;
-
-        data.value.add(sourceObj);
-        req.events.add(event);
-
-        connectionsManager.sendRequest(req, (response, error) -> {
-
-        });
-    }
-
-    public static void sentPremiumButtonClick() {
-        TLRPC.TL_help_saveAppLog req = new TLRPC.TL_help_saveAppLog();
-        TLRPC.TL_inputAppEvent event = new TLRPC.TL_inputAppEvent();
-        event.time = ConnectionsManager.getInstance(UserConfig.selectedAccount).getCurrentTime();
-        event.type = "premium.promo_screen_accept";
-        event.data = new TLRPC.TL_jsonNull();
-        req.events.add(event);
-
-        ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req, (response, error) -> {
-
-        });
-    }
-
-    public static void sentPremiumBuyCanceled() {
-        TLRPC.TL_help_saveAppLog req = new TLRPC.TL_help_saveAppLog();
-        TLRPC.TL_inputAppEvent event = new TLRPC.TL_inputAppEvent();
-        event.time = ConnectionsManager.getInstance(UserConfig.selectedAccount).getCurrentTime();
-        event.type = "premium.promo_screen_fail";
-        event.data = new TLRPC.TL_jsonNull();
-        req.events.add(event);
-
-        ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req, (response, error) -> {
-
-        });
-    }
-
-    public static void sentShowFeaturePreview(int currentAccount, int type) {
-        TLRPC.TL_help_saveAppLog req = new TLRPC.TL_help_saveAppLog();
-        TLRPC.TL_inputAppEvent event = new TLRPC.TL_inputAppEvent();
-        event.time = ConnectionsManager.getInstance(currentAccount).getCurrentTime();
-        event.type = "premium.promo_screen_tap";
-        TLRPC.TL_jsonObject data = new TLRPC.TL_jsonObject();
-        event.data = data;
-        TLRPC.TL_jsonObjectValue item = new TLRPC.TL_jsonObjectValue();
-        String value = PremiumPreviewFragment.featureTypeToServerString(type);
-        if (value != null) {
-            TLRPC.TL_jsonString jsonString = new TLRPC.TL_jsonString();
-            jsonString.value = value;
-            item.value = jsonString;
-        } else {
-            item.value = new TLRPC.TL_jsonNull();
-        }
-        item.key = "item";
-        data.value.add(item);
-        req.events.add(event);
-
-        ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> {
-
-        });
     }
 
     public final static class SubscriptionTier {

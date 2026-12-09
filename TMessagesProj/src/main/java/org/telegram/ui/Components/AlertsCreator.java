@@ -1751,7 +1751,7 @@ public class AlertsCreator {
                 Uri uri = Uri.parse(url);
                 urlFinal = Browser.replaceHostname(uri, Browser.IDN_toUnicode(uri.getHost()), null);
             } catch (Exception e) {
-                FileLog.e(e, false);
+                FileLog.e(e);
                 urlFinal = url;
             }
         } else {

@@ -48,7 +48,6 @@ import androidx.core.widget.NestedScrollView;
 public class JoinGroupAlert extends BottomSheet {
 
     public static final int ORIGINATION_OTHER = -1;
-    public static final int ORIGINATION_SPONSORED_CHAT = 0;
 
     private final String hash;
     private final BaseFragment fragment;
@@ -58,10 +57,6 @@ public class JoinGroupAlert extends BottomSheet {
     private RadialProgressView requestProgressView;
 
     public JoinGroupAlert(final Context context, TLObject obj, String group, BaseFragment parentFragment, Theme.ResourcesProvider resourcesProvider) {
-        this(context, obj, group, parentFragment, resourcesProvider, ORIGINATION_OTHER);
-    }
-
-    public JoinGroupAlert(final Context context, TLObject obj, String group, BaseFragment parentFragment, Theme.ResourcesProvider resourcesProvider, int origination) {
         super(context, false, resourcesProvider);
         setApplyBottomPadding(false);
         setApplyTopPadding(false);
@@ -164,14 +159,10 @@ public class JoinGroupAlert extends BottomSheet {
         textView.setSingleLine(true);
         textView.setEllipsize(TextUtils.TruncateAt.END);
 
-        if (chatInvite != null && origination == ORIGINATION_SPONSORED_CHAT) {
-            textView.setText(getString(R.string.ChannelPublic).toLowerCase());
-        } else {
-            textView.setText(isChannel
-                    ? getString(R.string.ChannelPrivate).toLowerCase()
-                    : getString(R.string.MegaPrivate).toLowerCase()
-            );
-        }
+        textView.setText(isChannel
+                ? getString(R.string.ChannelPrivate).toLowerCase()
+                : getString(R.string.MegaPrivate).toLowerCase()
+        );
         linearLayout.addView(textView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 10, 0, 10, hasAbout ? 0 : 20));
 
         if (hasAbout) {
@@ -369,11 +360,7 @@ public class JoinGroupAlert extends BottomSheet {
                                 openChat(chat.id, !ChatObject.isChannelAndNotMegaGroup(chat));
                             }
                         } else {
-                            if ("USER_ALREADY_PARTICIPANT".equals(error.text) && origination == ORIGINATION_SPONSORED_CHAT && chatInvite != null && chatInvite.chat != null) {
-                                openChat(chatInvite.chat.id, false);
-                            } else {
-                                AlertsCreator.processError(currentAccount, error, fragment, req);
-                            }
+                            AlertsCreator.processError(currentAccount, error, fragment, req);
                         }
                     });
                 }, ConnectionsManager.RequestFlagFailOnServerErrors);

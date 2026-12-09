@@ -1307,16 +1307,6 @@ public final class BulletinFactory {
         return Bulletin.make(containerLayout, layout, Bulletin.DURATION_SHORT);
     }
 
-    public Bulletin createAdReportedBulletin(CharSequence text) {
-        if (getContext() == null) return new Bulletin.EmptyBulletin();
-        final Bulletin.LottieLayout layout = new Bulletin.LottieLayout(getContext(), resourcesProvider);
-        layout.setAnimation(R.raw.ic_admin, "Shield");
-        layout.textView.setSingleLine(false);
-        layout.textView.setMaxLines(3);
-        layout.textView.setText(text);
-        return create(layout, Bulletin.DURATION_LONG);
-    }
-
     public boolean showForwardedBulletinWithTag(long did, int messagesCount) {
         if (!UserConfig.getInstance(UserConfig.selectedAccount).isPremium() || fragment == null) {
             return false;

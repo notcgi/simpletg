@@ -3974,7 +3974,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                                         formattedUrl = Browser.replaceHostname(uri, Browser.IDN_toUnicode(uri.getHost()), null);
                                     }
                                 } catch (Exception e) {
-                                    FileLog.e(e, false);
+                                    FileLog.e(e);
                                 }
                                 formattedUrl = URLDecoder.decode(formattedUrl.replaceAll("\\+", "%2b"), "UTF-8");
                             } catch (Exception e) {
@@ -4022,7 +4022,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                                     Uri uri = Uri.parse(formattedUrl);
                                     formattedUrl = Browser.replaceHostname(uri, Browser.IDN_toUnicode(uri.getHost()), null);
                                 } catch (Exception e) {
-                                    FileLog.e(e, false);
+                                    FileLog.e(e);
                                 }
                                 formattedUrl = URLDecoder.decode(formattedUrl.replaceAll("\\+", "%2b"), "UTF-8");
                             } catch (Exception e) {

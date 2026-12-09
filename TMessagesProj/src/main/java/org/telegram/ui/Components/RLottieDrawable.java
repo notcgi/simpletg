@@ -556,7 +556,7 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
             metaData[1] = (int) fr;
         } catch (Exception e) {
             // ignore app center, try handle by old method
-            FileLog.e(e, false);
+            FileLog.e(e);
 
             final RLottieNative lottieNative = RLottieNative.createFromFile(file.getAbsolutePath(), json, width, height, metaData, false, args.colorReplacement, shouldLimitFps, args.fitzModifier, layerColors);
             if (lottieNative != null) {

@@ -150,7 +150,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
     public static final int TYPE_BOOSTS_FOR_REPLY_ICON = 27;
     public static final int TYPE_BOOSTS_FOR_PROFILE_ICON = 28;
     public static final int TYPE_BOOSTS_FOR_CUSTOM_EMOJI_PACK = 29;
-    public static final int TYPE_BOOSTS_FOR_ADS = 30;
     public static final int TYPE_BOOSTS_FOR_AUTOTRANSLATION = 35;
     public static final int TYPE_FEATURES = 31;
     public static final int TYPE_BOOSTS_FOR_REMOVE_RESTRICTIONS = 32;
@@ -351,7 +350,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
             type == TYPE_BOOSTS_FOR_REACTIONS ||
             type == TYPE_BOOSTS_FOR_REPLY_ICON ||
             type == TYPE_BOOSTS_FOR_PROFILE_ICON ||
-            type == TYPE_BOOSTS_FOR_ADS ||
             type == TYPE_BOOSTS_FOR_AUTOTRANSLATION ||
             type == TYPE_FEATURES
         ) {
@@ -444,7 +442,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
             type == TYPE_BOOSTS_FOR_REACTIONS ||
             type == TYPE_BOOSTS_FOR_REPLY_ICON ||
             type == TYPE_BOOSTS_FOR_PROFILE_ICON ||
-            type == TYPE_BOOSTS_FOR_ADS ||
             type == TYPE_BOOSTS_FOR_AUTOTRANSLATION
         )) {
             divider = new View(context) {
@@ -628,7 +625,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
                 type == TYPE_BOOSTS_FOR_REACTIONS ||
                 type == TYPE_BOOSTS_FOR_REPLY_ICON ||
                 type == TYPE_BOOSTS_FOR_PROFILE_ICON ||
-                type == TYPE_BOOSTS_FOR_ADS ||
                 type == TYPE_BOOSTS_FOR_AUTOTRANSLATION
             ) {
                 AndroidUtilities.addToClipboard(getBoostLink());
@@ -936,7 +932,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
             type == TYPE_BOOSTS_FOR_REACTIONS ||
             type == TYPE_BOOSTS_FOR_REPLY_ICON ||
             type == TYPE_BOOSTS_FOR_PROFILE_ICON ||
-            type == TYPE_BOOSTS_FOR_ADS ||
             type == TYPE_BOOSTS_FOR_AUTOTRANSLATION
         ) {
             SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder("d ");
@@ -1092,7 +1087,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
             case TYPE_BOOSTS_FOR_REMOVE_RESTRICTIONS:
                 return getString(R.string.BoostGroup);
             case TYPE_BOOSTS_FOR_USERS:
-            case TYPE_BOOSTS_FOR_ADS:
                 return getString(isGroup() ? R.string.BoostGroup : R.string.BoostChannel);
             case TYPE_BOOSTS_FOR_POSTING:
             case TYPE_BOOSTS_FOR_COLOR:
@@ -1535,7 +1529,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
                 || type == TYPE_BOOSTS_FOR_REPLY_ICON
                 || type == TYPE_BOOSTS_FOR_PROFILE_ICON
                 || type == TYPE_BOOSTS_FOR_CUSTOM_WALLPAPER
-                || type == TYPE_BOOSTS_FOR_ADS
+                
                 || type == TYPE_BOOSTS_FOR_AUTOTRANSLATION;
     }
 
@@ -1692,11 +1686,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
                         R.string.GroupNeedBoostsForCustomEmojiPackDescription,
                         messagesController.groupEmojiStickersLevelMin
                 );
-            } else if (type == TYPE_BOOSTS_FOR_ADS) {
-                descriptionStr = LocaleController.formatString(
-                        R.string.ChannelNeedBoostsForSwitchOffAdsDescription,
-                        messagesController.channelRestrictSponsoredLevelMin
-                );
             } else if (type == TYPE_BOOSTS_FOR_AUTOTRANSLATION) {
                 descriptionStr = LocaleController.formatString(
                     R.string.ChannelNeedBoostsForAutotranslationDescription,
@@ -1830,7 +1819,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
                 type == TYPE_BOOSTS_FOR_WALLPAPER ||
                 type == TYPE_BOOSTS_FOR_CUSTOM_WALLPAPER ||
                 type == TYPE_BOOSTS_FOR_USERS ||
-                type == TYPE_BOOSTS_FOR_ADS ||
                 type == TYPE_BOOSTS_FOR_AUTOTRANSLATION ||
                 type == TYPE_BOOSTS_FOR_REACTIONS ||
                 type == TYPE_BOOSTS_FOR_REPLY_ICON ||
@@ -2030,8 +2018,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
                 } else {
                     title.setText(getBoostsTitleString());
                 }
-            } else if (type == TYPE_BOOSTS_FOR_ADS) {
-                title.setText(getBoostsTitleString());
             } else if (type == TYPE_BOOSTS_FOR_AUTOTRANSLATION) {
                 title.setText(getString(R.string.UnlockBoostChannelAutotranslation));
             } else if (type == TYPE_BOOSTS_FOR_POSTING) {
@@ -2271,11 +2257,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
                     R.string.GroupNeedBoostsForCustomEmojiPackDescription,
                     messagesController.groupEmojiStickersLevelMin
             );
-        } else if (type == TYPE_BOOSTS_FOR_ADS) {
-            descriptionStr = LocaleController.formatString(
-                    R.string.ChannelNeedBoostsForSwitchOffAdsDescription,
-                    messagesController.channelRestrictSponsoredLevelMin
-            );
         } else if (type == TYPE_BOOSTS_FOR_AUTOTRANSLATION) {
             descriptionStr = LocaleController.formatString(
                 R.string.ChannelNeedBoostsForAutotranslationDescription,
@@ -2485,7 +2466,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
             limitParams.descriptionStr = LocaleController.formatString("LimitReachedStoriesMonthly", R.string.LimitReachedStoriesMonthly, limitParams.defaultLimit, limitParams.premiumLimit);
             limitParams.descriptionStrPremium = LocaleController.formatString("LimitReachedStoriesMonthlyPremium", R.string.LimitReachedStoriesMonthlyPremium, limitParams.premiumLimit);
             limitParams.descriptionStrLocked = LocaleController.formatString("LimitReachedStoriesMonthlyPremium", R.string.LimitReachedStoriesMonthlyPremium, limitParams.defaultLimit);
-        } else if (type == TYPE_BOOSTS_FOR_POSTING || type == TYPE_BOOSTS_FOR_REMOVE_RESTRICTIONS || type == TYPE_BOOSTS_FOR_COLOR || type == TYPE_BOOSTS_FOR_PROFILE_COLOR || type == TYPE_BOOSTS_FOR_REPLY_ICON || type == TYPE_BOOSTS_FOR_PROFILE_ICON || type == TYPE_BOOSTS_FOR_EMOJI_STATUS || type == TYPE_BOOSTS_FOR_ADS || type == TYPE_BOOSTS_FOR_AUTOTRANSLATION || type == TYPE_BOOSTS_FOR_CUSTOM_EMOJI_PACK || type == TYPE_BOOSTS_FOR_WALLPAPER || type == TYPE_BOOSTS_FOR_CUSTOM_WALLPAPER || type == TYPE_BOOSTS_FOR_USERS || type == TYPE_BOOSTS_FOR_REACTIONS || type == TYPE_BOOSTS_FOR_WEAR_COLLECTIBLE) {
+        } else if (type == TYPE_BOOSTS_FOR_POSTING || type == TYPE_BOOSTS_FOR_REMOVE_RESTRICTIONS || type == TYPE_BOOSTS_FOR_COLOR || type == TYPE_BOOSTS_FOR_PROFILE_COLOR || type == TYPE_BOOSTS_FOR_REPLY_ICON || type == TYPE_BOOSTS_FOR_PROFILE_ICON || type == TYPE_BOOSTS_FOR_EMOJI_STATUS  || type == TYPE_BOOSTS_FOR_AUTOTRANSLATION || type == TYPE_BOOSTS_FOR_CUSTOM_EMOJI_PACK || type == TYPE_BOOSTS_FOR_WALLPAPER || type == TYPE_BOOSTS_FOR_CUSTOM_WALLPAPER || type == TYPE_BOOSTS_FOR_USERS || type == TYPE_BOOSTS_FOR_REACTIONS || type == TYPE_BOOSTS_FOR_WEAR_COLLECTIBLE) {
             limitParams.defaultLimit = MessagesController.getInstance(currentAccount).storiesSentMonthlyLimitDefault;
             limitParams.premiumLimit = MessagesController.getInstance(currentAccount).storiesSentMonthlyLimitPremium;
             limitParams.icon = R.drawable.filled_limit_boost;
@@ -2555,7 +2536,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
             type == TYPE_BOOSTS_FOR_WEAR_COLLECTIBLE ||
             type == TYPE_BOOSTS_FOR_CUSTOM_EMOJI_PACK ||
             type == TYPE_BOOSTS_FOR_REACTIONS ||
-            type == TYPE_BOOSTS_FOR_ADS ||
             type == TYPE_BOOSTS_FOR_AUTOTRANSLATION
         ) {
             if (type != TYPE_BOOSTS_FOR_USERS || ChatObject.hasAdminRights(getChat())) {
@@ -2761,7 +2741,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
                 maxlvl = Math.max(maxlvl, m.channelEmojiStatusLevelMin);
                 maxlvl = Math.max(maxlvl, m.channelWallpaperLevelMin);
                 maxlvl = Math.max(maxlvl, m.channelCustomWallpaperLevelMin);
-                maxlvl = Math.max(maxlvl, m.channelRestrictSponsoredLevelMin);
                 maxlvl = Math.max(maxlvl, m.channelAutotranslationLevelMin);
             }
         }
@@ -2819,9 +2798,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
         }
         if ((!isGroup && level >= m.channelCustomWallpaperLevelMin) || (isGroup && level >= m.groupCustomWallpaperLevelMin)) {
             list.add(BoostFeature.of(R.drawable.menu_feature_custombg, isGroup ? R.string.BoostFeatureCustomBackgroundGroup : R.string.BoostFeatureCustomBackground));
-        }
-        if ((!isGroup && level >= m.channelRestrictSponsoredLevelMin)) {
-            list.add(BoostFeature.of(R.drawable.menu_feature_noads, R.string.BoostFeatureSwitchOffAds));
         }
         Collections.reverse(list);
         return list;
