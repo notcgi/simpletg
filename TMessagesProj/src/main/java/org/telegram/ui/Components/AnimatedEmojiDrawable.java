@@ -980,13 +980,24 @@ public class AnimatedEmojiDrawable extends Drawable {
             return isDefaultStatusEmojiCached;
         }
         if (document != null) {
-            TLRPC.InputStickerSet set = MessageObject.getInputStickerSet(document);
-            return isDefaultStatusEmojiCached = (
-                    set instanceof TLRPC.TL_inputStickerSetEmojiDefaultStatuses ||
-                    set instanceof TLRPC.TL_inputStickerSetID && (set.id == 773947703670341676L || set.id == 2964141614563343L)
-            );
+            return isDefaultStatusEmojiCached = isDefaultStatusEmoji(document);
         }
         return false;
+    }
+
+    public static boolean isDefaultStatusEmoji(TLRPC.Document document) {
+        if (document == null) {
+            return false;
+        }
+        TLRPC.InputStickerSet set = MessageObject.getInputStickerSet(document);
+        return (
+                set instanceof TLRPC.TL_inputStickerSetEmojiDefaultStatuses ||
+                set instanceof TLRPC.TL_inputStickerSetID && (set.id == 773947703670341676L || set.id == 2964141614563343L)
+        );
+    }
+
+    public static boolean isMonochromeStatusEmoji(TLRPC.Document document) {
+        return document != null && (MessageObject.isTextColorEmoji(document) || isDefaultStatusEmoji(document));
     }
 
     public static boolean isDefaultStatusEmoji(Drawable drawable) {

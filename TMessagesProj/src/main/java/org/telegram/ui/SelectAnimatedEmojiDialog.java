@@ -265,6 +265,31 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         updateRows(false, false);
     }
 
+    private boolean monochromeOnly;
+
+    public void setMonochromeOnly(boolean monochromeOnly) {
+        this.monochromeOnly = monochromeOnly;
+        updateRows(false, false);
+    }
+
+    private boolean isMonochromeDocumentId(long documentId) {
+        TLRPC.Document document = AnimatedEmojiDrawable.findDocument(currentAccount, documentId);
+        return document != null && AnimatedEmojiDrawable.isMonochromeStatusEmoji(document);
+    }
+
+    private ArrayList<TLRPC.Document> filterMonochromeDocuments(ArrayList<TLRPC.Document> documents) {
+        ArrayList<TLRPC.Document> filtered = new ArrayList<>();
+        if (documents != null) {
+            for (int i = 0; i < documents.size(); ++i) {
+                TLRPC.Document document = documents.get(i);
+                if (document != null && AnimatedEmojiDrawable.isMonochromeStatusEmoji(document)) {
+                    filtered.add(document);
+                }
+            }
+        }
+        return filtered;
+    }
+
     public void invalidateSearchBox() {
         searchBox.invalidate();
     }
@@ -1819,9 +1844,15 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                         }
                     }
                     for (long documentId : documentIds) {
+                        if (monochromeOnly && !isMonochromeDocumentId(documentId)) {
+                            continue;
+                        }
                         searchResult.add(ReactionsLayoutInBubble.VisibleReaction.fromCustomEmoji(documentId));
                     }
                     for (String emoji : emojis) {
+                        if (monochromeOnly) {
+                            continue;
+                        }
                         searchResult.add(ReactionsLayoutInBubble.VisibleReaction.fromEmojicon(emoji));
                     }
                     searchSets.addAll(sets);
@@ -2066,8 +2097,12 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                                 if (set == null || set.set == null || set.set.title == null || set.documents == null || addedSets.contains(set.set.id)) continue;
                                 final String title = translitSafe(set.set.title);
                                 if (title.startsWith(q) || title.contains(sq)) {
+                                    ArrayList<TLRPC.Document> documents = monochromeOnly ? filterMonochromeDocuments(set.documents) : set.documents;
+                                    if (monochromeOnly && documents.isEmpty()) {
+                                        continue;
+                                    }
                                     sets.add(new SetTitleDocument(title));
-                                    sets.addAll(set.documents);
+                                    sets.addAll(documents);
                                     addedSets.add(set.set.id);
                                 }
                             }
@@ -2091,6 +2126,10 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                                         documents = set.covers;
                                     }
                                     if (documents == null || documents.size() == 0) continue;
+                                    if (monochromeOnly) {
+                                        documents = filterMonochromeDocuments(documents);
+                                        if (documents.isEmpty()) continue;
+                                    }
                                     sets.add(new SetTitleDocument(set.set.title));
                                     sets.addAll(documents);
                                     addedSets.add(set.set.id);
@@ -3908,18 +3947,25 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                     defaultEmojiStatuses = MediaDataController.getInstance(currentAccount).getDefaultChannelEmojiStatuses();
                 }
                 final int maxrecentlen = SPAN_COUNT_FOR_EMOJI * (RECENT_MAX_LINES + 8);
-                if (defaultSet.documents != null && !defaultSet.documents.isEmpty()) {
+                if (!monochromeOnly && defaultSet.documents != null && !defaultSet.documents.isEmpty()) {
                     for (int i = 0; i < Math.min(SPAN_COUNT_FOR_EMOJI - 1, defaultSet.documents.size()); ++i) {
-                        recent.add(new AnimatedEmojiSpan(defaultSet.documents.get(i), null));
+                        TLRPC.Document document = defaultSet.documents.get(i);
+                        if (monochromeOnly && !AnimatedEmojiDrawable.isMonochromeStatusEmoji(document)) {
+                            continue;
+                        }
+                        recent.add(new AnimatedEmojiSpan(document, null));
                         if (recent.size() + (includeEmpty ? 1 : 0) >= maxrecentlen) {
                             break;
                         }
                     }
                 }
-                if ((type == TYPE_EMOJI_STATUS || type == TYPE_EMOJI_STATUS_TOP) && recentEmojiStatuses != null && !recentEmojiStatuses.isEmpty()) {
+                if (!monochromeOnly && (type == TYPE_EMOJI_STATUS || type == TYPE_EMOJI_STATUS_TOP) && recentEmojiStatuses != null && !recentEmojiStatuses.isEmpty()) {
                     for (TLRPC.EmojiStatus emojiStatus : recentEmojiStatuses) {
                         Long did = UserObject.getEmojiStatusDocumentId(emojiStatus);
                         if (did == null) {
+                            continue;
+                        }
+                        if (monochromeOnly && !isMonochromeDocumentId(did)) {
                             continue;
                         }
                         boolean foundDuplicate = false;
@@ -3937,11 +3983,17 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                         }
                     }
                 }
-                if (defaultEmojiStatuses != null && !defaultEmojiStatuses.isEmpty()) {
+                if (!monochromeOnly && defaultEmojiStatuses != null && !defaultEmojiStatuses.isEmpty()) {
                     for (TLRPC.EmojiStatus emojiStatus : defaultEmojiStatuses) {
                         Long did = UserObject.getEmojiStatusDocumentId(emojiStatus);
                         if (did == null) {
                             continue;
+                        }
+                        if (monochromeOnly) {
+                            TLRPC.Document document = AnimatedEmojiDrawable.findDocument(currentAccount, did);
+                            if (document != null && !AnimatedEmojiDrawable.isMonochromeStatusEmoji(document)) {
+                                continue;
+                            }
                         }
                         boolean foundDuplicate = false;
                         for (int i = 0; i < recent.size(); ++i) {
@@ -3981,7 +4033,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
             }
         }
         gifts.clear();
-        if (type == TYPE_EMOJI_STATUS || type == TYPE_EMOJI_STATUS_TOP || type == TYPE_EMOJI_STATUS_CHANNEL || type == TYPE_EMOJI_STATUS_CHANNEL_TOP) {
+        if (!monochromeOnly && (type == TYPE_EMOJI_STATUS || type == TYPE_EMOJI_STATUS_TOP || type == TYPE_EMOJI_STATUS_CHANNEL || type == TYPE_EMOJI_STATUS_CHANNEL_TOP)) {
             final StarsController.GiftsList profileGifts = StarsController.getInstance(currentAccount).getProfileGiftsList(getDialogId());
             profileGifts.load();
             final ArrayList<TL_stars.TL_starGiftUnique> uniqueGifts = new ArrayList<>();
@@ -4004,6 +4056,8 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
             } else {
                 emojiTabs.showGifts(false);
             }
+        } else if (monochromeOnly && (type == TYPE_EMOJI_STATUS || type == TYPE_EMOJI_STATUS_TOP || type == TYPE_EMOJI_STATUS_CHANNEL || type == TYPE_EMOJI_STATUS_CHANNEL_TOP)) {
+            emojiTabs.showGifts(false);
         }
         if (type == TYPE_STICKER_SET_EMOJI) {
             for (String[] section : EmojiData.dataColored) {
@@ -4027,6 +4081,10 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                     continue;
                 }
                 if ((set.set.emojis || showStickers) && !installedEmojiSets.contains(set.set.id)) {
+                    ArrayList<TLRPC.Document> packDocuments = monochromeOnly ? filter(filterMonochromeDocuments(set.documents), restricted) : filter(set.documents, restricted);
+                    if (monochromeOnly && packDocuments.isEmpty()) {
+                        continue;
+                    }
                     positionToSection.put(totalCount, packs.size());
                     sectionToPosition.put(packs.size(), totalCount);
                     totalCount++;
@@ -4042,7 +4100,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                         pack.free = !MessageObject.isPremiumEmojiPack(set);
                     }
                     pack.set = set.set;
-                    pack.documents = filter(set.documents, restricted);
+                    pack.documents = packDocuments;
                     pack.index = packs.size();
                     packs.add(pack);
                     totalCount += pack.documents.size();
@@ -4098,6 +4156,11 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                     continue;
                 }
 
+                ArrayList<TLRPC.Document> packDocuments = monochromeOnly ? filter(filterMonochromeDocuments(documents), restricted) : filter(documents, restricted);
+                if (monochromeOnly && packDocuments.isEmpty()) {
+                    continue;
+                }
+
                 positionToSection.put(totalCount, packs.size());
                 sectionToPosition.put(packs.size(), totalCount);
                 totalCount++;
@@ -4113,7 +4176,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                     pack.free = !isPremiumPack;
                 }
                 pack.set = set;
-                pack.documents = filter(documents, restricted);
+                pack.documents = packDocuments;
                 pack.index = packs.size();
                 pack.expanded = expandedEmojiSets.contains(pack.set.id);
 
