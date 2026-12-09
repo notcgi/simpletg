@@ -272,7 +272,9 @@ def getProps(String propName) {
         return "";
     }
 }
-apply plugin: 'com.google.gms.google-services'
+// Not applied here: the library namespace (org.telegram.messenger) has no client in
+// google-services.json (simpletg-only); the app module applies the plugin and generates
+// the Firebase resources with the org.simpletg.messenger applicationId.
 
 task checkVisibility {
     doFirst {
