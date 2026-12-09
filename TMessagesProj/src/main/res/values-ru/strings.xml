@@ -263,4 +263,6 @@
     <string name="RemindTodayAt">\'Отправить сегодня в\' HH:mm</string>
     <string name="RemindDayAt">\'Отправить\' d MMM \'в\' HH:mm</string>
     <string name="RemindDayYearAt">\'Напомнить\' d MMM yyyy \'в\' HH:mm</string>
+    <string name="ExportChatJson">Экспорт чата в JSON</string>
+    <string name="ExportChatJsonDone">Экспортировано сообщений: %1$d</string>
 </resources>
