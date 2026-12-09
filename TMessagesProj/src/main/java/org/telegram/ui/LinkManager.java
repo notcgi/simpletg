@@ -769,19 +769,7 @@ public class LinkManager {
                 }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin));
                 return true;
             }
-            if (!TextUtils.isEmpty(third) && "passkey".equalsIgnoreCase(second)) {
-                init();
-                setRequestId(getConnectionsManager().sendRequestTyped(new TL_account.getPasskeys(), AndroidUtilities::runOnUIThread, (passkeys, error) -> {
-                    done();
-                    if (passkeys == null) return;
 
-                    presentFragment(new PasskeysActivity(passkeys.passkeys));
-
-                    if ("create".equalsIgnoreCase(third))
-                        scrollTo("addPasskeyRow");
-                }));
-                return true;
-            }
             if (!TextUtils.isEmpty(third) && "auto-delete".equalsIgnoreCase(second) && getUserConfig().getGlobalTTl() >= 0) {
                 presentFragment(new AutoDeleteMessagesActivity());
 //                // TODO
@@ -867,8 +855,6 @@ public class LinkManager {
                 scrollTo("passcodeRow");
             if ("2sv".equalsIgnoreCase(second))
                 scrollTo("passwordRow");
-            if ("passkey".equalsIgnoreCase(second))
-                scrollTo("passkeysRow");
             if ("auto-delete".equalsIgnoreCase(second))
                 scrollTo("autoDeleteMesages");
             if ("login-email".equalsIgnoreCase(second))

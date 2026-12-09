@@ -135,9 +135,7 @@ public class PremiumFeatureBottomSheet extends BottomSheet implements Notificati
             }
         };
 
-        if (business || startType == PremiumPreviewFragment.PREMIUM_FEATURE_FOLDER_TAGS) {
-            PremiumPreviewFragment.fillBusinessFeaturesList(premiumFeatures, currentAccount, false);
-            PremiumPreviewFragment.fillBusinessFeaturesList(premiumFeatures, currentAccount, true);
+        if (startType == PremiumPreviewFragment.PREMIUM_FEATURE_FOLDER_TAGS) {
         } else {
             PremiumPreviewFragment.fillPremiumFeaturesList(premiumFeatures, currentAccount, false);
         }

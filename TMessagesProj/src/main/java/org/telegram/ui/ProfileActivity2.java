@@ -64,8 +64,6 @@ import org.telegram.ui.ActionBar.BackDrawable;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Business.ProfileHoursCell;
-import org.telegram.ui.Business.ProfileLocationCell;
 import org.telegram.ui.Cells.TextDetailCell;
 import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.AvatarDrawable;
@@ -506,16 +504,6 @@ public class ProfileActivity2 extends BaseFragment implements
                     }
 
                     items.add(TextDetailCell.Factory.of(ID_BIRTHDAY, text, getString(today ? R.string.ProfileBirthdayToday : R.string.ProfileBirthday)));
-                }
-                if (userInfo.business_work_hours != null) {
-                    items.add(ProfileHoursCell.Factory.of(ID_BIZ_HOURS, userInfo.business_work_hours, hoursExpanded, hoursShownMine, v -> {
-                        hoursShownMine = !hoursShownMine;
-                        if (!hoursExpanded) hoursExpanded = true;
-                        listView.adapter.update(true);
-                    }));
-                }
-                if (userInfo.business_location != null) {
-                    items.add(ProfileLocationCell.Factory.of(ID_BIZ_LOCATION, userInfo.business_location));
                 }
                 if (userInfo.note != null) {
 

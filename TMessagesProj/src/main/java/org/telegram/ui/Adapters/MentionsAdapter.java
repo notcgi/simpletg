@@ -55,7 +55,6 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_bots;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Business.QuickRepliesActivity;
 import org.telegram.ui.Business.QuickRepliesController;
 import org.telegram.ui.Cells.BotSwitchCell;
 import org.telegram.ui.Cells.ContextLinkCell;
@@ -1939,7 +1938,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
                 view = textView;
                 break;
             case 5:
-                view = new QuickRepliesActivity.QuickReplyView(mContext, false, resourcesProvider);
+                view = new android.widget.FrameLayout(mContext);
                 break;
             case 6:
                 view = new HashtagHint(mContext, stories, resourcesProvider);
@@ -1990,9 +1989,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
                 }
             }
         } else if (type == 5) {
-            QuickRepliesActivity.QuickReplyView cell = (QuickRepliesActivity.QuickReplyView) holder.itemView;
-            if (quickReplies != null && position >= 0 && position < quickReplies.size()) {
-                cell.set(quickReplies.get(position), quickRepliesQuery, USE_DIVIDERS && (position + 1) < getItemCount());
+            if (false) {
             }
         } else if (searchResultBotContext != null) {
             boolean hasTop = searchResultBotContextSwitch != null || searchResultBotWebViewSwitch != null;

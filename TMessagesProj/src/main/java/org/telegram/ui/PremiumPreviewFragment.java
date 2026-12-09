@@ -82,16 +82,8 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.EdgeToEdgeSupportMode;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeDescription;
-import org.telegram.ui.Business.AwayMessagesActivity;
 import org.telegram.ui.Business.BusinessChatbotController;
-import org.telegram.ui.Business.BusinessIntroActivity;
-import org.telegram.ui.Business.BusinessLinksActivity;
 import org.telegram.ui.Business.BusinessLinksController;
-import org.telegram.ui.Business.ChatbotsActivity;
-import org.telegram.ui.Business.GreetMessagesActivity;
-import org.telegram.ui.Business.LocationActivity;
-import org.telegram.ui.Business.OpeningHoursActivity;
-import org.telegram.ui.Business.QuickRepliesActivity;
 import org.telegram.ui.Business.QuickRepliesController;
 import org.telegram.ui.Business.TimezonesController;
 import org.telegram.ui.Cells.HeaderCell;
@@ -541,8 +533,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
         if (type == FEATURES_PREMIUM) {
             fillPremiumFeaturesList(premiumFeatures, currentAccount, false);
         } else {
-            fillBusinessFeaturesList(premiumFeatures, currentAccount, false);
-            fillBusinessFeaturesList(morePremiumFeatures, currentAccount, true);
 
             // preload
             QuickRepliesController.getInstance(currentAccount).load();
@@ -833,50 +823,7 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
             if (view instanceof PremiumFeatureCell) {
                 PremiumFeatureCell cell = (PremiumFeatureCell) view;
 
-                if (type == FEATURES_BUSINESS && getUserConfig().isPremium()) {
-                    if (cell.data.type == PREMIUM_FEATURE_BUSINESS_LOCATION) {
-                        presentFragment(new LocationActivity());
-                    } else if (cell.data.type == PREMIUM_FEATURE_BUSINESS_GREETING_MESSAGES) {
-                        presentFragment(new GreetMessagesActivity());
-                    } else if (cell.data.type == PREMIUM_FEATURE_BUSINESS_AWAY_MESSAGES) {
-                        presentFragment(new AwayMessagesActivity());
-                    } else if (cell.data.type == PREMIUM_FEATURE_BUSINESS_OPENING_HOURS) {
-                        presentFragment(new OpeningHoursActivity());
-                    } else if (cell.data.type == PREMIUM_FEATURE_BUSINESS_CHATBOTS) {
-                        presentFragment(new ChatbotsActivity());
-                    } else if (cell.data.type == PREMIUM_FEATURE_BUSINESS_QUICK_REPLIES) {
-                        presentFragment(new QuickRepliesActivity());
-                    } else if (cell.data.type == PREMIUM_FEATURE_STORIES) {
-                        Bundle args = new Bundle();
-                        args.putLong("dialog_id", UserConfig.getInstance(currentAccount).getClientUserId());
-                        args.putInt("type", MediaActivity.TYPE_STORIES);
-                        presentFragment(new MediaActivity(args, null));
-                    } else if (cell.data.type == PREMIUM_FEATURE_EMOJI_STATUS) {
-                        showSelectStatusDialog(cell, UserObject.getEmojiStatusDocumentId(getUserConfig().getCurrentUser()), (documentId, until) -> {
-                            final TLRPC.EmojiStatus emojiStatus;
-                            if (documentId == null) {
-                                emojiStatus = new TLRPC.TL_emojiStatusEmpty();
-                            } else {
-                                final TLRPC.TL_emojiStatus status = new TLRPC.TL_emojiStatus();
-                                status.document_id = documentId;
-                                if (until != null) {
-                                    status.flags |= 1;
-                                    status.until = until;
-                                }
-                                emojiStatus = status;
-                            }
-                            getMessagesController().updateEmojiStatus(emojiStatus);
-                            cell.setEmoji(documentId == null ? 0 : documentId, true);
-                        });
-                    } else if (cell.data.type == PREMIUM_FEATURE_FOLDER_TAGS) {
-                        presentFragment(new FiltersSetupActivity().highlightTags());
-                    } else if (cell.data.type == PREMIUM_FEATURE_BUSINESS_INTRO) {
-                        presentFragment(new BusinessIntroActivity());
-                    } else if (cell.data.type == PREMIUM_FEATURE_BUSINESS_CHAT_LINKS) {
-                        presentFragment(new BusinessLinksActivity());
-                    }
-                    return;
-                }
+
 
                 SubscriptionTier tier = selectedTierIndex < 0 || selectedTierIndex >= subscriptionTiers.size() ? null : subscriptionTiers.get(selectedTierIndex);
                 showDialog(new PremiumFeatureBottomSheet(PremiumPreviewFragment.this, getContext(), currentAccount, type == FEATURES_BUSINESS, cell.data.type, false, tier));
@@ -976,7 +923,6 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
         premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_WALLPAPER, R.drawable.premium_wallpaper, getString(R.string.PremiumPreviewWallpaper), getString(R.string.PremiumPreviewWallpaperDescription)));
         premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_NAME_COLOR, R.drawable.premium_colors, getString(R.string.PremiumPreviewProfileColor), getString(R.string.PremiumPreviewProfileColorDescription)));
         premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_LAST_SEEN, R.drawable.menu_premium_seen, getString(R.string.PremiumPreviewLastSeen), getString(R.string.PremiumPreviewLastSeenDescription)));
-        premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_BUSINESS, R.drawable.filled_premium_business, getString(R.string.TelegramBusiness), getString(R.string.PremiumPreviewBusinessDescription)));
         premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_MESSAGE_EFFECTS, R.drawable.menu_premium_effects, getString(R.string.PremiumPreviewEffects), getString(R.string.PremiumPreviewEffectsDescription)));
         premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_TODO, R.drawable.msg_premium_icons, getString(R.string.PremiumPreviewTodo), getString(R.string.PremiumPreviewTodoDescription)));
         premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_SHARING_DISABLE, R.drawable.filled_sharing_off2_24, getString(R.string.PremiumPreviewSharingDisable), getString(R.string.PremiumPreviewSharingDisableDescription)));
@@ -999,39 +945,7 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
         });
     }
 
-    public static void fillBusinessFeaturesList(ArrayList<PremiumFeatureData> premiumFeatures, int currentAccount, boolean additional) {
-        MessagesController messagesController = MessagesController.getInstance(currentAccount);
 
-        if (!additional) {
-            premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_BUSINESS_LOCATION, R.drawable.filled_location, getString(R.string.PremiumBusinessLocation), getString(R.string.PremiumBusinessLocationDescription)));
-            premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_BUSINESS_OPENING_HOURS, R.drawable.filled_premium_hours, getString(R.string.PremiumBusinessOpeningHours), getString(R.string.PremiumBusinessOpeningHoursDescription)));
-            premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_BUSINESS_QUICK_REPLIES, R.drawable.filled_open_message, getString(R.string.PremiumBusinessQuickReplies), getString(R.string.PremiumBusinessQuickRepliesDescription)));
-            premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_BUSINESS_GREETING_MESSAGES, R.drawable.premium_status, getString(R.string.PremiumBusinessGreetingMessages), getString(R.string.PremiumBusinessGreetingMessagesDescription)));
-            premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_BUSINESS_AWAY_MESSAGES, R.drawable.filled_premium_away, getString(R.string.PremiumBusinessAwayMessages), getString(R.string.PremiumBusinessAwayMessagesDescription)));
-            premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_BUSINESS_CHATBOTS, R.drawable.filled_premium_bots, getString(R.string.PremiumBusinessChatbots2), getString(R.string.PremiumBusinessChatbotsDescription)));
-            premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_BUSINESS_CHAT_LINKS, R.drawable.filled_premium_chatlink, getString(R.string.PremiumBusinessChatLinks), getString(R.string.PremiumBusinessChatLinksDescription)));
-            premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_BUSINESS_INTRO, R.drawable.filled_premium_intro, getString(R.string.PremiumBusinessIntro), getString(R.string.PremiumBusinessIntroDescription)));
-        } else {
-            premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_EMOJI_STATUS, R.drawable.filled_premium_status2, getString(R.string.PremiumPreviewBusinessEmojiStatus), getString(R.string.PremiumPreviewBusinessEmojiStatusDescription)));
-            premiumFeatures.add(new PremiumFeatureData(PREMIUM_FEATURE_FOLDER_TAGS, R.drawable.premium_tags, getString(R.string.PremiumPreviewFolderTags), getString(R.string.PremiumPreviewFolderTagsDescription)));
-            // Stories removed: do not list business Stories feature.
-        }
-
-        if (messagesController.businessFeaturesTypesToPosition.size() > 0) {
-            for (int i = 0; i < premiumFeatures.size(); i++) {
-                if (messagesController.businessFeaturesTypesToPosition.get(premiumFeatures.get(i).type, -1) == -1 && !BuildVars.DEBUG_VERSION) {
-                    premiumFeatures.remove(i);
-                    i--;
-                }
-            }
-        }
-
-        Collections.sort(premiumFeatures, (o1, o2) -> {
-            int type1 = messagesController.businessFeaturesTypesToPosition.get(o1.type, Integer.MAX_VALUE);
-            int type2 = messagesController.businessFeaturesTypesToPosition.get(o2.type, Integer.MAX_VALUE);
-            return type1 - type2;
-        });
-    }
 
     public static CharSequence applyNewSpan(String str) {
         return applyNewSpan(str, -1);

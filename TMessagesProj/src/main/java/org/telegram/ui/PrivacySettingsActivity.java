@@ -86,7 +86,6 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
     private LinearLayoutManager layoutManager;
 
     private TL_account.Password currentPassword;
-    public ArrayList<TL_account.Passkey> currentPasskeys;
 
     private int privacySectionRow;
     @Keep
@@ -195,7 +194,6 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
 
         updateRows();
         loadPasswordSettings();
-        loadPasskeys();
 
         getNotificationCenter().addObserver(this, NotificationCenter.privacyRulesUpdated);
         getNotificationCenter().addObserver(this, NotificationCenter.blockedUsersDidLoad);
@@ -487,13 +485,6 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     }
                     presentFragment(new TwoStepVerificationSetupActivity(type, currentPassword));
                 }
-            } else if (position == passkeysRow) {
-                if (!BuildVars.SUPPORTS_PASSKEYS) return;
-                if (currentPasskeys != null && currentPasskeys.size() > 0) {
-                    presentFragment(new PasskeysActivity(currentPasskeys));
-                } else {
-                    PasskeysActivity.showLearnSheet(context, currentAccount, resourceProvider, true);
-                }
             } else if (position == passcodeRow) {
                 presentFragment(PasscodeActivity.determineOpenFragment());
             } else if (position == secretWebpageRow) {
@@ -713,9 +704,6 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         passwordRow = rowCount++;
         autoDeleteMesages = rowCount++;
         passcodeRow = rowCount++;
-        if (getMessagesController().config.settingsDisplayPasskeys.get() && BuildVars.SUPPORTS_PASSKEYS) {
-            passkeysRow = rowCount++;
-        }
         if (currentPassword != null ? currentPassword.login_email_pattern != null : SharedConfig.hasEmailLogin) {
             emailLoginRow = rowCount++;
         } else {
@@ -852,14 +840,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         }, ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin);
     }
 
-    private void loadPasskeys() {
-        getConnectionsManager().sendRequestTyped(new TL_account.getPasskeys(), AndroidUtilities::runOnUIThread, (passkeys, error) -> {
-            if (passkeys != null) {
-                currentPasskeys = passkeys.passkeys;
-                updateRows();
-            }
-        });
-    }
+
 
     public static String formatRulesString(AccountInstance accountInstance, int rulesType) {
         final ArrayList<TLRPC.PrivacyRule> privacyRules = accountInstance.getContactsController().getPrivacyRules(rulesType);
@@ -1348,18 +1329,6 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                             value = getString(R.string.PasswordOff);
                         }
                         textCell2.setTextAndValueAndIcon(getString(R.string.TwoStepVerification), value, true, icon, true);
-                    } else if (position == passkeysRow) {
-                        value = "";
-                        if (currentPasskeys == null) {
-                            showLoading = true;
-                        } else if (currentPasskeys.size() == 1 && textCell2.valueTextView.getPaint().measureText(currentPasskeys.get(0).name) < AndroidUtilities.displaySize.x / 3f) {
-                            value = currentPasskeys.get(0).name;
-                        } else if (currentPasskeys.size() > 0) {
-                            value = currentPasskeys.size() + "";
-                        } else {
-                            value = getString(R.string.PasswordOff);
-                        }
-                        textCell2.setTextAndValueAndIcon(getString(R.string.Passkey), value, true, R.drawable.msg2_permissions, true);
                     } else if (position == passcodeRow) {
                         int icon;
                         if (SharedConfig.passcodeHash.length() != 0) {

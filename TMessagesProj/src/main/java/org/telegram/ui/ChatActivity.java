@@ -228,13 +228,8 @@ import org.telegram.ui.ActionBar.theme.ThemeKey;
 import org.telegram.ui.Adapters.FiltersView;
 import org.telegram.ui.Adapters.MentionsAdapter;
 import org.telegram.ui.Adapters.MessagesSearchAdapter;
-import org.telegram.ui.Business.BusinessBotButton;
-import org.telegram.ui.Business.BusinessLinksActivity;
 import org.telegram.ui.Business.BusinessLinksController;
-import org.telegram.ui.Business.BusinessLinksEmptyView;
-import org.telegram.ui.Business.QuickRepliesActivity;
 import org.telegram.ui.Business.QuickRepliesController;
-import org.telegram.ui.Business.QuickRepliesEmptyView;
 import org.telegram.ui.Cells.BaseCell;
 import org.telegram.ui.Cells.BotAskCell;
 import org.telegram.ui.Cells.BotHelpCell;
@@ -500,8 +495,6 @@ public class ChatActivity extends BaseFragment implements
     private LinearLayout emptyViewContent;
     private ChatGreetingsView greetingsViewContainer;
     private ChatActionCell greetingsInfo;
-    private QuickRepliesEmptyView quickRepliesEmptyView;
-    private BusinessLinksEmptyView businessLinksEmptyView;
     private ViewPositionWatcher viewPositionWatcher;
     public ChatActivityFragmentView contentView;
     private ChatBigEmptyView bigEmptyView;
@@ -561,8 +554,6 @@ public class ChatActivity extends BaseFragment implements
     private TranslateButton translateButton;
     private TextView addProfilePictureButton;
     public TopicsTabsView topicsTabs;
-    @Nullable
-    private BusinessBotButton bizBotButton;
     @Nullable
     private LinkSpanDrawable.LinksTextView emojiStatusSpamHint;
     @Nullable
@@ -2850,17 +2841,7 @@ public class ChatActivity extends BaseFragment implements
             dialog_id = DialogObject.makeEncryptedDialogId(encId);
             maxMessageId[0] = maxMessageId[1] = Integer.MIN_VALUE;
             minMessageId[0] = minMessageId[1] = Integer.MAX_VALUE;
-        } else if (chatMode == MODE_EDIT_BUSINESS_LINK) {
-            String businessLinkArgument = arguments.getString("business_link");
-            if (businessLinkArgument == null) {
-                return false;
-            }
-            businessLink = BusinessLinksController.getInstance(currentAccount).findLink(businessLinkArgument);
-            if (businessLink == null) {
-                return false;
-            }
-            forceEmptyHistory();
-        } else if (chatMode == MODE_SEARCH) {
+        }  else if (chatMode == MODE_SEARCH) {
             searchType = arguments.getInt("searchType", 0);
             searchingHashtag = arguments.getString("searchHashtag", null);
             searchingQuery = searchingHashtag;
@@ -3950,13 +3931,7 @@ public class ChatActivity extends BaseFragment implements
                     updateVisibleRows();
                 } else if (id == edit_quick_reply) {
                     QuickRepliesController.QuickReply currentQuickReply = QuickRepliesController.getInstance(currentAccount).findReply(getQuickReplyId());
-                    QuickRepliesActivity.openRenameReplyAlert(getContext(), currentAccount, quickReplyShortcut, currentQuickReply, getResourceProvider(), false, name -> {
-                        if (currentQuickReply != null) {
-                            QuickRepliesController.getInstance(currentAccount).renameReply(currentQuickReply.id, name);
-                        }
-                        quickReplyShortcut = name;
-                        avatarContainer.setTitle(name);
-                    });
+
                 } else if (id == chat_menu_attach) {
                     ActionBarMenuSubItem attach = new ActionBarMenuSubItem(context, false, true, true, getResourceProvider());
                     attach.setTextAndIcon(LocaleController.getString(R.string.AttachMenu), R.drawable.input_attach);
@@ -4064,7 +4039,6 @@ public class ChatActivity extends BaseFragment implements
                         shareTask.run();
                     }
                 } else if (id == rename_business_link) {
-                    BusinessLinksActivity.openRenameAlert(getContext(), currentAccount, businessLink, resourceProvider, false);
                 } else if (id == delete_business_link) {
                     AlertDialog dialog = new AlertDialog.Builder(getContext(), getResourceProvider())
                             .setTitle(getString(R.string.BusinessLinksDeleteTitle))
@@ -7162,7 +7136,6 @@ public class ChatActivity extends BaseFragment implements
         translateButton = null;
         addProfilePictureButton = null;
         topicsTabs = null;
-        bizBotButton = null;
 
         // topButtonsLayout = new ChatActivitySideControlsButtonsLayout(context, resourceProvider, blurredBackgroundColorProvider, glassBackgroundDrawableFactory);
         // topButtonsLayout.setOnClickListener(this::onSideControlButtonOnClick);
@@ -10234,20 +10207,7 @@ public class ChatActivity extends BaseFragment implements
         });
     }
 
-    private void createBizBotButton() {
-        if (bizBotButton != null || getContext() == null) {
-            return;
-        }
 
-        createTopPanel();
-        if (topChatPanelView == null || topPanelLayout == null) {
-            return;
-        }
-        bizBotButton = new BusinessBotButton(getContext(), this, themeDelegate);
-        topPanelLayout.addView(bizBotButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
-        topPanelLayout.setPriority(bizBotButton, 7);
-        topPanelLayout.setDebugName(bizBotButton, "bot biz");
-    }
 
     private void createUndoView() {
         if (undoView != null || getContext() == null) {
@@ -28935,17 +28895,7 @@ public class ChatActivity extends BaseFragment implements
                 return;
             }
         }
-        if (showBizBot) {
-            createBizBotButton();
-            if (bizBotButton != null) {
-                bizBotButton.set(
-                    did,
-                    preferences.getLong("dialog_botid" + did, 0),
-                    preferences.getString("dialog_boturl" + did, null),
-                    preferences.getInt("dialog_botflags" + did, 0)
-                );
-            }
-        }
+
         if (showTranslate) {
             createTranslateButton();
             if (translateButton != null) {
@@ -28970,7 +28920,6 @@ public class ChatActivity extends BaseFragment implements
         if (topPanelLayout != null) {
             topPanelLayout.setViewVisible(restartTopicButton, showRestartTopic1, animated);
             topPanelLayout.setViewVisible(translateButton, showTranslate, animated);
-            topPanelLayout.setViewVisible(bizBotButton, showBizBot, animated);
             topPanelLayout.setViewVisible(addProfilePictureButton, showAddProfilePicture, animated);
         }
 
@@ -32039,16 +31988,7 @@ public class ChatActivity extends BaseFragment implements
             emptyView.setTypeface(AndroidUtilities.bold());
             emptyView.setPadding(AndroidUtilities.dp(10), AndroidUtilities.dp(2), AndroidUtilities.dp(10), AndroidUtilities.dp(3));
             emptyViewContainer.addView(emptyView, new FrameLayout.LayoutParams(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
-        } else if (isQuickRepliesOrWelcomeMessagesMode()) {
-            quickRepliesEmptyView = new QuickRepliesEmptyView(getContext(), chatMode, dialog_id, threadMessageId, quickReplyShortcut, getResourceProvider());
-            quickRepliesEmptyView.setBackground(Theme.createServiceDrawable(AndroidUtilities.dp(24), quickRepliesEmptyView, contentView, getThemedPaint(Theme.key_paint_chatActionBackground)));
-            emptyViewContainer.addView(quickRepliesEmptyView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
-            viewPositionWatcher.subscribe(quickRepliesEmptyView, contentView, (v, r) -> v.invalidate());
-        } else if (chatMode == MODE_EDIT_BUSINESS_LINK) {
-            businessLinksEmptyView = new BusinessLinksEmptyView(getContext(), this, businessLink, getResourceProvider());
-            businessLinksEmptyView.setBackground(Theme.createServiceDrawable(AndroidUtilities.dp(24), businessLinksEmptyView, contentView, getThemedPaint(Theme.key_paint_chatActionBackground)));
-            emptyViewContainer.addView(businessLinksEmptyView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
-        } else if (preloadedGreetingsSticker != null && currentUser != null && !userBlocked || userInfo != null && getDialogId() != getUserConfig().getClientUserId() && (userInfo.contact_require_premium && !getUserConfig().isPremium() || userInfo.send_paid_messages_stars > StarsController.getInstance(currentAccount).getBalance().amount)) {
+        }   else if (preloadedGreetingsSticker != null && currentUser != null && !userBlocked || userInfo != null && getDialogId() != getUserConfig().getClientUserId() && (userInfo.contact_require_premium && !getUserConfig().isPremium() || userInfo.send_paid_messages_stars > StarsController.getInstance(currentAccount).getBalance().amount)) {
             greetingsViewContainer = new ChatGreetingsView(getContext(), currentUser, currentAccount, preloadedGreetingsSticker, themeDelegate) {
                 @Override
                 protected void onLayout(boolean changed, int l, int t, int r, int b) {
@@ -34103,9 +34043,7 @@ public class ChatActivity extends BaseFragment implements
             return false;
         } else if (chatActivityEnterView != null && chatActivityEnterView.closeCreationLinkDialog(invoked)) {
             return false;
-        } else if (chatMode == MODE_EDIT_BUSINESS_LINK && BusinessLinksActivity.closeRenameAlert(invoked)) {
-            return false;
-        } else if (ChatObject.isMonoForum(currentChat) && !isSubscriberSuggestions && topicsTabs != null && getTopicId() != 0) {
+        }  else if (ChatObject.isMonoForum(currentChat) && !isSubscriberSuggestions && topicsTabs != null && getTopicId() != 0) {
             if (invoked) topicsTabs.selectTopic(0, topicChangedFromMessage);
             return false;
         } else if (chatMode == MODE_QUICK_REPLIES && !(QuickRepliesController.GREETING.equalsIgnoreCase(quickReplyShortcut) || QuickRepliesController.AWAY.equalsIgnoreCase(quickReplyShortcut)) && (messages.isEmpty() || threadMessageId == 0)) {
@@ -40520,22 +40458,7 @@ public class ChatActivity extends BaseFragment implements
         @Override
         public void didPressImage(ChatMessageCell cell, float x, float y, boolean fullPreview) {
             MessageObject message = cell.getMessageObject();
-            if (message.type == MessageObject.TYPE_STORY) {
-                if (!BuildVars.STORIES) {
-                    return;
-                }
-            }
-            if (BuildVars.STORIES && message.type == MessageObject.TYPE_STORY) {
-                if (message.messageOwner.media.storyItem != null && !(message.messageOwner.media.storyItem instanceof TL_stories.TL_storyItemDeleted)) {
-                    TL_stories.StoryItem storyItem = message.messageOwner.media.storyItem;
-                    storyItem.dialogId = DialogObject.getPeerDialogId(message.messageOwner.media.peer);
-                    storyItem.messageId = message.getId();
-                    storyItem.messageType = 2;
-                    StoriesUtilities.applyViewedUser(storyItem, currentUser);
-                    getOrCreateStoryViewer().open(getContext(), message.messageOwner.media.storyItem, StoriesListPlaceProvider.of(chatListView));
-                }
-                return;
-            } else if (message.isVideo()) {
+            if (message.isVideo()) {
                 if (DownloadController.getInstance(currentAccount).canDownloadMedia(message.messageOwner) == 1) {
                     message.putInDownloadsStore = true;
                 }
@@ -40628,7 +40551,7 @@ public class ChatActivity extends BaseFragment implements
                 StickersAlert alert = new StickersAlert(getParentActivity(), ChatActivity.this, message.getInputStickerSet(), null, bottomChannelButtonsLayout.getVisibility() != View.VISIBLE && (currentChat == null || ChatObject.canSendStickers(currentChat)) ? chatActivityEnterView : null, themeDelegate, false);
                 alert.setCalcMandatoryInsets(isKeyboardVisible());
                 showDialog(alert);
-            } else if (message.isVideo() || message.type == MessageObject.TYPE_PHOTO || message.type == MessageObject.TYPE_TEXT && !message.isWebpageDocument() || message.isGif()) {
+            } else if (message.isVideo() || message.type == MessageObject.TYPE_PHOTO || message.type == MessageObject.TYPE_STORY || message.type == MessageObject.TYPE_TEXT && !message.isWebpageDocument() || message.isGif()) {
                 if (message.getDuration() > 0 && message.getVideoStartsTimestamp() > 0 && !message.openedInViewer) {
                     final int timestamp = message.getVideoStartsTimestamp();
                     message.forceSeekTo = (float) (timestamp / message.getDuration());

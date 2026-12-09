@@ -14,8 +14,6 @@ git submodule update --init --recursive --depth=1
 
 Debug builds use `./gradlew :TMessagesProj_App:assembleAfatDebug` and Android's
 automatically generated debug signing key, without release credentials.
-The `.beta` package requires its own matching Firebase `google-services.json`
-entry for push; the checked-in configuration supports the release package.
 Do not skip Google Services processing when push is required.
 
 For the release build (also the default of `Tools/build-local.sh`):

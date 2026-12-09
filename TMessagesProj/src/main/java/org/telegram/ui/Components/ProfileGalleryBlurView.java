@@ -63,7 +63,6 @@ public class ProfileGalleryBlurView extends View {
     private boolean needNewFrame = false;
 
     private ProfileActionsView actionsView;
-    private ProfileSuggestionView suggestionView;
     private ProfileMusicView musicView;
     private boolean shouldBlurActions;
     private RenderNode blurNode, actionsBlurNode;
@@ -139,10 +138,6 @@ public class ProfileGalleryBlurView extends View {
 
     public void setActionsView(ProfileActionsView actionsView) {
         this.actionsView = actionsView;
-    }
-
-    public void setSuggestionView(ProfileSuggestionView suggestionView) {
-        this.suggestionView = suggestionView;
     }
 
     public void setMusicView(ProfileMusicView musicView) {
@@ -222,7 +217,6 @@ public class ProfileGalleryBlurView extends View {
             }
         
         actionsView = null;
-        suggestionView = null;
         musicView = null;
         synchronized (lock) {
             for (int i = 0; i < 3; i++) {
@@ -448,9 +442,6 @@ public class ProfileGalleryBlurView extends View {
         if (actionsView != null) {
             actionsView.drawingBlur(false);
         }
-        if (suggestionView != null) {
-            suggestionView.drawingBlur(false);
-        }
         if (musicView != null) {
             musicView.drawingBlur(false);
         }
@@ -534,7 +525,7 @@ public class ProfileGalleryBlurView extends View {
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void initActionsRenderNode() {
-        if (actionsView == null && suggestionView == null && musicView == null) {
+        if (actionsView == null && musicView == null) {
             shouldBlurActions = false;
             return;
         }
@@ -657,9 +648,6 @@ public class ProfileGalleryBlurView extends View {
             if (actionsView != null) {
                 actionsView.drawingBlur(false);
             }
-            if (suggestionView != null) {
-                suggestionView.drawingBlur(false);
-            }
             if (musicView != null) {
                 musicView.drawingBlur(false);
             }
@@ -680,13 +668,6 @@ public class ProfileGalleryBlurView extends View {
                 actionsView.drawingBlur(actionsBlurNode, avatarImageView, scale / openingScale, -size);
             } else {
                 actionsView.drawingBlur(actionsBlurNode, null, scale, -size);
-            }
-        }
-        if (suggestionView != null) {
-            if (avatarImageView != null) {
-                suggestionView.drawingBlur(actionsBlurNode, avatarImageView, scale / openingScale, -size);
-            } else {
-                suggestionView.drawingBlur(actionsBlurNode, null, scale, -size);
             }
         }
         if (musicView != null) {

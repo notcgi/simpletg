@@ -134,7 +134,6 @@ import org.telegram.ui.ActionBar.INavigationLayout;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.BasePermissionsActivity;
-import org.telegram.ui.Business.ChatAttachAlertQuickRepliesLayout;
 import org.telegram.ui.Business.QuickRepliesController;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.Premium.PremiumFeatureBottomSheet;
@@ -1017,7 +1016,6 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
     private ChatAttachAlertDocumentLayout documentLayout;
     private ChatAttachAlertPhotoLayoutPreview photoPreviewLayout;
     public ChatAttachAlertColorsLayout colorsLayout;
-    private ChatAttachAlertQuickRepliesLayout quickRepliesLayout;
     private ChatAttachAlertEmojiLayout emojiLayout;
     private ChatAttachAlertEmojiLayout stickersLayout;
     private ChatAttachAlertRichLayout richLayout;
@@ -1997,7 +1995,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                     }
 
                     boolean result;
-                    if (child != contactsLayout && child != quickRepliesLayout && child != audioLayout) {
+                    if (child != contactsLayout && child != audioLayout) {
                         canvas.save();
                        // canvas.clipRect(backgroundPaddingLeft, actionBar.getY() + actionBar.getMeasuredHeight() - currentPanTranslationY, getMeasuredWidth() - backgroundPaddingLeft, getMeasuredHeight());
                         result = super.drawChild(canvas, child, drawingTime);
@@ -4513,7 +4511,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
             newId = LAYOUT_TYPE_POLL;
         } else if (layout == colorsLayout) {
             newId = 10;
-        } else if (layout == quickRepliesLayout) {
+        } else if (false) {
             newId = LAYOUT_TYPE_REPLIES;
         } else if (layout == todoLayout) {
             newId = LAYOUT_TYPE_TODO;
@@ -4892,11 +4890,6 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
     }
 
     private void openQuickRepliesLayout() {
-        if (quickRepliesLayout == null) {
-            layouts[7] = quickRepliesLayout = new ChatAttachAlertQuickRepliesLayout(this, getContext(), resourcesProvider);
-            quickRepliesLayout.setupBlurredSearchField(iBlur3FactoryLiquidGlass);
-        }
-        showLayout(quickRepliesLayout);
     }
 
     public boolean checkCanRemoveRestrictionsByBoosts() {
@@ -6765,7 +6758,6 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
             actionBar.closeSearchField();
         }
         contactsLayout = null;
-        quickRepliesLayout = null;
         audioLayout = null;
         pollLayout = null;
         todoLayout = null;

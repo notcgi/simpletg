@@ -1,8 +1,9 @@
 include ':TMessagesProj'
 include ':TMessagesProj_App'
-include ':TMessagesProj_AppHockeyApp'
-include ':TMessagesProj_AppStandalone'
-include ':TMessagesProj_AppTests'
+// AppTests only for tgnet schema tests in CI: ./gradlew -PsimpletgTests :TMessagesProj_AppTests:...
+if (hasProperty('simpletgTests')) {
+    include ':TMessagesProj_AppTests'
+}
 
 gradle.beforeProject { project ->
     project.apply from: new File(settingsDir, 'signing.gradle')
@@ -18,4 +19,32 @@ dependencyResolutionManagement {
 }
 
 gradle.ext.androidxMediaModulePrefix = 'TMessagesProj_Modules:media3:media-'
-apply from: file("TMessagesProj_Modules/media/core_settings.gradle")
+// Only the transitive closure of the media modules TMessagesProj actually
+// depends on (exoplayer/dash/hls/session). Including all 36 modules from
+// core_settings.gradle made every sync configure cast/decoders/transformer/tests.
+def mediaDir = file("TMessagesProj_Modules/media")
+gradle.ext.androidxMediaSettingsDir = mediaDir.canonicalPath
+def mediaPrefix = ':' + gradle.ext.androidxMediaModulePrefix
+[
+    'lib-common'        : 'libraries/common',
+    'lib-container'     : 'libraries/container',
+    'lib-database'      : 'libraries/database',
+    'lib-datasource'    : 'libraries/datasource',
+    'lib-decoder'       : 'libraries/decoder',
+    'lib-exoplayer'     : 'libraries/exoplayer',
+    'lib-exoplayer-dash': 'libraries/exoplayer_dash',
+    'lib-exoplayer-hls' : 'libraries/exoplayer_hls',
+    'lib-extractor'     : 'libraries/extractor',
+    'lib-session'       : 'libraries/session',
+    // Test-only modules referenced from the build.gradle files above;
+    // configuration fails without them even though the app never links them.
+    'lib-effect'        : 'libraries/effect',
+    'lib-muxer'         : 'libraries/muxer',
+    'lib-transformer'   : 'libraries/transformer',
+    'test-data'         : 'libraries/test_data',
+    'test-utils'        : 'libraries/test_utils',
+    'test-utils-robolectric': 'libraries/test_utils_robolectric',
+].each { suffix, dir ->
+    include mediaPrefix + suffix
+    project(mediaPrefix + suffix).projectDir = new File(mediaDir, dir)
+}

@@ -66,7 +66,6 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Business.BusinessChatbotController;
-import org.telegram.ui.Business.ChatbotSheet;
 import org.telegram.ui.Cells.CheckBoxCell;
 import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.RadioColorCell;
@@ -442,13 +441,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
                 if (bots == null || bots.isEmpty()) return;
                 final int index = position - botSessionsStartRow;
                 final TL_account.TL_connectedBot bot = bots.get(index);
-                new ChatbotSheet(getContext(), bot, () -> {
-                    bots.remove(index);
-                    updateRows();
-                    if (listAdapter != null) {
-                        listAdapter.notifyDataSetChanged();
-                    }
-                }, resourceProvider).show();
+
             } else if (position >= otherSessionsStartRow && position < otherSessionsEndRow || position >= passwordSessionsStartRow && position < passwordSessionsEndRow || position == currentSessionRow) {
                 if (getParentActivity() == null) {
                     return;

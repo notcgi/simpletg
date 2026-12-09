@@ -190,9 +190,6 @@ import org.telegram.ui.ActionBar.OKLCH;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeDescription;
-import org.telegram.ui.Business.OpeningHoursActivity;
-import org.telegram.ui.Business.ProfileHoursCell;
-import org.telegram.ui.Business.ProfileLocationCell;
 import org.telegram.ui.Cells.AboutLinkCell;
 import org.telegram.ui.Cells.AnimatedStatusView;
 import org.telegram.ui.Cells.CheckBoxCell;
@@ -4547,8 +4544,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 presentFragment(new StarsIntroActivity());
             } else if (position == tonRow) {
                 presentFragment(new TONIntroActivity());
-            } else if (position == businessRow) {
-                presentFragment(new PremiumPreviewFragment(PremiumPreviewFragment.FEATURES_BUSINESS, "settings"));
+            } else if (false) {
             } else if (position == premiumGiftingRow) {
                 UserSelectorBottomSheet.open(0, BirthdayController.getInstance(currentAccount).getState());
             } else if (position == botPermissionLocation) {
@@ -7535,7 +7531,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             final String finalText;
             if (position == bizHoursRow) {
                 if (userInfo.business_work_hours == null) return false;
-                finalText = OpeningHoursActivity.toString(currentAccount, userInfo.user, userInfo.business_work_hours);
+                finalText = "";
             } else if (position == bizLocationRow) {
                 if (editRow(view, position)) return true;
                 if (userInfo.business_location == null) return false;
@@ -10622,9 +10618,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (ApplicationLoader.isBetaBuild() || ApplicationLoader.isStandaloneBuild() || (StarsController.getInstance(currentAccount, true).balanceAvailable() && (StarsController.getInstance(currentAccount, true).hasTransactions() || StarsController.getInstance(currentAccount, true).getBalance().positive()))) {
                     tonRow = rowCount++;
                 }
-                if (!getMessagesController().premiumFeaturesBlocked()) {
-                    businessRow = rowCount++;
-                }
                 if (BuildVars.STARS_GIFTS && !getMessagesController().premiumPurchaseBlocked()) {
                     premiumGiftingRow = rowCount++;
                 }
@@ -10678,12 +10671,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (userInfo != null) {
                     if (userInfo.birthday != null) {
                         birthdayRow = rowCount++;
-                    }
-                    if (userInfo.business_work_hours != null) {
-                        bizHoursRow = rowCount++;
-                    }
-                    if (userInfo.business_location != null) {
-                        bizLocationRow = rowCount++;
                     }
                     if (userInfo.note != null) {
                         noteRow = rowCount++;
@@ -11959,8 +11946,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 ((AboutLinkCell) view).updateColors();
             } else if (view instanceof NotificationsCheckCell) {
                 ((NotificationsCheckCell) view).getCheckBox().invalidate();
-            } else if (view instanceof ProfileHoursCell) {
-                ((ProfileHoursCell) view).updateColors();
+            } else if (false) {
             } else if (view instanceof ProfileChannelCell) {
                 ((ProfileChannelCell) view).updateColors();
             }
@@ -13249,16 +13235,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     break;
                 }
                 case VIEW_TYPE_LOCATION:
-                    view = new ProfileLocationCell(mContext, resourcesProvider);
-                    view.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundWhite));
-                    break;
                 case VIEW_TYPE_HOURS:
-                    view = new ProfileHoursCell(mContext, resourcesProvider) {
-                        @Override
-                        protected int processColor(int color) {
-                            return dontApplyPeerColor(color, false);
-                        }
-                    };
+                    view = new FrameLayout(mContext);
                     view.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundWhite));
                     break;
                 case VIEW_TYPE_VERSION:
@@ -14099,23 +14077,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     textCheckCell.setTextAndCheck(LocaleController.getString(R.string.Notifications), !getMessagesController().isDialogMuted(getDialogId(), topicId), false);
                     break;
                 case VIEW_TYPE_LOCATION:
-                    ((ProfileLocationCell) holder.itemView).set(userInfo != null ? userInfo.business_location : null, notificationsDividerRow < 0 && !myProfile);
-                    break;
                 case VIEW_TYPE_HOURS:
-                    ProfileHoursCell hoursCell = (ProfileHoursCell) holder.itemView;
-                    hoursCell.setOnTimezoneSwitchClick(view -> {
-                        hoursShownMine = !hoursShownMine;
-                        if (!hoursExpanded) {
-                            hoursExpanded = true;
-                        }
-                        saveScrollPosition();
-                        view.requestLayout();
-                        listAdapter.notifyItemChanged(bizHoursRow);
-                        if (savedScrollPosition >= 0) {
-                            layoutManager.scrollToPositionWithOffset(savedScrollPosition, savedScrollOffset - listView.getPaddingTop());
-                        }
-                    });
-                    hoursCell.set(userInfo != null ? userInfo.business_work_hours : null, hoursExpanded, hoursShownMine, notificationsDividerRow < 0 && !myProfile || bizLocationRow >= 0);
                     break;
                 case VIEW_TYPE_CHANNEL:
                     ((ProfileChannelCell) holder.itemView).set(
@@ -16256,7 +16218,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (position == channelInfoRow || position == userInfoRow || position == bioRow) {
             textToCopy = userFull.about;
         } else if (position == bizHoursRow) {
-            textToCopy = OpeningHoursActivity.toString(currentAccount, user, userFull.business_work_hours);
+            textToCopy = "";
             copyButton = getString(R.string.ProfileHoursCopy);
         } else if (position == bizLocationRow) {
             textToCopy = userFull.business_location.address;
@@ -16295,9 +16257,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
 
         if (position == bizHoursRow) {
-            itemOptions.add(R.drawable.msg_edit, getString(R.string.ProfileHoursEdit), () -> {
-                presentFragment(new OpeningHoursActivity());
-            });
             itemOptions.add(R.drawable.msg_delete, getString(R.string.ProfileHoursRemove), true, () -> {
                 AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
                 builder.setTitle(LocaleController.getString(R.string.BusinessHoursClearTitle));
@@ -16323,9 +16282,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 showDialog(builder.create());
             });
         } else if (position == bizLocationRow) {
-            itemOptions.add(R.drawable.msg_edit, getString(R.string.ProfileLocationEdit), () -> {
-                presentFragment(new org.telegram.ui.Business.LocationActivity());
-            });
             itemOptions.add(R.drawable.msg_delete, getString(R.string.ProfileLocationRemove), true, () -> {
                 AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
                 builder.setTitle(LocaleController.getString(R.string.BusinessLocationClearTitle));

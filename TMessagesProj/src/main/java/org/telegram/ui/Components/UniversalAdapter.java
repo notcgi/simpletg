@@ -28,8 +28,6 @@ import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_stats;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Business.BusinessLinksActivity;
-import org.telegram.ui.Business.QuickRepliesActivity;
 import org.telegram.ui.Business.QuickRepliesController;
 import org.telegram.ui.Cells.CheckBoxCell;
 import org.telegram.ui.Cells.CollapseTextCell;
@@ -495,10 +493,10 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                 view = new SlideIntChooseView(context, resourcesProvider);
                 break;
             case VIEW_TYPE_QUICK_REPLY:
-                view = new QuickRepliesActivity.QuickReplyView(context, onReordered != null, resourcesProvider);
+                view = new FrameLayout(context);
                 break;
             case VIEW_TYPE_LARGE_QUICK_REPLY:
-                view = new QuickRepliesActivity.LargeQuickReplyView(context, resourcesProvider);
+                view = new FrameLayout(context);
                 break;
             case VIEW_TYPE_CHART_LINEAR:
             case VIEW_TYPE_CHART_DOUBLE_LINEAR:
@@ -521,7 +519,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                 view = new SpaceView(context);
                 break;
             case VIEW_TYPE_BUSINESS_LINK:
-                view = new BusinessLinksActivity.BusinessLinkView(context, resourcesProvider);
+                view = new FrameLayout(context);
                 break;
             case VIEW_TYPE_RIGHT_ICON_TEXT:
                 view = new TextRightIconCell(context, resourcesProvider);
@@ -871,19 +869,8 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                 slideIntChooseView.setMinValueAllowed((int) item.longValue);
                 break;
             case VIEW_TYPE_QUICK_REPLY:
-                QuickRepliesActivity.QuickReplyView replyView = (QuickRepliesActivity.QuickReplyView) holder.itemView;
-                replyView.setChecked(item.checked, false);
-                replyView.setReorder(allowReorder);
-                if (item.object instanceof QuickRepliesController.QuickReply) {
-                    replyView.set((QuickRepliesController.QuickReply) item.object, null, divider);
-                }
                 break;
             case VIEW_TYPE_LARGE_QUICK_REPLY:
-                QuickRepliesActivity.LargeQuickReplyView replyView2 = (QuickRepliesActivity.LargeQuickReplyView) holder.itemView;
-                replyView2.setChecked(item.checked, false);
-                if (item.object instanceof QuickRepliesController.QuickReply) {
-                    replyView2.set((QuickRepliesController.QuickReply) item.object, divider);
-                }
                 break;
             case VIEW_TYPE_CHART_LINEAR:
             case VIEW_TYPE_CHART_DOUBLE_LINEAR:
@@ -929,10 +916,6 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                 ((SpaceView) holder.itemView).setHeight(item.intValue);
                 break;
             case VIEW_TYPE_BUSINESS_LINK:
-                BusinessLinksActivity.BusinessLinkView businessLinkView = (BusinessLinksActivity.BusinessLinkView) holder.itemView;
-                if (item.object instanceof BusinessLinksActivity.BusinessLinkWrapper) {
-                    businessLinkView.set((BusinessLinksActivity.BusinessLinkWrapper) item.object, divider);
-                }
                 break;
             case VIEW_TYPE_RIGHT_ICON_TEXT:
                 TextRightIconCell textCell = (TextRightIconCell) holder.itemView;
@@ -1109,7 +1092,6 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
         } else {
             switch (viewType) {
                 case VIEW_TYPE_QUICK_REPLY:
-                    ((QuickRepliesActivity.QuickReplyView) holder.itemView).setReorder(allowReorder);
                     break;
             }
         }

@@ -36,10 +36,12 @@ class TelegramBuildAppPlugin : Plugin<Project> {
 
                 localizationFiles.from(
                     telegramModule.fileTree("src/main/res") {
-                        include("values-*/strings.xml")
+                        // SimpleTG ships only en (default, from values/) + ru/uk
+                        // localization bins; other locales fall back to English/cloud.
+                        include("values-ru/strings.xml", "values-uk/strings.xml")
                     },
                     project.fileTree("src/main/res") {
-                        include("values-*/strings.xml")
+                        include("values-ru/strings.xml", "values-uk/strings.xml")
                     }
                 )
 
