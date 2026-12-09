@@ -3270,15 +3270,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         ActionBarMenu menu = actionBar.createMenu();
         menu.setTranslationX(-dp(5));
         searchItem = menu.addItem(0, R.drawable.outline_header_search).setIsSearchField(true, false);
-        searchItem.setOnClickListener(v -> {
-            showSearch(true, false, false);
-            fragmentSearchFieldWatcher.toggleSearch(true);
-            AndroidUtilities.runOnUIThread(() -> {
-                fragmentSearchField.editText.requestFocus();
-                AndroidUtilities.showKeyboard(fragmentSearchField.editText);
-            }, 100);
-        });
-        if (initialDialogsType == DIALOGS_TYPE_ADD_USERS_TO || isArchive() && getDialogsArray(currentAccount, initialDialogsType, folderId, false).isEmpty()) {
+        searchItem.setOnClickListener(v -> openSearch());
+        if (isTopBarSearchHidden() || initialDialogsType == DIALOGS_TYPE_ADD_USERS_TO || isArchive() && getDialogsArray(currentAccount, initialDialogsType, folderId, false).isEmpty()) {
             searchItem.setVisibility(View.GONE);
         }
 
@@ -3477,8 +3470,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 showItemOptions();
             });
             optionsItem.setOnLongClickListener(v -> {
-                getContactsController().loadGlobalPrivacySetting();
-                showItemOptions();
+                if (isTopBarSearchHidden()) {
+                    openSearch();
+                } else {
+                    getContactsController().loadGlobalPrivacySetting();
+                    showItemOptions();
+                }
                 return true;
             });
         }
@@ -7572,12 +7569,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
+    private void openSearch() {
+        showSearch(true, false, false);
+        fragmentSearchFieldWatcher.toggleSearch(true);
+        AndroidUtilities.runOnUIThread(() -> {
+            fragmentSearchField.editText.requestFocus();
+            AndroidUtilities.showKeyboard(fragmentSearchField.editText);
+        }, 100);
+    }
+
     private void showSearch(boolean show, boolean startFromDownloads, boolean animated) {
         showSearch(show, startFromDownloads, animated, false);
     }
 
     private void showSearch(boolean show, boolean startFromDownloads, boolean animated, boolean forceNotOnlyDialogs) {
+        // Assign before setValue: with animations disabled the animator delivers
+        // its final frame synchronously, and checkUi_filterTabsVisible() (via
+        // onFactorChanged) reads searchIsShowed. The old order left the filter
+        // tabs hidden after closing search, as nothing re-checked them afterwards.
+        searchIsShowed = show;
         animatorSearchVisible.setValue(show, animated);
+        checkUi_filterTabsVisible();
 
         if (!show) {
             updateSpeedItem(false);
@@ -7591,7 +7603,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             searchAnimator.cancel();
             searchAnimator = null;
         }
-        searchIsShowed = show;
         blur3_InvalidateBlur();
         if (show) {
             boolean onlyDialogsAdapter;
@@ -14277,7 +14288,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void checkUi_itemSearchVisibility() {
-        final float factor0 = isSupportSearch() ? 1 : 0;
+        final float factor0 = isSupportSearch() && !isTopBarSearchHidden() ? 1 : 0;
         final float factor1 = animatorSearchButtonVisible.getFloatValue();
         final float factor2 = 1f - getRightSlidingProgress();
         final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();
@@ -14290,6 +14301,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private boolean isSupportSearch() {
         return initialDialogsType != DIALOGS_TYPE_ADD_USERS_TO;
+    }
+
+    // On the main dialog list there is no search icon in the top bar:
+    // search is opened by long-pressing the three-dot (options) item instead.
+    private boolean isTopBarSearchHidden() {
+        return !onlySelect && initialDialogsType == DIALOGS_TYPE_DEFAULT && isMainDialogList();
     }
 
     private boolean isMainDialogsListScreen() {

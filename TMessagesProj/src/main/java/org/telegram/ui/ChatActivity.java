@@ -4405,9 +4405,6 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
 
-            if (searchItem != null) {
-                headerItem.lazilyAddSubItem(search, R.drawable.msg_search, LocaleController.getString(R.string.Search));
-            }
             if (ChatObject.isBoostSupported(currentChat) && (getUserConfig().isPremium() || ChatObject.isBoosted(chatInfo) || ChatObject.hasAdminRights(currentChat))) {
                 RLottieDrawable drawable = new RLottieDrawable(R.raw.boosts, dp(24), dp(24));
                 headerItem.lazilyAddSubItem(boost_group, drawable, LocaleController.getString(ChatObject.isChannelAndNotMegaGroup(currentChat) ? R.string.BoostingBoostChannelMenu : R.string.BoostingBoostGroupMenu));
@@ -18185,16 +18182,8 @@ public class ChatActivity extends BaseFragment implements
                     if (!actionBar.isSearchFieldVisible() && searchIconItem != null) {
                         searchIconItem.setVisibility(View.VISIBLE);
                     }
-                    if (headerItem != null) {
-                        headerItem.hideSubItem(search);
-                    }
-                } else {
-                    if (headerItem != null) {
-                        headerItem.showSubItem(search);
-                    }
-                    if (searchIconItem != null) {
-                        searchIconItem.setVisibility(View.GONE);
-                    }
+                } else if (searchIconItem != null) {
+                    searchIconItem.setVisibility(View.GONE);
                 }
                 if (!actionBar.isSearchFieldVisible() && audioCallIconItem != null) {
                     audioCallIconItem.setVisibility((showAudioCallAsIcon && !showSearchAsIcon) ? View.VISIBLE : View.GONE);
