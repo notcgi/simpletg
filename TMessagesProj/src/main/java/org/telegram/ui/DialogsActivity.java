@@ -13287,7 +13287,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 Bundle args = new Bundle();
                 args.putLong("chat_id", ((TLRPC.Chat) obj).id);
                 ChatActivity chatActivity = new ChatActivity(args);
-                chatActivity.setNextChannels(searchViewPager.channelsSearchAdapter.getNextChannels(position));
                 presentFragment(chatActivity);
             } else if (obj instanceof MessageObject) {
                 MessageObject msg = (MessageObject) obj;
